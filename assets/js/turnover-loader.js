@@ -10,7 +10,7 @@ async function loadComponent(id,file){
 
         const useCache=id!=="topbar-container";
 
-        const cached=useCache ? sessionStorage.getItem("comp_"+id) : null;
+        const cached=useCache ? sessionStorage.getItem("cmo_comp_"+id) : null;
 
         if(cached){
 
@@ -26,7 +26,7 @@ async function loadComponent(id,file){
 
             if(useCache){
 
-                sessionStorage.setItem("comp_"+id,html);
+                sessionStorage.setItem("cmo_comp_"+id,html);
 
             }
 

@@ -208,7 +208,7 @@
     // markup, plus its click handlers) as before.
     var SNAP_KEY = "cm_pt_snap:" + location.pathname;
     var IDS = ["topbar-container", "bottomnav-container"];
-    var GENERIC_KEY = "cm_pt_snap_any:";
+    var GENERIC_KEY = "cmo_pt_snap_any:";
 
     function photoSrc() {
         try {

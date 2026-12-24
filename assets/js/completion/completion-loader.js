@@ -8,13 +8,13 @@
   async function loadComponent(id, file) {
     try {
       const useCache = id !== "topbar-container";
-      const cached = useCache ? sessionStorage.getItem("comp_" + id) : null;
+      const cached = useCache ? sessionStorage.getItem("cmo_comp_" + id) : null;
       if (cached) {
         document.getElementById(id).innerHTML = cached;
       } else {
         const html = await (await fetch(file)).text();
         document.getElementById(id).innerHTML = html;
-        if (useCache) sessionStorage.setItem("comp_" + id, html);
+        if (useCache) sessionStorage.setItem("cmo_comp_" + id, html);
       }
       if (id === "topbar-container") {
         initTopbar({ titleKey: document.body.dataset.titleKey || "dashboard.completion", showBack: true, showLogo: false, showProfile: false });

@@ -573,7 +573,7 @@ let lgLoaded = 0;
 async function loadComponent(id, file) {
     try {
         const useCache = id !== "topbar-container";
-        const cached = useCache ? sessionStorage.getItem("comp_" + id) : null;
+        const cached = useCache ? sessionStorage.getItem("cmo_comp_" + id) : null;
         if (cached) {
             document.getElementById(id).innerHTML = cached;
         } else {
@@ -581,7 +581,7 @@ async function loadComponent(id, file) {
             const html = await response.text();
             document.getElementById(id).innerHTML = html;
             if (useCache) {
-                sessionStorage.setItem("comp_" + id, html);
+                sessionStorage.setItem("cmo_comp_" + id, html);
             }
         }
         if (id === "topbar-container") {
