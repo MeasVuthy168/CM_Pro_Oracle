@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>Product Performance</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/creditreport/OfficerProductivity.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-icons.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/creditreport/BranchProductivity.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-table.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-perf.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/global-splash.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/loading.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body>
+
+<div id="offlineBanner" data-i18n="common.offline">
+No Internet Connection
+</div>
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/creditreport.js"></script>
+<script src="/CM_Pro_Oracle/shared/loading.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/global-splash.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+
+<div id="topbar-container"></div>
+
+<div class="page-container">
+
+<!-- ========================= -->
+<!-- PRODUCT HEADER -->
+<!-- Same markup/CSS classes as Officer/Branch Productivity's own header
+     card (op-header-card etc.) — reuses those files' CSS, no
+     product-only additions needed. -->
+<!-- ========================= -->
+
+<!-- The header and the Comparison switch (Actual Only | Last Month)
+     stay pinned at the top while the page scrolls (cp-sticky). -->
+<div class="cp-sticky">
+<div class="op-header-card" id="ppHeaderCard" style="display:none">
+<div class="op-avatar" id="ppAvatar">?</div>
+<div class="op-header-text">
+<div class="op-officer-name" id="ppProductName">-</div>
+<div class="op-officer-meta" id="ppProductMeta"></div>
+</div>
+</div>
+<div class="cp-compare" id="ppCompare" style="display:none"></div>
+</div>
+<!-- What the comparison compares with, and the 3 figures at the top
+     (cr-perf.js, filled by ppCompare). -->
+<div class="cp-note" id="ppCompareNote"></div>
+<div id="ppStrip" style="display:none"></div>
+
+<!-- Skeleton while the product's summary is being resolved -->
+<div class="op-page-skel" id="ppPageSkel">
+<div class="op-skel-card"></div>
+<div class="op-skel-card"></div>
+<div class="op-skel-card"></div>
+<div class="op-skel-card"></div>
+<div class="op-skel-card"></div>
+</div>
+
+<div class="op-empty" id="ppEmpty" style="display:none"></div>
+
+<!-- ========================= -->
+<!-- CATEGORY CARDS -->
+<!-- Each card is built the same way by ProductPerformance.js from
+     PP_CATEGORIES — see that file for the field mapping per category.
+     Markup here is just the empty shell (#ppCards is populated at
+     runtime). -->
+<!-- ========================= -->
+
+<div class="op-cards" id="ppCards" style="display:none"></div>
+
+</div>
+
+<!-- ========================= -->
+<!-- CHART FULLSCREEN OVERLAY -->
+<!-- ========================= -->
+
+<div class="op-chart-fs-overlay" id="ppChartFsOverlay" hidden>
+<button type="button" class="op-chart-fs-close" id="ppChartFsClose" aria-label="Close fullscreen" data-i18n-aria-label="creditreport.productivity.closeFullscreenAria">✕</button>
+<div class="op-chart-fs-body-wrap" id="ppChartFsBody"></div>
+</div>
+
+<div id="bottomnav-container"></div>
+
+<script src="/CM_Pro_Oracle/assets/js/notification-badge.js"></script>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script src="../../assets/js/creditreport/cr-table.js"></script>
+<script src="../../assets/js/creditreport/cr-last-month.js"></script>
+<script src="../../assets/js/creditreport/cr-perf.js"></script>
+<script src="../../assets/js/creditreport/ProductPerformance.js"></script>
+<script src="../../assets/js/creditreport/ProductPerformance-loader.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>List Location</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/masterdata.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/location.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/shared/xl-grid.css">
+<link rel="stylesheet" href="../../assets/css/ribbon.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/global-splash.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/loading.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body>
+
+<div id="offlineBanner" data-i18n="common.offline">
+No Internet Connection
+</div>
+
+<div id="topbar-container"></div>
+
+<div class="page-container">
+
+<div class="md-summary-row md-summary-4" id="mdSummaryRow">
+<div class="md-summary-tile">
+<div class="md-summary-value" id="mdSummaryTotal">0</div>
+<div class="md-summary-label" data-i18n="masterdata.location.summaryTotal">Locations</div>
+</div>
+<div class="md-summary-tile">
+<div class="md-summary-value" id="mdSummaryDistricts">0</div>
+<div class="md-summary-label" data-i18n="masterdata.location.summaryDistricts">Districts</div>
+</div>
+<div class="md-summary-tile">
+<div class="md-summary-value" id="mdSummaryCommunes">0</div>
+<div class="md-summary-label" data-i18n="masterdata.location.summaryCommunes">Communes</div>
+</div>
+<div class="md-summary-tile">
+<div class="md-summary-value" id="mdSummaryFamily">0</div>
+<div class="md-summary-label" data-i18n="masterdata.location.summaryFamily">Families</div>
+</div>
+</div>
+
+<div class="md-toolbar">
+<!-- Search + Filter on one line, like the other pages (owner 17/12/2026) -->
+<div class="md-search-row">
+<div class="md-search-wrap">
+<svg class="md-search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+<input type="search" id="mdSearchInput" class="md-search-input" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="masterdata.location.searchPlaceholder" placeholder="Search village, commune, district, officer...">
+<button type="button" id="mdSearchClear" class="md-search-clear" data-i18n-aria-label="masterdata.location.clearSearch" aria-label="Clear search" hidden>&times;</button>
+</div>
+<button type="button" class="md-filter-btn" id="mdFilterBtn" aria-haspopup="dialog" aria-controls="mdFilterSheet">
+<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+<span class="md-filter-lbl" data-i18n="masterdata.location.filter">Filter</span>
+<span class="md-tool-count" id="mdFilterCount" hidden>0</span>
+</button>
+</div>
+
+
+<!-- the picked filters as chips, «Clear all» at their end, like Loan Completed (owner 17/12/2026) -->
+<div class="md-chips-line">
+<div class="md-chips" id="mdChips"></div>
+<button type="button" id="mdClearFilterBtn" class="md-chip-clear" hidden data-i18n="masterdata.location.clearAll">Clear all</button>
+</div>
+
+<!-- Several rows picked (tap the row numbers / long-press; computers: the mouse), admins -->
+<div class="md-bulkbar" id="mdBulkBar" hidden>
+<div class="md-bulk-top">
+<span class="md-bulk-n" id="mdBulkCount">-</span>
+<span class="md-bulk-tools">
+<button type="button" class="md-bulk-tool" data-bulk="all" id="mdBulkAll"></button>
+<button type="button" class="md-bulk-tool" data-bulk="cancel" data-i18n="masterdata.location.cancel">Cancel</button>
+</span>
+</div>
+<div class="md-bulk-acts">
+<button type="button" class="md-bulk-btn md-bulk-main" data-bulk="edit"><span class="ui-ico ui-ico-edit" aria-hidden="true"></span><span data-i18n="masterdata.location.editBtn">Edit</span></button>
+<button type="button" class="md-bulk-btn" data-bulk="officer"><span class="ui-ico ui-ico-officer" aria-hidden="true"></span><span data-i18n="masterdata.location.bulkOfficerShort">Officer</span></button>
+<button type="button" class="md-bulk-btn" data-bulk="branch"><span class="ui-ico ui-ico-map" aria-hidden="true"></span><span data-i18n="masterdata.location.bulkBranch">Change branch</span></button>
+<button type="button" class="md-bulk-btn md-bulk-del" data-bulk="delete"><span class="ui-ico ui-ico-trash" aria-hidden="true"></span><span data-i18n="masterdata.location.deleteBtn">Delete</span></button>
+</div>
+</div>
+</div>
+
+<div class="md-add-row" id="mdAddRow" style="display:none">
+<button type="button" class="md-add-btn" id="btnMdAdd">
+<span class="ui-ico ui-ico-plus" aria-hidden="true"></span> <span data-i18n="masterdata.location.addBtn">Add Location</span>
+</button>
+</div>
+
+<div class="md-list" id="mdList">
+<div class="md-empty" id="mdEmpty" data-i18n="common.loading">Loading...</div>
+</div>
+
+<!-- Computers: the table like Excel (xl-grid.js), filling the screen -->
+<div class="md-grid-wrap" id="mdGridWrap" hidden>
+<table id="mdGrid" class="md-grid">
+<thead id="crThead"></thead>
+<tbody id="crTbody"></tbody>
+</table>
+</div>
+
+<!-- Ribbon-only commands (computers), moved into the ribbon by location.js -->
+<div id="mdRbHold" hidden>
+<button type="button" id="mdRbFind"><span data-i18n="ribbon.find">Find</span></button>
+<button type="button" id="mdRbClearFilters"><span data-i18n="ribbon.clearFilters">Clear filters</span></button>
+<button type="button" id="mdRbClearSort"><span data-i18n="ribbon.clearSort">Clear sort</span></button>
+<button type="button" id="mdRbHeadings" aria-pressed="true"><span class="lg-tick" aria-hidden="true"></span><span data-i18n="grid.headings">Headings</span></button>
+<button type="button" id="mdRbResetWidths"><span data-i18n="grid.resetWidths">Reset widths</span></button>
+<button type="button" id="mdRbFreeze"><span data-i18n="grid.freezeShort">Freeze Panes</span></button>
+<button type="button" id="mdRbUnfreeze" hidden><span data-i18n="grid.unfreezeShort">Unfreeze Panes</span></button>
+</div>
+
+</div>
+
+<!-- Status bar (computers): the figures of what is shown -->
+<div class="md-status" id="mdStatus">
+<span class="md-st-item"><span data-i18n="masterdata.location.summaryTotal">Locations</span> <b id="mdStTotal">-</b></span>
+<span class="md-st-item"><span data-i18n="masterdata.location.summaryDistricts">Districts</span> <b id="mdStDistricts">-</b></span>
+<span class="md-st-item"><span data-i18n="masterdata.location.summaryCommunes">Communes</span> <b id="mdStCommunes">-</b></span>
+<span class="md-st-item"><span data-i18n="masterdata.location.summaryFamily">Families</span> <b id="mdStFamily">-</b></span>
+</div>
+
+<!-- Phones: a tap on a location = its details (+ Edit / Delete for admins) -->
+<div id="mdDetailSheet" class="md-sheet-dim" hidden>
+<div class="md-sheet md-dsheet" role="dialog" aria-modal="true" aria-labelledby="mdDetailTitle">
+<div class="md-sheet-grab"></div>
+<div class="md-sheet-head">
+<div class="md-sheet-title" id="mdDetailTitle">-</div>
+<button type="button" class="md-sheet-close" data-close data-i18n-aria-label="masterdata.location.detailClose" aria-label="Close">&times;</button>
+</div>
+<div class="md-dbody" id="mdDetailBody"></div>
+<div class="md-sheet-buttons" id="mdDetailBtns" hidden>
+<button type="button" class="md-btn-cancel md-ddel" id="mdDetailDelete"><span class="ui-ico ui-ico-trash" aria-hidden="true"></span> <span data-i18n="masterdata.location.deleteBtn">Delete</span></button>
+<button type="button" class="md-btn-save" id="mdDetailEdit"><span class="ui-ico ui-ico-edit" aria-hidden="true"></span> <span data-i18n="masterdata.location.editBtn">Edit</span></button>
+</div>
+</div>
+</div>
+
+<div id="bottomnav-container"></div>
+
+<!-- ⋮ menu (moved into the topbar once it loads) -->
+<div id="mdMenuWrap" class="md-menu-wrap">
+<button type="button" id="mdMenuBtn" class="md-menu-toggle" aria-label="More actions" data-i18n-aria-label="masterdata.location.moreActions" aria-haspopup="true" aria-expanded="false">⋮</button>
+<div id="mdMenu" class="md-menu" role="menu">
+<button type="button" role="menuitem" id="mdExportExcel"><img src="/CM_Pro_Oracle/assets/icons/arrear/export_excel.png" alt="" class="md-menu-icon"><span data-i18n="masterdata.location.exportExcel">Export Excel</span></button>
+<button type="button" role="menuitem" id="mdExportPdf"><img src="/CM_Pro_Oracle/assets/icons/arrear/export_pdf.png" alt="" class="md-menu-icon"><span data-i18n="masterdata.location.exportPdf">Export PDF</span></button>
+</div>
+</div>
+
+<!-- Filter sheet -->
+<div id="mdFilterSheet" class="md-sheet-dim" hidden>
+<div class="md-sheet" role="dialog" aria-modal="true" aria-labelledby="mdFilterTitle">
+<div class="md-sheet-grab"></div>
+<div class="md-sheet-head">
+<div class="md-sheet-title" id="mdFilterTitle" data-i18n="masterdata.location.filter">Filter</div>
+<button type="button" class="md-chip-clear md-sheet-clear" id="mdFilterClearAll" data-i18n="masterdata.location.clearAll">Clear all</button>
+<button type="button" class="md-sheet-close" data-close aria-label="Close">&times;</button>
+</div>
+<label class="md-sheet-label" for="mdFilterDistrict" data-i18n="masterdata.location.colDistrict">District</label>
+<select id="mdFilterDistrict" class="md-filter-select"></select>
+<label class="md-sheet-label" for="mdFilterCommune" data-i18n="masterdata.location.colCommune">Commune</label>
+<select id="mdFilterCommune" class="md-filter-select"></select>
+<label class="md-sheet-label" for="mdFilterBranch" data-i18n="masterdata.location.colBranch">Branch</label>
+<select id="mdFilterBranch" class="md-filter-select"></select>
+<label class="md-sheet-label" for="mdFilterOfficer" data-i18n="masterdata.location.colOfficer">Credit Officer</label>
+<select id="mdFilterOfficer" class="md-filter-select"></select>
+<div class="md-sheet-buttons">
+<button type="button" class="md-btn-cancel" id="mdFilterReset" data-i18n="masterdata.location.reset">Reset</button>
+<button type="button" class="md-btn-save" id="mdFilterApply" data-i18n="masterdata.location.showResults">Show results</button>
+</div>
+</div>
+</div>
+
+
+<!-- Add/Edit dialog -->
+<div id="mdLocationDialog" class="md-dialog">
+<div class="md-dialog-box">
+<div class="md-dialog-title" id="mdDialogTitle" data-i18n="masterdata.location.modalAddTitle">Add Location</div>
+<div class="md-form-nav" id="mdFormNav" hidden><button type="button" class="md-form-nav-btn" data-nav="-1" aria-label="prev">&lsaquo;</button><span class="md-form-nav-n" id="mdFormNavN"></span><button type="button" class="md-form-nav-btn" data-nav="1" aria-label="next">&rsaquo;</button></div>
+
+<label class="md-field-label" data-i18n="masterdata.location.fieldDistrict">District</label>
+<input type="text" id="mdFieldDistrict" class="md-field-input">
+
+<label class="md-field-label" data-i18n="masterdata.location.fieldCommune">Commune</label>
+<input type="text" id="mdFieldCommune" class="md-field-input">
+
+<label class="md-field-label" data-i18n="masterdata.location.fieldVillage">Village</label>
+<input type="text" id="mdFieldVillage" class="md-field-input">
+
+<label class="md-field-label" data-i18n="masterdata.location.fieldFamily"># Family</label>
+<input type="number" id="mdFieldFamily" class="md-field-input" min="0">
+
+<label class="md-field-label" data-i18n="masterdata.location.fieldBranch">Branch</label>
+<select id="mdFieldBranch" class="md-field-select">
+<option value=""></option>
+<option value="Kraol Kou">Kraol Kou</option>
+<option value="Nhor">Nhor</option>
+<option value="Romeas Haek">Romeas Haek</option>
+<option value="Rumduol">Rumduol</option>
+<option value="Svay Chrom">Svay Chrom</option>
+<option value="Svay Rieng">Svay Rieng</option>
+<option value="Svay Teab">Svay Teab</option>
+</select>
+
+<label class="md-field-label" data-i18n="masterdata.location.fieldOfficer">Credit Officer</label>
+<!-- picked from List Staff: the officers of the branch above (owner 17/12/2026) -->
+<select id="mdFieldOfficer" class="md-field-select"></select>
+
+<div class="md-dialog-buttons">
+<button type="button" class="md-btn-save" id="btnMdSave" data-i18n="masterdata.location.save">Save</button>
+<button type="button" class="md-btn-cancel" id="btnMdCancel" data-i18n="masterdata.location.cancel">Cancel</button>
+</div>
+</div>
+</div>
+
+<!-- Several locations: one branch / credit officer for all (owner 17/12/2026) -->
+<div id="mdBulkDialog" class="md-dialog">
+<div class="md-dialog-box">
+<div class="md-dialog-title" id="mdBulkTitle">-</div>
+<div class="md-bulk-sub" id="mdBulkSub">-</div>
+<label class="md-field-label" id="mdBulkLabel" for="mdBulkSelect">-</label>
+<select id="mdBulkSelect" class="md-field-select"></select>
+<div class="md-dialog-buttons">
+<button type="button" class="md-btn-save" id="btnMdBulkSave" data-i18n="masterdata.location.save">Save</button>
+<button type="button" class="md-btn-cancel" id="btnMdBulkCancel" data-i18n="masterdata.location.cancel">Cancel</button>
+</div>
+</div>
+</div>
+
+<!-- Delete confirm dialog -->
+<div id="mdDeleteDialog" class="md-dialog">
+<div class="md-dialog-box">
+<div class="md-dialog-title" id="mdDeleteTitle" data-i18n="masterdata.location.deleteConfirmTitle">Delete this location?</div>
+<div class="md-dialog-body-text" id="mdDeleteBody"></div>
+<div class="md-dialog-buttons">
+<button type="button" class="md-btn-delete" id="btnMdConfirmDelete" data-i18n="masterdata.location.confirmDelete">Delete</button>
+<button type="button" class="md-btn-cancel" id="btnMdCancelDelete" data-i18n="masterdata.location.cancel">Cancel</button>
+</div>
+</div>
+</div>
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/masterdata.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/ribbon.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/grid.js"></script>
+<script src="/CM_Pro_Oracle/shared/loading.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/global-splash.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/notification-badge.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/ribbon.js"></script>
+<script src="/CM_Pro_Oracle/shared/xl-grid.js"></script>
+<script src="../../assets/js/creditreport/cr-colfilter.js"></script>
+<script src="../../assets/js/masterdata/location.js"></script>
+
+</body>
+
+</html>

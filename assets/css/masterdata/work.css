@@ -1,0 +1,570 @@
+/* =========================================================
+   Master Data > Work to complete (pages/masterdata/work.html)
+   Built on the same page shell as Edit Out-of-Area Arrears
+   (outarea.css, .oa-page) and the Reason Arrear form (arrears.css).
+========================================================= */
+
+
+/* Two chip rows (branch, then team) */
+#wkBranchChips:not(:empty){ margin-bottom:6px; }
+
+/* Status chips on a card */
+.wk-chip{
+    padding:1px 8px;
+    border-radius:999px;
+    background:rgba(26,46,87,.07);
+    color:var(--arr-text-muted);
+    font-size:11.5px;
+    font-weight:600;
+}
+[data-theme="dark"] .wk-chip{ background:rgba(255,255,255,.08); }
+.wk-chip-expired{ background:rgba(220,38,38,.10); color:#B91C1C; }
+[data-theme="dark"] .wk-chip-expired{ color:#FCA5A5; }
+.wk-chip-pending{ background:rgba(212,175,55,.18); color:#8A6D00; }
+[data-theme="dark"] .wk-chip-pending{ color:#FFD700; }
+.wk-item-pending{ border-color:rgba(212,175,55,.6); }
+.wk-item-reason{
+    margin-top:4px;
+    font-size:12.5px;
+    color:var(--arr-text);
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+
+/* Saved-on-this-phone banner */
+.wk-pending{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:0 0 10px;
+    padding:10px 12px;
+    border-radius:12px;
+    border:1px solid rgba(212,175,55,.55);
+    background:rgba(212,175,55,.12);
+}
+.wk-pending[hidden]{ display:none; }
+.wk-pending-ico{ color:#B8860B; font-size:16px; }
+[data-theme="dark"] .wk-pending-ico{ color:#FFD700; }
+.wk-pending-text{ flex:1; min-width:0; font-size:13px; font-weight:700; color:var(--arr-text); }
+.wk-pending-btn{
+    height:34px;
+    padding:0 14px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(180deg,#FFD700,#D4AF37);
+    color:#0E1B3C;
+    font-family:'KRASAR',sans-serif;
+    font-size:13px;
+    font-weight:800;
+    white-space:nowrap;
+    cursor:pointer;
+}
+
+/* Detail actions: ‹  Save  Submit  › */
+.oa-page .wk-actions{
+    display:flex;
+    gap:8px;
+}
+.oa-page .wk-actions button{
+    height:46px;
+    border-radius:12px;
+    font-family:'KRASAR',sans-serif;
+    font-size:14px;
+    font-weight:800;
+    cursor:pointer;
+}
+.oa-page .wk-actions .wk-nav-btn{
+    flex:0 0 46px;
+    border:1px solid var(--arr-border, #e2e6ed);
+    background:transparent;
+    color:var(--arr-text);
+    font-size:22px !important;
+}
+.oa-page .wk-actions .wk-nav-btn:disabled{ opacity:.35; }
+.oa-page .wk-actions .wk-save-btn{
+    flex:1;
+    border:1.5px solid var(--arr-outline-btn-border, #1A2E57);
+    background:transparent;
+    color:var(--arr-outline-btn-text, #1A2E57);
+}
+.oa-page .wk-actions .wk-submit-btn{
+    flex:1.3;
+    border:none;
+    background:linear-gradient(180deg,#FFD700,#D4AF37);
+    color:#0E1B3C;
+}
+
+/* While a loan is open, the summary card steps aside. */
+.page-container:has(#wkDetailScreen[style*="block"]) .oa-page-hero{
+    display:none;
+}
+
+/* Detail header + loan details, compact: the name, then one wrapping
+   line of LD / CIF / days / arrears, then the details two to a row
+   (address across both) — about half the height of the one-per-row
+   list, leaving more of a phone screen for the form. */
+#wkDetailScreen .oa-hero{ padding:2px 2px 8px; }
+#wkDetailScreen .oa-hero-name{ font-size:17px; line-height:1.25; }
+#wkSub{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:2px 8px;
+    margin-top:3px;
+    font-size:12.5px;
+}
+#wkSub .arr-day-badge{ padding:1px 7px; font-size:11.5px; }
+
+/* the loan card (arrears.css .arx-card / .arx-kv / .arx-fold) */
+.wk-card{ margin-bottom:12px; }
+.wk-card .arx-card-tags .wk-status-chip{ margin-top:0; }
+.wk-card .wk-status-chip:empty{ display:none; }
+
+/* Loan class next to the days late, coloured like Daily Arrears' scale */
+.wk-class-chip{
+    padding:1px 8px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:700;
+    background:rgba(26,46,87,.08);
+    color:var(--arr-text);
+}
+.wk-class-normal{ background:rgba(22,163,74,.14); color:#15803D; }
+[data-theme="dark"] .wk-class-normal{ color:#86EFAC; }
+.wk-class-sm{ background:#E6D200; color:#1C2333; }
+.wk-class-ss{ background:#FFA500; color:#1C2333; }
+.wk-class-doubtful{ background:#FF0000; color:#fff; }
+.wk-class-loss{ background:#8B0000; color:#fff; }
+
+/* Team chips and Officers | Clients on one row; the officer picked below */
+.wk-filter-row{ display:flex; align-items:center; gap:8px; }
+.wk-filter-row #wkTeamChips{ flex:1; min-width:0; margin:0; }
+.wk-viewbar{ flex:none; }
+.wk-viewbar[hidden]{ display:none; }
+.wk-officer-bar{ margin:0 0 8px; }
+.wk-officer-bar[hidden]{ display:none; }
+.wk-viewseg{ display:flex; padding:3px; border-radius:12px; background:rgba(26,46,87,.07); }
+.wk-viewseg button{
+    display:inline-flex; align-items:center; gap:5px; border:none; background:none; border-radius:9px;
+    padding:6px 9px; font:inherit; font-size:12px; font-weight:700; color:var(--arr-text-muted); cursor:pointer; white-space:nowrap;
+}
+.wk-viewseg button.on{ background:#0E1B3C; color:#FFD700; }
+.wk-officer-chip{
+    display:inline-flex; align-items:center; gap:6px; border:1px solid rgba(212,175,55,.6); border-radius:999px;
+    background:rgba(212,175,55,.14); color:var(--arr-text); padding:5px 10px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+}
+.wk-officer-x{ opacity:.6; font-size:11px; }
+[data-theme="dark"] .wk-viewseg, [data-theme="darkgray"] .wk-viewseg{ background:rgba(255,255,255,.06); }
+[data-theme="dark"] .wk-viewseg button.on, [data-theme="darkgray"] .wk-viewseg button.on{ background:#D4AF37; color:#0E1B3C; }
+
+/* Officer rows */
+.wk-officer{ align-items:center; }
+.wk-officer-ico{
+    width:34px; height:34px; flex:none; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    background:rgba(26,46,87,.07); color:#1A2E57; font-size:16px; margin-right:10px;
+}
+[data-theme="dark"] .wk-officer-ico, [data-theme="darkgray"] .wk-officer-ico{ background:rgba(255,215,0,.1); color:#FFD700; }
+.wk-team{ display:inline-block; margin-left:4px; padding:0 6px; border-radius:6px; font-size:10.5px; font-weight:800; vertical-align:2px; }
+.wk-team-co{ background:#E8EEFF; color:#2A4BA8; }
+.wk-team-fsro{ background:#F1E8FB; color:#6E3FB0; }
+[data-theme="dark"] .wk-team-co, [data-theme="darkgray"] .wk-team-co{ background:rgba(96,140,255,.18); color:#A8BEFF; }
+[data-theme="dark"] .wk-team-fsro, [data-theme="darkgray"] .wk-team-fsro{ background:rgba(158,119,237,.2); color:#C9B3F5; }
+.wk-officer-n{ font-size:13px; font-weight:800; padding:3px 9px; border-radius:999px; white-space:nowrap; background:rgba(26,46,87,.07); }
+.wk-officer-n small{ font-size:10px; font-weight:700; opacity:.7; }
+.wk-officer-n-unfilled{ background:rgba(220,38,38,.10); color:#B91C1C; }
+.wk-officer-n-expired{ background:rgba(212,175,55,.18); color:#8A6D00; }
+[data-theme="dark"] .wk-officer-n-unfilled, [data-theme="darkgray"] .wk-officer-n-unfilled{ color:#FCA5A5; }
+[data-theme="dark"] .wk-officer-n-expired, [data-theme="darkgray"] .wk-officer-n-expired{ color:#FFD700; }
+
+/* The summary tiles are the tabs (like the CM Pro AI chat) */
+.oa-ph-stats.wk-tiles{ grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }
+.wk-tile{
+    border:1px solid transparent; font:inherit; color:inherit; text-align:left; cursor:pointer;
+    padding:7px 8px; align-items:flex-start;
+}
+.wk-tile:active{ transform:scale(.97); }
+.wk-tile.active{ border-color:#FFD700; background:rgba(255,215,0,.14); }
+.wk-tile-ico{ font-size:14px; opacity:.9; }
+.wk-tile b{ font-size:18px; }
+.wk-tile > span:last-child, .wk-tile > .wk-tile-label{ font-size:10.5px; white-space:normal; line-height:1.3; }
+.wk-tile small{ font-weight:800; opacity:.95; }
+/* "Not filled yet" over the field name on the five field tiles. */
+/* A field tile's "% filled": a thin bar + the figure. Its spans undo
+   outarea's .oa-ph-stat span (11.5px, ellipsis). */
+.wk-tile .wk-tile-prog{ display:flex; flex-direction:column; gap:2px; width:100%; margin:auto 0 0; padding-top:5px; opacity:1; overflow:visible; }
+.wk-tile .wk-tile-bar{ display:block; height:5px; width:100%; border-radius:999px; background:rgba(255,255,255,.14); overflow:hidden; opacity:1; }
+.wk-tile .wk-tile-fill{ display:block; height:100%; width:0; border-radius:inherit; background:#94A3B8; opacity:1; transition:width .3s ease; }
+.wk-tile .wk-tile-fill.low{ background:#F87171; }
+.wk-tile .wk-tile-fill.mid{ background:#FFD700; }
+.wk-tile .wk-tile-fill.high{ background:#4ADE80; }
+.wk-tile .wk-tile-pct{ font-size:10px; font-weight:700; opacity:.8; white-space:nowrap; }
+.wk-total{ display:block; font-weight:700; }
+.wk-tile .wk-tile-pre{ display:block; font-size:9.5px; font-weight:600; opacity:.75; }
+.wk-tile > span:last-child, .wk-tile > .wk-tile-label{ min-width:0; max-width:100%; overflow-wrap:anywhere; }
+/* The label's own spans: wrap, not "…" (outarea's .oa-ph-stat span). */
+.wk-tile > span:last-child span, .wk-tile > .wk-tile-label span{ white-space:normal; overflow:visible; text-overflow:clip; font-size:inherit; opacity:1; }
+.wk-tile-unfilled .wk-tile-ico, .wk-tile-unfilled b{ color:#FFD700; }
+.wk-tile-expired .wk-tile-ico, .wk-tile-expired b{ color:#FCA5A5; }
+.wk-tile-today .wk-tile-ico, .wk-tile-today b{ color:#93C5FD; }
+.oa-ph-top .wk-copy{ margin-right:6px; }
+
+/* All | CO | FSRO with counts */
+.wk-teamseg small{ font-weight:600; opacity:.75; margin-left:2px; }
+
+/* The team switch fills the row and never clips; the view switch is icons only */
+.wk-filter-row #wkTeamChips{ overflow:visible; }
+.wk-teamseg{ flex:1; }
+.wk-teamseg button{ flex:1; justify-content:center; padding:6px 6px; }
+.wk-viewbar .wk-viewseg button{ padding:6px 9px; }
+
+/* × clear button inside Occupation / Reason-Solution */
+.wk-clear-wrap{ position:relative; min-width:0; max-width:100%; }
+.wk-clear-wrap > input, .wk-clear-wrap > textarea{ padding-right:44px !important; }
+.wk-clear{ position:absolute; top:6px; right:6px; width:32px; height:32px; border:0; border-radius:50%; background:rgba(127,127,127,.16); color:var(--arr-text-muted); font-size:20px; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0 0 2px; }
+.wk-clear:hover, .wk-clear:active{ background:rgba(220,38,38,.14); color:#dc2626; }
+.wk-clear-wrap > input:placeholder-shown ~ .wk-clear, .wk-clear-wrap > textarea:placeholder-shown ~ .wk-clear, .wk-clear-wrap.wk-empty > .wk-clear{ display:none; }
+.wk-clear-wrap > input[type="date"]{ min-height:44px; }
+
+/* How many LDs the customer (CIF) has: "1 LD", "2 LD"… beside the name;
+   highlighted when more than one. */
+.wk-ld-count{
+    display:inline-block; vertical-align:middle; margin-left:6px; padding:1px 8px; border-radius:999px;
+    font-size:11.5px; font-weight:700; white-space:nowrap;
+    background:rgba(26,46,87,.07); color:#5b6b8c;
+}
+.wk-ld-count.multi{ background:#1A2E57; color:#FFD700; }
+[data-theme="dark"] .wk-ld-count, [data-theme="darkgray"] .wk-ld-count{ background:rgba(255,255,255,.1); color:#cbd5e1; }
+[data-theme="dark"] .wk-ld-count.multi, [data-theme="darkgray"] .wk-ld-count.multi{ background:#FFD700; color:#1A2E57; }
+
+/* Link to Reason Arrear records (pages/masterdata/reasons.html) */
+.md-go-records{ margin-top:8px; }
+.md-go-records[hidden]{ display:none; }
+.md-go-records-ico{ width:26px; height:26px; flex:none; display:grid; place-items:center; border-radius:8px; background:#fff; color:#1A2E57; }
+
+/* Opened from Reason Arrear records: where a loan off the arrears sheet stands */
+.wk-rec-chip{ display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; }
+.wk-rec-current{ background:rgba(22,163,74,.14); color:#15803D; }
+.wk-rec-closed{ background:rgba(100,116,139,.18); color:#475569; }
+[data-theme="dark"] .wk-rec-current{ color:#86EFAC; }
+[data-theme="dark"] .wk-rec-closed{ color:#CBD5E1; }
+
+/* ===== Editor states (19/11/2026) ===== */
+.oa-page .wk-actions button:disabled{ opacity:.45; cursor:not-allowed; }
+.oa-page .wk-actions .wk-save-btn.wk-done,
+.oa-page .wk-actions .wk-submit-btn.wk-done{ opacity:.8; }
+.oa-page .wk-actions .wk-submit-btn[data-mode="next"]{
+    background:linear-gradient(180deg,#2E9E5B,#1F7A44);
+    color:#fff;
+}
+/* A required field still empty (only while there is something to submit). */
+.wk-missing{ border-color:#D9534F !important; box-shadow:0 0 0 2px rgba(217,83,79,.15); }
+.wk-required-hint{
+    margin:4px 0 8px; padding:8px 10px; border-radius:10px;
+    background:rgba(217,83,79,.10); color:#C0392B; font-size:13px; line-height:1.45;
+}
+.wk-required-hint[hidden]{ display:none; }
+/* The loan's stage, under its name. */
+.wk-status-chip{
+    display:inline-block; margin-top:6px; padding:3px 10px; border-radius:999px;
+    font-size:12px; font-weight:600; line-height:1.5;
+}
+.wk-st-unsaved{ background:#FFF1D6; color:#9A6200; }
+.wk-st-draft{ background:#E3EEFF; color:#1F4E9E; }
+.wk-st-review{ background:#F0E6FF; color:#6A3DB8; }
+.wk-st-done{ background:#E2F5E9; color:#0A7A35; }
+.wk-st-empty{ background:#EEF0F4; color:#5B6475; }
+[data-theme="dark"] .wk-st-unsaved{ background:rgba(255,193,7,.16); color:#FFCF66; }
+[data-theme="dark"] .wk-st-draft{ background:rgba(90,150,255,.16); color:#9DC1FF; }
+[data-theme="dark"] .wk-st-review{ background:rgba(170,120,255,.18); color:#CDB1FF; }
+[data-theme="dark"] .wk-st-done{ background:rgba(46,158,91,.18); color:#7FD9A2; }
+[data-theme="dark"] .wk-st-empty{ background:rgba(255,255,255,.08); color:#AEB6C6; }
+[data-theme="dark"] .wk-required-hint{ color:#FF8A80; }
+/* Leave with unsaved changes: Save / Discard / Stay. */
+.wk-leave-backdrop{
+    position:fixed; inset:0; z-index:4000; background:rgba(8,14,30,.55);
+    display:flex; align-items:center; justify-content:center; padding:16px;
+}
+.wk-leave-box{
+    width:100%; max-width:360px; border-radius:16px; padding:18px;
+    background:var(--arr-card-bg, #fff); color:var(--arr-text, #1C2333);
+    box-shadow:0 12px 40px rgba(0,0,0,.3);
+}
+.wk-leave-title{ font-weight:700; font-size:16px; margin-bottom:6px; }
+.wk-leave-text{ font-size:14px; opacity:.85; margin-bottom:14px; }
+.wk-leave-btns{ display:flex; flex-direction:column; gap:8px; }
+.wk-leave-btns button{
+    padding:11px; border-radius:12px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;
+    border:1.5px solid var(--arr-outline-btn-border, #1A2E57); background:transparent; color:inherit;
+}
+.wk-leave-btns .wk-leave-save{ border:none; background:linear-gradient(180deg,#FFD700,#D4AF37); color:#0E1B3C; }
+.wk-leave-btns .wk-leave-discard{ border-color:#D9534F; color:#D9534F; }
+
+/* GPS: a "," key inside the field, left of × (iOS number pad has none). */
+.wk-gps-wrap > input{ padding-right:84px !important; }
+.wk-gps-comma{
+    position:absolute; top:6px; right:44px; width:32px; height:32px; border:0; border-radius:8px;
+    background:rgba(26,46,87,.10); color:var(--arr-text, #1C2333); font-size:22px; font-weight:700; line-height:1;
+    display:grid; place-items:center; cursor:pointer; padding:0 0 6px;
+}
+.wk-gps-comma:active{ background:rgba(26,46,87,.22); }
+.wk-gps-wrap > input:placeholder-shown ~ .wk-gps-comma{ right:6px; }
+[data-theme="dark"] .wk-gps-comma, [data-theme="darkgray"] .wk-gps-comma{ background:rgba(255,255,255,.12); }
+
+/* =========================================================
+   Computers (owner 18/12/2026): the ribbon on top, then 3 panes —
+   the work types, the loans as cards, the Reason Arrear editor.
+   (body.cm-rb-on = set by work.js wkPlace() on computers; no ribbon.)
+========================================================= */
+.wk-pick-hint[hidden]{ display:none !important; }
+.wk-rb-lbl, .wk-vs-lbl{ display:none; }
+#wkPcBar[hidden]{ display:none !important; }
+
+/* the toolbar row (no ribbon, owner 18/12/2026): search | Refresh, Copy report, Excel */
+body.cm-rb-on .wk-pcbar{
+    display:flex; align-items:center; gap:10px; margin:0 0 8px; padding:6px 8px;
+    border:1px solid var(--md-border, #E2E6ED); border-radius:8px; background:var(--md-card-bg, #fff);
+}
+.wk-pcbar-l{ flex:0 1 440px; min-width:0; }
+.wk-pcbar-l .oa-search{ margin:0; }
+.wk-pcbar-l .oa-search input{ height:34px; font-size:13.5px; border-radius:8px; }
+.wk-pcbar-r{ display:flex; gap:6px; margin-left:auto; }
+.wk-pcbar-r a.wk-pcbtn{ text-decoration:none; }
+.wk-pcbar-r .wk-pcbtn[hidden]{ display:none; }
+.wk-pcbar-r :is(.oa-ph-refresh, .wk-pcbtn){
+    display:inline-flex; align-items:center; gap:6px; width:auto; height:34px; padding:0 12px;
+    border:1px solid var(--md-border, #E2E6ED); border-radius:8px; background:none;
+    color:var(--md-text, #1C2333); font:inherit; font-size:13px; cursor:pointer; box-shadow:none;
+}
+.wk-pcbar-r :is(.oa-ph-refresh, .wk-pcbtn):hover{ background:var(--wk-hover); }
+.wk-pcbar .wk-rb-lbl{ display:inline; }
+body.cm-rb-on .page-container{ padding:8px 8px 0 !important; max-width:none; }
+
+/* the summary: one slim row of the tiles (title, links: the ribbon / menu) */
+body.cm-rb-on .oa-page-hero{ display:block !important; max-width:none; margin:0 0 8px; padding:6px; border-radius:8px; box-shadow:none; }
+body.cm-rb-on .oa-ph-top, body.cm-rb-on .oa-page-hero .md-go-arrears{ display:none !important; }
+/* the total + data date card on top of the left pane (computers only) */
+.wk-asof{ display:none; }
+body.cm-rb-on .wk-asof{ display:flex; align-items:center; gap:10px; flex:none; margin:2px 2px 6px; padding:10px 12px; border-radius:8px; background:var(--wk-sel); }
+body.cm-rb-on #wkAsOfAt{ white-space:nowrap; }
+.wk-asof-ico{ display:none; }
+body.cm-rb-on .wk-asof-n{ white-space:nowrap; font-size:22px; font-weight:800; line-height:1; color:var(--wk-gold); font-variant-numeric:tabular-nums; }
+body.cm-rb-on .wk-asof-t{ display:flex; flex-direction:column; min-width:0; font-size:11px; color:var(--md-text-muted, #6B7280); }
+body.cm-rb-on .wk-asof-t > b{ font-size:12.5px; color:var(--md-text, #1C2333); }
+[data-theme="dark"] body.cm-rb-on .wk-asof-t > b{ color:#EAF0FF; }
+body.cm-rb-on .oa-ph-stats.wk-tiles{ grid-template-columns:repeat(7, minmax(0, 1fr)); margin:0; gap:6px; }
+body.cm-rb-on .wk-tile{ flex-direction:row; flex-wrap:wrap; align-items:center; column-gap:6px; padding:5px 8px; border-radius:6px; cursor:pointer; }
+body.cm-rb-on .wk-tile b{ font-size:16px; }
+body.cm-rb-on .wk-tile > .wk-tile-label, body.cm-rb-on .wk-tile > span:last-child{ font-size:11px; }
+body.cm-rb-on .wk-tile .wk-tile-prog{ flex-direction:row; align-items:center; gap:6px; padding-top:2px; flex:1 0 100%; }
+body.cm-rb-on .wk-tile .wk-tile-bar{ flex:1; }
+@media (hover:hover){ body.cm-rb-on .wk-tile:hover{ background:rgba(255,255,255,.12); } }
+
+/* the two sides */
+body.cm-rb-on #workCard{
+    display:grid; grid-template-columns:minmax(0, 1fr) minmax(360px, 30%); gap:8px; align-items:start;
+    max-width:none; margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none;
+}
+body.cm-rb-on #wkListScreen, body.cm-rb-on #wkDetailScreen{ display:block !important; min-width:0; }
+body.cm-rb-on .oa-page .oa-sticky-tools{ position:static; margin:0 0 6px; padding:0; border-radius:0; background:none; box-shadow:none; }
+body.cm-rb-on .oa-sticky-tools:not(:has(.oa-branch-filter:not(:empty))) { display:none; }
+/* Officers | Clients, at the top of the list (work.js wkPlace) */
+body.cm-rb-on #wkListScreen > #wkViewBar{ display:block; margin:0 0 4px; }
+body.cm-rb-on #wkViewBar .wk-viewseg{ display:flex; width:100%; }
+body.cm-rb-on #wkViewBar .wk-viewseg button{ flex:1; display:inline-flex; align-items:center; justify-content:center; gap:6px; width:auto; }
+body.cm-rb-on .wk-vs-lbl{ display:inline; font-size:13px; }
+/* Officers view: a header per officer (opens / closes its cards) */
+.wk-og{
+    display:grid; grid-template-columns:14px 18px minmax(0, 1fr) auto; grid-template-areas:"car ico nm n" ". . pct bar";
+    align-items:center; column-gap:8px; row-gap:3px; width:100%; margin:4px 0 0; padding:8px 10px;
+    border:0; border-radius:8px; background:var(--wk-soft, rgba(26,46,87,.05)); color:inherit; font:inherit; text-align:left; cursor:pointer;
+}
+.wk-og:hover{ background:var(--wk-hover); }
+.wk-og-car{ grid-area:car; transition:transform .15s; font-weight:800; opacity:.7; }
+.wk-og.open .wk-og-car{ transform:rotate(90deg); }
+.wk-og > .ui-ico{ grid-area:ico; opacity:.75; }
+.wk-og-nm{ grid-area:nm; font-weight:800; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wk-og-n{ grid-area:n; font-weight:800; color:var(--wk-gold); font-variant-numeric:tabular-nums; }
+.wk-og-pct{ grid-area:pct; font-size:11px; color:var(--md-text-muted, #6B7280); }
+.wk-og-bar{ grid-area:bar; width:90px; height:4px; border-radius:3px; background:rgba(26,46,87,.12); overflow:hidden; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .wk-og{ background:rgba(255,255,255,.04); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .wk-og-bar{ background:rgba(255,255,255,.12); }
+.wk-og-bar i{ display:block; height:100%; background:#D4AF37; }
+.wk-og-bar i.low{ background:#E05252; }
+.wk-og-bar i.high{ background:#22A06B; }
+body.cm-rb-on #wkList .wk-og + .oa-item, body.cm-rb-on #wkList .oa-item + .oa-item{ margin-top:0; }
+body.cm-rb-on .wk-officer-bar{ margin:0 0 6px; }
+body.cm-rb-on .wk-pending{ margin:0 0 6px; padding:6px 10px; border-radius:8px; }
+
+/* the editor on the right */
+body.cm-rb-on #wkDetailScreen{
+    overflow:auto; box-sizing:border-box; padding:10px 12px 0;
+    border:1px solid var(--md-border, #E2E6ED); border-radius:8px; background:var(--md-card-bg, #fff);
+}
+body.cm-rb-on #wkDetailScreen .oa-detail-header{ display:none; }
+body.cm-rb-on #wkDetailScreen.wk-none > :not(.wk-pick-hint){ display:none !important; }
+body.cm-rb-on #wkDetailScreen .oa-actions{ position:sticky; bottom:0; margin:12px -12px 0; border-radius:0; box-shadow:0 -6px 14px rgba(14,27,60,.08); }
+body.cm-rb-on #wkDetailScreen .oa-info{ grid-template-columns:1fr; }
+.wk-pick-hint{ display:flex; flex-direction:column; align-items:center; gap:10px; padding:60px 16px; text-align:center; color:var(--md-text-muted, #6B7280); font-size:14px; }
+.wk-pick-hint .ui-ico{ font-size:34px; opacity:.5; }
+/* branch chips and CO / FSRO on one line */
+body.cm-rb-on .oa-page .oa-sticky-tools{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+body.cm-rb-on #wkBranchChips:not(:empty){ margin:0; }
+body.cm-rb-on .wk-filter-row{ margin:0; }
+body.cm-rb-on .wk-teamseg{ width:auto; }
+body.cm-rb-on .wk-teamseg button{ padding:0 14px; }
+body.cm-rb-on .wk-filter-row #wkTeamChips, body.cm-rb-on .wk-teamseg, body.cm-rb-on .wk-teamseg button{ flex:none; }
+
+/* =========================================================
+   Computers – Outlook 3 panes (owner, 18/12/2026): left = the work
+   types (the tiles), the branches and CO / FSRO; middle = the table;
+   right = the Reason Arrear editor, only while a loan is open
+   (work.js wkPanes() moves the filters into the hero on computers).
+========================================================= */
+body.cm-rb-on{
+    --wk-hover:rgba(26,46,87,.06); --wk-sel:rgba(43,121,208,.12); --wk-accent:#1A5FB4;
+    --wk-gold:#A86F00; --wk-red:#C62828; --wk-blue:#1D5FA8;
+}
+:is([data-theme="dark"],[data-theme="darkgray"]) body.cm-rb-on{
+    --wk-hover:rgba(255,255,255,.06); --wk-sel:rgba(212,175,55,.16); --wk-accent:#FFD700;
+    --wk-gold:#FFD700; --wk-red:#FCA5A5; --wk-blue:#93C5FD;
+}
+body.cm-rb-on .page-container{ display:grid; grid-template-columns:260px minmax(0, 1fr); column-gap:8px; align-items:start; align-content:start; }
+body.cm-rb-on .page-container > *{ grid-column:1 / -1; }
+body.cm-rb-on .page-container > .oa-page-hero{ grid-column:1; }
+body.cm-rb-on .page-container > #workCard{ grid-column:2; }
+
+/* left pane */
+body.cm-rb-on .page-container > .oa-page-hero{
+    position:sticky; top:calc(var(--topbar-h, 0px) + 8px);
+    max-height:calc(100vh - var(--topbar-h, 0px) - 44px); overflow:auto; box-sizing:border-box;
+    margin:0; padding:6px; border:1px solid var(--md-border, #E2E6ED); border-radius:8px;
+    background:var(--md-card-bg, #fff); color:var(--md-text, #1C2333); box-shadow:none;
+}
+body.cm-rb-on .oa-page-hero [data-nav-label]::before{
+    content:attr(data-nav-label); display:block; padding:8px 10px 4px;
+    font-size:11px; font-weight:700; letter-spacing:.03em; color:var(--md-text-muted, #6B7280);
+}
+body.cm-rb-on .oa-ph-stats.wk-tiles{ display:flex !important; flex-direction:column; gap:1px; margin:0; }
+body.cm-rb-on .oa-page-hero .wk-tile{
+    position:relative; display:grid; grid-template-columns:18px minmax(0, 1fr) auto; grid-template-areas:"ico lbl cnt" ". prog prog";
+    align-items:center; column-gap:8px; row-gap:4px; padding:7px 10px; border:0; border-radius:6px;
+    background:transparent; color:inherit; text-align:left; transform:none;
+}
+body.cm-rb-on .oa-page-hero .wk-tile:hover{ background:var(--wk-hover); }
+body.cm-rb-on .oa-page-hero .wk-tile.active{ background:var(--wk-sel); }
+body.cm-rb-on .oa-page-hero .wk-tile.active::before{ content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:3px; background:var(--wk-accent); }
+body.cm-rb-on .wk-tile > .wk-tile-ico{ grid-area:ico; }
+body.cm-rb-on .wk-tile > b{ grid-area:cnt; font-size:14px; font-variant-numeric:tabular-nums; }
+body.cm-rb-on .wk-tile > span:not(.wk-tile-ico):not(.wk-tile-prog){ grid-area:lbl; font-size:13px !important; line-height:1.35; }
+body.cm-rb-on .wk-tile.active > span:not(.wk-tile-ico):not(.wk-tile-prog){ font-weight:700; }
+body.cm-rb-on .wk-tile .wk-tile-pre{ font-size:10.5px; font-weight:600; color:var(--md-text-muted, #6B7280); opacity:1; }
+body.cm-rb-on .wk-tile .wk-tile-prog{ grid-area:prog; display:flex; flex-direction:row; align-items:center; gap:6px; padding:0; }
+body.cm-rb-on .oa-page-hero .wk-tile .wk-tile-bar{ height:4px; background:rgba(26,46,87,.10); }
+:is([data-theme="dark"],[data-theme="darkgray"]) body.cm-rb-on .oa-page-hero .wk-tile .wk-tile-bar{ background:rgba(255,255,255,.12); }
+body.cm-rb-on .wk-tile .wk-tile-pct{ font-size:10.5px; color:var(--md-text-muted, #6B7280); opacity:1; }
+body.cm-rb-on .oa-page-hero .wk-tile-unfilled :is(.wk-tile-ico, b){ color:var(--wk-gold); }
+body.cm-rb-on .oa-page-hero .wk-tile-expired :is(.wk-tile-ico, b){ color:var(--wk-red); }
+body.cm-rb-on .oa-page-hero .wk-tile-today :is(.wk-tile-ico, b){ color:var(--wk-blue); }
+
+/* the branches and CO / FSRO, as lists under the tiles */
+body.cm-rb-on .oa-page-hero .oa-sticky-tools{ display:block !important; position:static; margin:0 0 4px; padding:0 0 4px; border-bottom:1px solid var(--md-border, #E2E6ED); background:none; box-shadow:none; }
+body.cm-rb-on .oa-page-hero #wkBranchChips{ display:flex; flex-direction:column; gap:1px; margin:0; padding:0; overflow:visible; }
+body.cm-rb-on .oa-page-hero #wkBranchChips:empty{ display:none; }
+body.cm-rb-on .oa-page-hero #wkBranchChips .oa-filter-chip{
+    position:relative; display:flex; justify-content:space-between; align-items:center; width:100%; height:32px; padding:0 10px;
+    border:0; border-radius:6px; background:transparent; color:inherit; font-size:13px; text-align:left;
+}
+body.cm-rb-on .oa-page-hero #wkBranchChips .oa-filter-chip:hover{ background:var(--wk-hover); }
+body.cm-rb-on .oa-page-hero #wkBranchChips .oa-filter-chip.active{ background:var(--wk-sel); color:inherit; font-weight:700; }
+body.cm-rb-on .oa-page-hero #wkBranchChips .oa-filter-chip.active::before{ content:""; position:absolute; left:0; top:7px; bottom:7px; width:3px; border-radius:3px; background:var(--wk-accent); }
+body.cm-rb-on .oa-page-hero #wkBranchChips .oa-filter-chip span{ opacity:.65; }
+body.cm-rb-on .oa-page-hero .wk-filter-row{ display:block; margin:0; }
+body.cm-rb-on .oa-page-hero #wkTeamChips{ display:block; padding:0 6px 6px; overflow:visible; }
+body.cm-rb-on .oa-page-hero .wk-teamseg{ display:flex; width:100%; }
+body.cm-rb-on .oa-page-hero .wk-teamseg button{ flex:1; padding:0 6px; }
+
+/* =========================================================
+   Computers – Inbox (owner, 18/12/2026): middle = the loans as cards
+   (the phone's list), right = a wide editor, the field of the tile
+   picked first and marked (work.js paintCur → .wk-need).
+========================================================= */
+body.cm-rb-on #workCard{ grid-template-columns:400px minmax(0, 1fr); }
+body.cm-rb-on #wkListScreen{
+    display:flex !important; flex-direction:column; box-sizing:border-box; padding:6px;
+    border:1px solid var(--md-border, #E2E6ED); border-radius:8px; background:var(--md-card-bg, #fff);
+}
+body.cm-rb-on #wkSubtitle{ margin:0; padding:6px 8px 8px; font-size:12px; color:var(--md-text-muted, #6B7280); }
+body.cm-rb-on #wkList{ display:block; overflow:auto; margin:0; padding:0; outline:none; }
+body.cm-rb-on #wkList .oa-item{
+    position:relative; margin:0; padding:9px 12px; gap:10px; border:0; border-bottom:1px solid var(--md-border, #E2E6ED);
+    border-radius:8px; box-shadow:none; background:transparent; transform:none; cursor:pointer;
+}
+body.cm-rb-on #wkList .oa-item:hover{ background:var(--wk-hover); }
+body.cm-rb-on #wkList .oa-item.wk-on{ background:var(--wk-sel); border-color:transparent; }
+body.cm-rb-on #wkList .oa-item.wk-on::before{ content:""; position:absolute; left:0; top:10px; bottom:10px; width:3px; border-radius:3px; background:var(--wk-accent); }
+body.cm-rb-on #wkList .oa-item:focus-visible{ outline:2px solid var(--wk-accent); outline-offset:-2px; }
+body.cm-rb-on #wkList .oa-item-chevron, body.cm-rb-on #wkList .oa-item-addr{ display:none; }
+body.cm-rb-on #wkList .oa-item-name{ font-size:14px; }
+body.cm-rb-on #wkList .oa-item-sub, body.cm-rb-on #wkList .oa-item-meta{ font-size:12px; }
+body.cm-rb-on #wkList .oa-empty{ margin:30px 10px; }
+
+/* the editor: always there (a hint until a loan is picked), two columns */
+body.cm-rb-on #wkDetailScreen{
+    display:grid !important; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow:row dense; column-gap:16px; align-content:start;
+    padding:14px 18px 0;
+}
+body.cm-rb-on #wkDetailScreen > *{ grid-column:1 / -1; min-width:0; }
+body.cm-rb-on #wkDetailScreen > .reason-group:has(:is(#reasonOccLoan, #reasonOccNow, #reasonPurpose, #reasonAL)){ grid-column:auto; }
+body.cm-rb-on #wkDetailScreen > :is(.wk-pick-hint, .oa-detail-header, .wk-card){ order:-3; }
+body.cm-rb-on #wkDetailScreen > .reason-group.wk-need{ order:-2; grid-column:1 / -1; }
+body.cm-rb-on #wkDetailScreen .oa-hero-name{ font-size:20px; }
+body.cm-rb-on #wkDetailScreen .oa-actions{ margin:12px -18px 0; padding-left:18px; padding-right:18px; }
+body.cm-rb-on #wkDetailScreen.wk-none .wk-pick-hint{ padding-top:120px; }
+.reason-group.wk-need > label{ color:var(--wk-gold); font-weight:800; }
+.reason-group.wk-need > label::after{ content:" ★"; }
+.reason-group.wk-need > :is(input, textarea){ border-color:var(--wk-gold) !important; box-shadow:0 0 0 3px rgba(212,175,55,.18); }
+/* its header: the client's place in the list + close (back to the list) */
+body.cm-rb-on #wkDetailScreen .oa-detail-header{
+    display:flex; position:static; margin:-14px -18px 10px; padding:4px 10px;
+    border-bottom:1px solid var(--md-border, #E2E6ED); background:none; box-shadow:none;
+}
+body.cm-rb-on #wkDetailScreen .oa-back-link{ font-size:12.5px; padding:4px 6px; border-radius:6px; }
+body.cm-rb-on #wkDetailScreen .oa-back-link:hover{ background:var(--wk-hover); }
+body.cm-rb-on .oa-page-hero .oa-sticky-tools:not(:has(.oa-branch-filter:not(:empty))){ display:none !important; }
+
+/* =========================================================
+   Computers (owner, 18/12/2026): Officers | Clients and All | CO | FSRO
+   on one line above the list; the left pane fills the height with
+   everything in view (work.js wkFitGrid: .wk-br2 = branches in two
+   columns, .wk-tight = tighter rows, only when needed).
+========================================================= */
+body.cm-rb-on .wk-pc-viewrow{ display:flex; align-items:center; gap:8px; margin:0 0 4px; }
+body.cm-rb-on .wk-pc-viewrow > #wkViewBar{ flex:1; min-width:0; margin:0; }
+body.cm-rb-on .wk-pc-viewrow > #wkViewBar[hidden]{ display:none; }
+body.cm-rb-on .wk-pc-viewrow > #wkTeamChips{ flex:none; margin:0; padding:0; overflow:visible; }
+body.cm-rb-on .wk-pc-viewrow > #wkTeamChips:empty{ display:none; }
+body.cm-rb-on .wk-pc-viewrow .wk-teamseg{ display:flex; width:auto; }
+body.cm-rb-on .wk-pc-viewrow .wk-teamseg button{ flex:none; padding:0 12px; }
+body.cm-rb-on .wk-pc-viewrow :is(.wk-viewseg, .wk-teamseg) button{ height:34px; }
+
+body.cm-rb-on .page-container > .oa-page-hero{ max-height:none; position:static; }
+body.cm-rb-on .oa-page-hero.wk-br2 #wkBranchChips{ display:grid; grid-template-columns:1fr 1fr; column-gap:2px; }
+body.cm-rb-on .oa-page-hero.wk-br2 #wkBranchChips::before{ grid-column:1 / -1; }
+body.cm-rb-on .oa-page-hero.wk-br2 #wkBranchChips .oa-filter-chip{ min-width:0; font-size:12px; padding:0 8px; }
+body.cm-rb-on .oa-page-hero.wk-tight .wk-tile{ padding-top:4px; padding-bottom:4px; row-gap:2px; }
+body.cm-rb-on .oa-page-hero.wk-tight [data-nav-label]::before{ padding-top:4px; padding-bottom:2px; }
+body.cm-rb-on .oa-page-hero.wk-tight #wkBranchChips .oa-filter-chip{ height:26px; }
+/* last step of the fit (after .wk-tight): the total card on one line */
+body.cm-rb-on .oa-page-hero.wk-tight .wk-asof{ padding-top:6px; padding-bottom:6px; margin-bottom:4px; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-asof{ padding:4px 8px; margin-bottom:2px; gap:6px; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-asof-t{ font-size:10.5px; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-asof-n{ font-size:15px; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-tile{ padding-top:2px; padding-bottom:2px; }
+body.cm-rb-on .oa-page-hero.wk-xs #wkBranchChips .oa-filter-chip{ height:24px; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-asof-n::after{ content:" LD"; font-size:12px; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-asof-t > b{ display:none; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-asof-t > span{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-asof-lbl{ display:none; }
+body.cm-rb-on .oa-page-hero.wk-xs .wk-asof-ico{ display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:-2px; }

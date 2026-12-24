@@ -1,0 +1,480 @@
+/* =========================
+   TOPBAR
+========================= */
+
+:root{
+
+    /* Shared with dashboard.css, which sizes the home page's content
+       area to exactly fill the gap between the fixed topbar and the
+       fixed bottom nav (see bottomnav.css's --bottomnav-h). */
+    --topbar-h:78px;
+
+}
+
+.topbar{
+
+    background:#0E1B3C;
+
+    color:#fff;
+
+    width:100%;
+
+    min-height:var(--topbar-h);
+
+    padding:10px 14px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    box-sizing:border-box;
+
+    position:fixed;
+
+    top:0;
+    left:0;
+    right:0;
+
+    z-index:100;
+
+    /* Without its own GPU layer, iOS WebKit can fail to recomposite
+       a position:fixed element correctly during momentum scrolling —
+       it stays visually put while the page content underneath shifts,
+       opening a gap (filled by the page's own background) between
+       the topbar and whatever's right below it. Promoting it to its
+       own layer makes WebKit keep it correctly pinned every frame. */
+    transform:translateZ(0);
+    -webkit-transform:translateZ(0);
+    will-change:transform;
+
+}
+
+/* The topbar is now fixed/out of flow — this reserves the same
+   space it used to occupy so page content doesn't jump underneath
+   it. #topbar-container is the empty wrapper div every page has
+   right before its content, so this is the one place that needs
+   the fix rather than every page's own CSS. */
+#topbar-container{
+
+    min-height:var(--topbar-h);
+
+}
+
+/* =========================
+   LEFT
+========================= */
+
+.topbar-left{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    min-width:120px;
+
+}
+
+/* =========================
+   CENTER
+========================= */
+
+.topbar-center{
+
+    flex:1;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    text-align:center;
+
+    overflow:hidden;
+
+    padding:0 10px;
+
+}
+
+.topbar-title{
+
+    color:#fff;
+
+    font-size:18px;
+
+    font-weight:700;
+
+    white-space:nowrap;
+
+    overflow:hidden;
+
+    text-overflow:ellipsis;
+
+}
+
+/* =========================
+   RIGHT
+========================= */
+
+.topbar-right{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:flex-end;
+
+    min-width:120px;
+
+}
+
+/* =========================
+   LOGO
+========================= */
+
+.topbar-logo{
+
+    height:50px;
+
+    width:auto;
+
+    object-fit:contain;
+
+    /* CM PRO app logo (owner 19/12/2026), was the bank's logo */
+    aspect-ratio:1;
+    border-radius:22%;
+
+}
+
+/* =========================
+   BACK BUTTON
+========================= */
+
+.topbar-back-btn{
+
+    width:42px;
+
+    height:42px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:rgba(255,255,255,.15);
+
+    color:#fff;
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+}
+
+.topbar-back-btn:active{
+
+    transform:scale(.95);
+
+}
+
+/* =========================
+   ACTION BUTTON
+========================= */
+
+.topbar-action-btn{
+
+    height:40px;
+
+    padding:0 14px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:rgba(255,255,255,.15);
+
+    color:#fff;
+
+    font-size:13px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+}
+
+.topbar-action-btn:active{
+
+    transform:scale(.95);
+
+}
+
+/* =========================
+   USER BOX
+========================= */
+
+.topbar-user-box{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    justify-content:center;
+
+    cursor:pointer;
+
+}
+
+/* =========================
+   PROFILE RING (wrapper — spins independently of the photo)
+   Sized to sit close around the photo (66px photo + 8px gap =
+   74px ring), same tight proportion as before, just scaled down.
+========================= */
+
+.topbar-profile-ring{
+
+    position:relative;
+
+    width:74px;
+
+    height:74px;
+
+    border-radius:50%;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    flex-shrink:0;
+
+}
+
+.topbar-profile-ring::before{
+
+    content:"";
+
+    position:absolute;
+
+    inset:0;
+
+    border-radius:50%;
+
+    background:
+
+        conic-gradient(
+
+            from 0deg,
+
+            transparent 0%,
+
+            transparent 55%,
+
+            #D4AF37 70%,
+
+            #FFD700 85%,
+
+            transparent 100%
+
+        );
+
+    animation:topbarProfileSpin 2.2s linear infinite;
+
+}
+
+/* =========================
+   PROFILE PHOTO
+   66px (57px on mobile) — 75% of the previous 88px/76px size.
+   Border kept at 2px.
+========================= */
+
+.topbar-profile{
+
+    position:relative;
+
+    z-index:1;
+
+    width:66px;
+
+    height:66px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    background:#fff;
+
+    border:2px solid #0E1B3C;
+
+}
+
+/* =========================
+   USER NAME
+   No longer truncated with an ellipsis — long names wrap onto
+   a second line instead of getting cut to "Soum Chans...".
+========================= */
+
+.topbar-user-name{
+
+    margin-top:4px;
+
+    color:#FFD700;
+
+    font-size:12px;
+
+    font-family:'KRASAR',sans-serif;
+
+    text-align:center;
+
+    max-width:110px;
+
+    white-space:normal;
+
+    overflow:visible;
+
+    line-height:1.25;
+
+    word-break:break-word;
+
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media(max-width:480px){
+
+    :root{
+
+        --topbar-h:72px;
+
+    }
+
+    .topbar{
+
+        padding:8px 10px;
+
+    }
+
+    .topbar-left{
+
+        min-width:90px;
+
+    }
+
+    .topbar-right{
+
+        min-width:90px;
+
+    }
+
+    .topbar-logo{
+
+        height:42px;
+
+    }
+
+    .topbar-title{
+
+        font-size:16px;
+
+    }
+
+    .topbar-profile-ring{
+
+        width:65px;
+
+        height:65px;
+
+    }
+
+    .topbar-profile{
+
+        width:57px;
+
+        height:57px;
+
+    }
+
+    .topbar-user-name{
+
+        font-size:11px;
+
+        max-width:96px;
+
+    }
+
+}
+
+/* home: a bigger CM PRO logo; after a thin divider, "CM" in white and
+   "Pro" in gold (italic) over the tagline; blue and gold light waves
+   behind the bar (owner 19/12/2026, design A; shared/topbar.js sets
+   .topbar-is-home / .topbar-home). The logo pops in then floats gently,
+   a light sweeps across "Pro", a spark runs along the gold wave. */
+.topbar-wave{ display:none; }
+.topbar.topbar-is-home{
+    position:relative;
+    background:linear-gradient(180deg, #0B1B45 0%, #0C1A40 100%);
+    box-shadow:none;
+}
+.topbar-is-home .topbar-wave{
+    display:block; position:absolute; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:0;
+}
+.topbar-is-home > :not(.topbar-wave){ position:relative; z-index:1; }
+.topbar-wave-spark{
+    stroke-dasharray:8 92; stroke-dashoffset:100; opacity:.9;
+    filter:drop-shadow(0 0 3px #FFD700);
+    animation:tbSpark 6s linear 1.5s infinite;
+}
+.topbar-wave-blue{ animation:tbWaveGlow 5s ease-in-out infinite; }
+.topbar-brand[hidden]{ display:none !important; }
+.topbar-left.topbar-home{
+    display:grid; grid-template-columns:auto auto; justify-content:start;
+    align-items:center; column-gap:14px; min-width:0;
+}
+.topbar-home .topbar-logo{
+    grid-row:1; grid-column:1; height:58px; border-radius:50%;
+    animation:tbLogoIn .7s cubic-bezier(.2,.9,.3,1.3) both, tbLogoFloat 4s ease-in-out .7s infinite;
+}
+.topbar-home .topbar-brand{
+    grid-row:1; grid-column:2; display:flex; flex-direction:column; justify-content:center; gap:3px;
+    border-left:1.5px solid rgba(255,255,255,.35); padding-left:14px; min-width:0;
+}
+.topbar-brand-name{
+    font-size:29px; font-weight:800; font-style:italic; line-height:1.05; letter-spacing:.3px; white-space:nowrap;
+    animation:tbNameIn .6s ease-out .25s both;
+}
+.topbar-brand-cm{ color:#fff; }
+.topbar-brand-pro{
+    background:linear-gradient(100deg, #B8860B 0%, #FFD700 35%, #FFF6C8 50%, #FFD700 65%, #B8860B 100%);
+    background-size:250% 100%; background-position:100% 0;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    padding-right:3px; /* the italic's last letter */
+    animation:tbShine 3.5s ease-in-out 1.2s infinite;
+}
+.topbar-brand-tag{
+    font-size:12px; font-weight:500; letter-spacing:.3px; white-space:nowrap;
+    color:rgba(255,255,255,.85); overflow:hidden; text-overflow:ellipsis;
+    animation:tbTagIn .6s ease-out .55s both;
+}
+@keyframes tbLogoIn{ from{ opacity:0; transform:scale(.5) rotate(-25deg); } to{ opacity:1; transform:none; } }
+@keyframes tbLogoFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
+@keyframes tbNameIn{ from{ opacity:0; transform:translateX(-12px); } to{ opacity:1; transform:none; } }
+@keyframes tbTagIn{ from{ opacity:0; letter-spacing:2px; } to{ opacity:1; letter-spacing:.3px; } }
+@keyframes tbShine{ 0%{ background-position:100% 0; } 60%,100%{ background-position:-50% 0; } }
+@keyframes tbSpark{ to{ stroke-dashoffset:0; } }
+@keyframes tbWaveGlow{ 0%,100%{ opacity:1; } 50%{ opacity:.6; } }
+@media (prefers-reduced-motion: reduce){
+    .topbar-home .topbar-logo, .topbar-brand-name, .topbar-brand-pro, .topbar-brand-tag,
+    .topbar-wave-spark, .topbar-wave-blue{ animation:none; }
+    .topbar-wave-spark{ display:none; }
+}

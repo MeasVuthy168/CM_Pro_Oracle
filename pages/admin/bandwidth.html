@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>CM_Pro Admin — Server Monitoring</title>
+
+<meta name="theme-color" content="#0E1B3C">
+
+<!-- theme flash-prevention -->
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<script src="/CM_Pro_Oracle/config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+
+<!-- auth guard: redirects away if not a logged-in admin -->
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-loader.js"></script>
+
+<!-- app lock (PIN / fingerprint after inactivity or relaunch) — same
+     script every other protected page loads -->
+<script src="/CM_Pro_Oracle/config/session.js"></script>
+
+<!-- ========================= -->
+<!-- STYLES -->
+<!-- ========================= -->
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/base.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/admin.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/admin-bandwidth.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<!-- Chart.js (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" integrity="sha512-Y51n9mtKTVBh3Jbx5pZSJNDDMyY+yGe77DGtBPzRlgsf/YLCh13kSZ3JmfHGzYFCmOndraf0sQgfM654b7dJ3w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+<body data-adm-page="bandwidth">
+
+<div class="adm-page">
+  <div class="adm-shell">
+
+    <!-- ========================= -->
+    <!-- SIDEBAR (auto-rendered by admin-nav.js) -->
+    <!-- ========================= -->
+    <aside class="adm-sidebar">
+      <div class="adm-sidebar-brand" data-i18n="admin.common.brand">CM_Pro Admin</div>
+      <nav id="admSidebar"></nav>
+    </aside>
+
+    <!-- ========================= -->
+    <!-- MAIN -->
+    <!-- ========================= -->
+    <main class="adm-main">
+
+      <!-- ========================= -->
+      <!-- HEADER -->
+      <!-- ========================= -->
+      <div class="adm-header adm-bw-header">
+        <div class="adm-title-block adm-bw-title-block">
+          <span class="adm-bw-title-icon" aria-hidden="true"><span class="adm-ico adm-ico-signal" aria-hidden="true"></span></span>
+          <div>
+            <h1 data-i18n="admin.bandwidth.title">Server Monitoring</h1>
+            <p data-i18n="admin.bandwidth.subtitle">Realtime HTTP response bandwidth, by route — CM-backend (Render)</p>
+          </div>
+        </div>
+
+        <div class="adm-header-right">
+          <span class="adm-user-chip" id="admUserLabel" data-i18n="admin.common.adminFallback">Admin</span>
+
+          <span class="adm-bw-updated" id="admLastUpdated">—</span>
+          <button class="adm-btn adm-btn-primary adm-bw-refresh" id="admRefreshBtn"><span class="adm-bw-refresh-icon"><span class="adm-ico adm-ico-refresh" aria-hidden="true"></span></span> <span data-i18n="admin.bandwidth.refresh">Refresh</span></button>
+          <div class="adm-topbar-actions" id="admTopbarActions"></div>
+        </div>
+      </div>
+
+      <div class="adm-error-banner" id="admErrorBanner" hidden></div>
+
+      <!-- ========================= -->
+      <!-- AT A GLANCE (admin-server-summary.js): tap a tile → its section -->
+      <!-- ========================= -->
+      <div class="adm-sum-grid" id="admSummary">
+        <button type="button" class="adm-sum-tile" data-go="admMemCard" id="admSumMem"><span class="adm-sum-k" data-i18n="admin.summary.memory">Memory</span><b class="adm-sum-v">—</b><small class="adm-sum-s"></small></button>
+        <button type="button" class="adm-sum-tile" data-go="admMemCard" id="admSumRestarts"><span class="adm-sum-k" data-i18n="admin.summary.restarts">Restarts · 7 days</span><b class="adm-sum-v">—</b><small class="adm-sum-s"></small></button>
+        <button type="button" class="adm-sum-tile" data-go="admRenderUsageCard" id="admSumMonth"><span class="adm-sum-k" data-i18n="admin.summary.month">Bandwidth · this month</span><b class="adm-sum-v">—</b><small class="adm-sum-s"></small></button>
+        <button type="button" class="adm-sum-tile" data-go="admBwSection" id="admSumToday"><span class="adm-sum-k" data-i18n="admin.summary.today">Today's usage</span><b class="adm-sum-v">—</b><small class="adm-sum-s"></small></button>
+      </div>
+
+      <!-- ========================= -->
+      <!-- SERVER MEMORY (owner, 28/11/2026) — admin-server-memory.js -->
+      <!-- ========================= -->
+      <div class="adm-card adm-render-card adm-mem-card" id="admMemCard">
+        <div class="adm-render-card-top">
+          <div class="adm-card-label adm-render-card-label">
+            <span class="adm-render-card-icon" aria-hidden="true"><span class="adm-ico adm-ico-barchart" aria-hidden="true"></span></span>
+            <span data-i18n="admin.memory.title">Server Memory · Render instance</span>
+          </div>
+          <span class="adm-mem-badge" id="admMemBadge"></span>
+        </div>
+        <div class="adm-render-loading" id="admMemLoading" data-i18n="admin.memory.loading">Loading server memory…</div>
+        <div class="adm-render-setup" id="admMemError" hidden data-i18n="admin.memory.error">Could not load the server memory.</div>
+        <div id="admMemBody" hidden>
+          <div class="adm-render-body">
+            <div class="adm-render-body-main">
+              <div class="adm-card-value adm-render-value" id="admMemTotal">— MB</div>
+              <span class="adm-card-sub" id="admMemSub"></span>
+              <div class="adm-bar-track adm-render-bar-track"><div class="adm-bar-fill" id="admMemBar"></div></div>
+              <p class="adm-render-setup adm-mem-note" id="admMemHeap"></p>
+              <p class="adm-render-setup adm-mem-note" data-i18n="admin.memory.alertNote">Admins get a notification when memory passes 85% of the limit, and after an unexpected restart.</p>
+            </div>
+            <div class="adm-mem-chart-wrap"><canvas id="admMemChart"></canvas></div>
+          </div>
+          <div class="adm-mem-lists">
+            <div>
+              <div class="adm-mem-list-title"><span data-i18n="admin.memory.restartsTitle">Restarts · last 7 days</span> <small id="admMemCrashes"></small></div>
+              <ul class="adm-mem-list" id="admMemRestarts"></ul>
+            </div>
+            <div>
+              <div class="adm-mem-list-title" data-i18n="admin.memory.cachesTitle">Biggest data held in memory</div>
+              <ul class="adm-mem-list" id="admMemCaches"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- RENDER ACCOUNT USAGE (official, matches Render's own dashboard) -->
+      <!-- ========================= -->
+      <div class="adm-card adm-render-card" id="admRenderUsageCard">
+        <div class="adm-render-card-top">
+          <div class="adm-card-label adm-render-card-label">
+            <span class="adm-render-card-icon" aria-hidden="true"><span class="adm-ico adm-ico-cloud" aria-hidden="true"></span></span>
+            <span data-i18n="admin.bandwidth.renderUsageTitle">Render Account Usage · This Billing Month</span>
+          </div>
+          <span class="adm-render-live-chip"><span class="adm-pulse-dot adm-render-live-dot"></span><span data-i18n="admin.bandwidth.liveFromRenderApi">Live from Render API</span></span>
+        </div>
+
+        <div class="adm-render-loading" id="admRenderLoading" data-i18n="admin.bandwidth.loadingRenderUsage">Loading Render usage…</div>
+
+        <div id="admRenderUsageBody" class="adm-render-body" hidden>
+          <div class="adm-render-body-main">
+            <div class="adm-card-value adm-render-value" id="admRenderTotal">— GB</div>
+            <span class="adm-card-sub" id="admRenderTotalSub"></span>
+            <div class="adm-bar-track adm-render-bar-track"><div class="adm-bar-fill" id="admRenderBar"></div></div>
+            <div class="adm-render-overage" id="admRenderOverage">
+              <span class="adm-render-overage-icon" aria-hidden="true"><span class="adm-ico adm-ico-card" aria-hidden="true"></span></span>
+              <span id="admRenderOverageText">—</span>
+              <span class="adm-info-asterisk" title="Estimated using Render's real Outgoing Bandwidth overage rate ($0.15/GB, confirmed off the account's own Billing page — Render's API has no billing/invoice endpoint to read this from directly). Still an estimate, not the actual invoice line: it's computed from the Metrics API, which can run a few minutes to tens of minutes behind Render's own billing engine, so this figure may read slightly LOWER than the real Billing page until the metrics catch up." data-i18n-title="admin.bandwidth.overageTooltip">*</span>
+            </div>
+          </div>
+          <div class="adm-render-sources" id="admRenderSources"></div>
+        </div>
+
+        <div class="adm-render-setup" id="admRenderSetup" hidden data-i18n-html="admin.bandwidth.renderNotConnected">
+          Render usage isn't connected yet. Add <code>RENDER_API_KEY</code> and
+          <code>RENDER_SERVICE_ID</code> environment variables on Render to show your real
+          account-wide bandwidth here (matches Render's own dashboard exactly).
+        </div>
+
+        <button type="button" class="adm-btn adm-render-debug-btn" id="admRenderDebugBtn" data-i18n="admin.bandwidth.showRawResponse">Show raw response (debug)</button>
+        <textarea id="admRenderDebugOutput" class="adm-render-debug-output" readonly hidden></textarea>
+      </div>
+
+      <!-- ========================= -->
+      <!-- BANDWIDTH (HTTP): the range picks only this part -->
+      <!-- ========================= -->
+      <div class="adm-bw-section-head" id="admBwSection">
+        <h2><span class="adm-chart-card-icon" aria-hidden="true"><span class="adm-ico adm-ico-signal" aria-hidden="true"></span></span><span data-i18n="admin.bandwidth.sectionTitle">Bandwidth · HTTP routes</span></h2>
+        <div class="adm-range-group">
+          <button class="adm-range-btn adm-active" data-range="1" data-i18n="admin.bandwidth.rangeToday">Today</button>
+          <button class="adm-range-btn" data-range="7" data-i18n="admin.bandwidth.range7Days">7 Days</button>
+          <button class="adm-range-btn" data-range="30" data-i18n="admin.bandwidth.range30Days">30 Days</button>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- KPI CARDS -->
+      <!-- ========================= -->
+      <div class="adm-kpi-grid">
+
+        <div class="adm-card adm-kpi-card" data-accent="navy">
+          <span class="adm-kpi-icon" aria-hidden="true"><span class="adm-ico adm-ico-barchart" aria-hidden="true"></span></span>
+          <div class="adm-card-label"><span data-i18n="admin.bandwidth.todaysUsage">Today's Usage</span> <span class="adm-info-asterisk" title="Tracked HTTP routes (request-body + response bytes) + outbound calls + approximate DB-read bytes on bulk row endpoints — see note below" data-i18n-title="admin.bandwidth.trackedNote">*</span></div>
+          <div class="adm-card-value" id="admKpiTodayGb">— GB</div>
+          <div class="adm-bar-track"><div class="adm-bar-fill" id="admKpiTodayBar"></div></div>
+          <div class="adm-card-sub" id="admKpiTodayPct">—</div>
+        </div>
+
+        <div class="adm-card adm-kpi-card" data-accent="green">
+          <span class="adm-kpi-icon" aria-hidden="true"><span class="adm-ico adm-ico-bolt" aria-hidden="true"></span></span>
+          <div class="adm-card-label"><span class="adm-pulse-dot" id="admKpiLivePulse"></span><span data-i18n="admin.bandwidth.liveRate">Live Rate</span></div>
+          <div class="adm-card-value" id="admKpiLiveRate">—</div>
+          <div class="adm-card-sub" data-i18n="admin.bandwidth.liveRateSub">Server-measured, last ~2 min window</div>
+        </div>
+
+        <div class="adm-card adm-kpi-card" data-accent="gold">
+          <span class="adm-kpi-icon" aria-hidden="true"><span class="adm-ico adm-ico-sum" aria-hidden="true"></span></span>
+          <div class="adm-card-label"><span data-i18n="admin.bandwidth.rangeTotal">Range Total</span> <span class="adm-info-asterisk" title="Tracked HTTP routes (request-body + response bytes) + outbound calls + approximate DB-read bytes on bulk row endpoints — see note below" data-i18n-title="admin.bandwidth.trackedNote">*</span></div>
+          <div class="adm-card-value" id="admKpiRangeTotal">—</div>
+          <div class="adm-card-sub" data-i18n="admin.bandwidth.rangeTotalSub">Sum of tracked HTTP (in + out) + outbound-call + approx. DB-read bytes, selected range</div>
+        </div>
+
+        <div class="adm-card adm-kpi-card" data-accent="violet">
+          <span class="adm-kpi-icon" aria-hidden="true"><span class="adm-ico adm-ico-trophy" aria-hidden="true"></span></span>
+          <div class="adm-card-label" data-i18n="admin.bandwidth.topRoute">Top Route</div>
+          <div class="adm-card-value adm-kpi-route-value" id="admKpiTopRoute">—</div>
+          <div class="adm-card-sub" id="admKpiTopRouteMb"></div>
+        </div>
+
+      </div>
+
+      <details class="adm-tracking-note">
+        <summary><span class="adm-tracking-note-icon" aria-hidden="true">ℹ️</span> <span data-i18n="admin.bandwidth.howMeasured">How is this measured?</span></summary>
+        <span data-i18n-html="admin.bandwidth.trackingNote">
+          <strong>"Today's Usage"</strong> និង <strong>"Range Total"</strong> គ្របដណ្ដប់លើ HTTP
+          routes ដែលម៉ាស៊ីនមេនេះដោះស្រាយ — ទាំងទិន្នន័យ request-body ដែលវាទទួល (ការផ្ទុកឡើង
+          ដូចជាការផ្ទុកឡើងជាបាច់របស់ឧបករណ៍ធ្វើសមកាលកម្ម VBA ដែលបង្ហាញជាជួរដេក
+          <code>IN &lt;route&gt;</code> ដាច់ដោយឡែកខាងក្រោម) និងទិន្នន័យ response ដែលវាផ្ញើត្រឡប់ —
+          បូកនឹងការហៅចេញក្រៅដែលវាធ្វើតាមរយៈ <code>fetch()</code> (ដូចជា GitHub, Render's own API
+          ។ល។)។ សម្រាប់ endpoints ដែលទាញយកទិន្នន័យជាបាច់ធំៗ (ArreasT24ByCO, NBC Overdue,
+          OS/CreditMonitoring grid សំខាន់, Debit Turn Over ។ល។) ពួកវាក៏រួមបញ្ចូលទំហំ
+          <strong>ប្រហាក់ប្រហែល</strong> នៃអ្វីដែល query នីមួយៗបានទាញយកចេញពី MongoDB Atlas ដែល
+          បង្ហាញជាជួរដេក <code>DB &lt;route&gt;</code> ដាច់ដោយឡែកខាងក្រោម — ជាតម្លៃប្រហាក់ប្រហែល
+          ព្រោះវាត្រូវបានវាស់ស្ទង់ពីទំហំ JSON នៃទិន្នន័យដែលត្រូវបានត្រឡប់មកវិញជាក់ស្តែង
+          មិនមែនជាចំនួន byte ពិតប្រាកដតាមខ្សែបណ្ដាញនោះទេ។ ការហៅទិន្នន័យតូចៗ និងកម្រកើតមានឡើង
+          ផ្សេងទៀតនៅក្នុងកម្មវិធី (ដូចជា ការចូលប្រើប្រាស់, ការជូនដំណឹង, ការគ្រប់គ្រងអ្នកប្រើប្រាស់
+          ។ល។) នៅតែ<strong>មិន</strong>ទាន់ត្រូវបានតាមដានទេ។ សម្រាប់ទំហំបញ្ជូនទិន្នន័យពិតប្រាកដសរុប
+          របស់អ្នក សូមទុកចិត្តលើ <strong>"Render Account Usage"</strong> ខាងលើជានិច្ច — វាមកពី
+          Render's own billing API ដោយផ្ទាល់ ហើយបានគណនារួចរាល់នូវអ្វីៗគ្រប់យ៉ាង
+          រួមទាំងចរាចរណ៍ទិន្នន័យ database ទាំងអស់។
+        </span>
+      </details>
+
+      <!-- ========================= -->
+      <!-- CHARTS -->
+      <!-- ========================= -->
+      <div class="adm-charts-grid">
+
+        <div class="adm-chart-card">
+          <div class="adm-chart-card-head">
+            <h2><span class="adm-chart-card-icon" aria-hidden="true"><span class="adm-ico adm-ico-trend" aria-hidden="true"></span></span><span data-i18n="admin.bandwidth.chartDailyBandwidth">Daily Bandwidth (MB)</span></h2>
+            <span class="adm-chart-card-sub" data-i18n="admin.bandwidth.chartDailyBandwidthSub">Tracked total per day, with the free-tier limit marked</span>
+          </div>
+          <div class="adm-chart-wrap"><canvas id="admDailyChart"></canvas></div>
+        </div>
+
+        <div class="adm-chart-card">
+          <div class="adm-chart-card-head">
+            <h2><span class="adm-chart-card-icon" aria-hidden="true"><span class="adm-ico adm-ico-signal" aria-hidden="true"></span></span><span data-i18n="admin.bandwidth.chartTopRoutes">Top 10 Routes (MB, selected range)</span></h2>
+            <span class="adm-chart-card-sub" data-i18n="admin.bandwidth.chartTopRoutesSub">Heaviest routes over the current range</span>
+          </div>
+          <div class="adm-chart-wrap"><canvas id="admRoutesChart"></canvas></div>
+        </div>
+
+      </div>
+
+      <!-- ========================= -->
+      <!-- TABLE -->
+      <!-- ========================= -->
+      <div class="adm-table-card">
+        <h2><span class="adm-chart-card-icon" aria-hidden="true"><span class="adm-ico adm-ico-list" aria-hidden="true"></span></span><span data-i18n="admin.bandwidth.allRoutesTitle">All Routes — Selected Range</span></h2>
+        <div class="adm-table-scroll">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th data-i18n="admin.bandwidth.colRoute">Route</th>
+              <th data-i18n="admin.bandwidth.colTotal">Total</th>
+              <th data-i18n="admin.bandwidth.colRequests">Requests</th>
+              <th data-i18n="admin.bandwidth.colAvgReq">Avg / Req</th>
+              <th data-i18n="admin.bandwidth.colShare">Share</th>
+              <th data-i18n="admin.bandwidth.colStatus">Status</th>
+              <th data-i18n="admin.bandwidth.colAllowedRoles">Allowed Roles</th>
+            </tr>
+          </thead>
+          <tbody id="admTableBody"></tbody>
+        </table>
+        </div>
+        <div class="adm-table-empty" id="admTableEmpty" hidden data-i18n="admin.bandwidth.noDataForRange">No data recorded yet for this range.</div>
+      </div>
+
+    </main>
+
+  </div>
+</div>
+
+<!-- theme toggle API (window.CMTheme) — wire up a toggle button here later if desired -->
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/admin.js"></script>
+
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-ui.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-nav.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-server-memory.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-server-summary.js"></script>
+<script src="/CM_Pro_Oracle/shared/logout.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+
+</body>
+</html>

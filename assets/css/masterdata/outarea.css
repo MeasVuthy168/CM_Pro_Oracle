@@ -1,0 +1,543 @@
+/* =========================================================
+   Master Data > Edit Out-of-Area Arrears (pages/masterdata/outarea.html)
+   The editor's own look comes from arrears.css (it's also the modal on
+   Daily Arrears); this only turns that modal card into a page.
+========================================================= */
+.page-container{
+    padding:14px 14px 90px;
+}
+
+.oa-page{
+    max-width:720px;
+    max-height:none;
+    margin:0 auto;
+    overflow:visible;
+    box-shadow:none;
+    padding:16px;
+}
+
+/* Detail screen header: plain (not sticky) inside a page. */
+.oa-page .outarea-sticky-header{
+    position:static;
+    margin:-16px -16px 12px;
+    padding:12px 14px;
+    border-radius:16px 16px 0 0;
+}
+
+.oa-page-state{
+    padding:28px 8px;
+    text-align:center;
+    color:var(--arr-text-muted, #5b6474);
+    font-size:14px;
+}
+.oa-page-state button{
+    margin-top:12px;
+    height:36px;
+    padding:0 18px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(180deg,#FFD700,#D4AF37);
+    color:#0E1B3C;
+    font-family:'KRASAR',sans-serif;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* ---------- Summary card ---------- */
+.oa-page-hero{
+    max-width:720px;
+    margin:0 auto 12px;
+    padding:14px 14px 12px;
+    border-radius:16px;
+    background:linear-gradient(135deg,#0E1B3C,#1A2E57);
+    color:#fff;
+    box-shadow:0 8px 22px rgba(14,27,60,.22);
+}
+.oa-ph-top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+.oa-ph-ico{
+    width:42px;
+    height:42px;
+    flex:0 0 auto;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(255,215,0,.16);
+    color:#FFD700;
+    font-size:20px;
+}
+.oa-ph-text{ flex:1; min-width:0; }
+.oa-ph-title{ font-size:15.5px; font-weight:800; }
+.oa-ph-sub{ margin-top:2px; font-size:12px; opacity:.75; }
+.oa-ph-refresh{
+    width:38px;
+    height:38px;
+    flex:0 0 auto;
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:12px;
+    background:rgba(255,255,255,.08);
+    color:#FFD700;
+    font-size:17px;
+    cursor:pointer;
+}
+.oa-ph-refresh:active{ transform:scale(.94); }
+.oa-ph-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin-top:12px;
+}
+.oa-ph-stat{
+    padding:8px 10px;
+    border-radius:12px;
+    background:rgba(255,255,255,.07);
+    display:flex;
+    flex-direction:column;
+    gap:1px;
+    min-width:0;
+}
+.oa-ph-stat b{
+    font-size:20px;
+    line-height:1.2;
+    font-variant-numeric:tabular-nums;
+}
+.oa-ph-stat span{ font-size:11.5px; opacity:.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.oa-ph-todo b{ color:#FFD700; }
+.oa-ph-done b{ color:#86EFAC; }
+
+/* ---------- Tabs / search / branch chips stay under the topbar ---------- */
+.oa-page .oa-sticky-tools{
+    position:sticky;
+    top:var(--topbar-h, 72px);
+    z-index:6;
+    margin:-16px -16px 6px;
+    padding:12px 16px 4px;
+    border-radius:16px 16px 0 0;
+    background:var(--arr-card-bg, #fff);
+}
+
+/* ---------- Detail screen ---------- */
+.oa-back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    height:34px;
+    padding:0 12px;
+    border:1px solid var(--arr-border, #e2e6ed);
+    border-radius:999px;
+    background:var(--arr-card-bg, #fff);
+    color:var(--arr-text, #1c2333);
+    font-family:'KRASAR',sans-serif;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+}
+.oa-back-link:active{ transform:scale(.97); }
+
+/* Save / Delete always in reach, just above the bottom nav. */
+.oa-page .oa-actions{
+    position:sticky;
+    bottom:calc(var(--bottomnav-h, 78px) + 8px);
+    z-index:6;
+    margin:12px -6px 0;
+    padding:10px 6px;
+    border-radius:14px;
+    background:var(--arr-card-bg, #fff);
+    box-shadow:0 -6px 18px rgba(14,27,60,.10);
+}
+
+/* While a loan is open, the summary card steps aside so the loan and
+   its form get the screen. */
+.page-container:has(#outAreaDetailScreen[style*="block"]) .oa-page-hero{
+    display:none;
+}
+
+/* On the page, the delete bar sits just above the bottom nav. */
+.oa-page .outarea-bulk-bar{
+    bottom:calc(var(--bottomnav-h, 78px) + 8px);
+}
+
+/* Add an LD-CIF by hand */
+.oa-manual-btn{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin:10px 0 0; padding:10px 12px; border-radius:12px; border:1.5px dashed var(--md-border, #cbd5e1); background:transparent; color:var(--md-text, inherit); font:inherit; font-weight:700; font-size:14px; cursor:pointer; }
+.oa-manual-btn:active{ transform:scale(.99); }
+.oa-manual-panel{ margin-top:8px; padding:12px; border-radius:12px; border:1px solid var(--md-border, #cbd5e1); background:var(--md-card-bg, #fff); }
+.oa-manual-panel[hidden]{ display:none; }
+.oa-manual-panel label{ display:block; font-size:12px; font-weight:700; color:var(--md-text-muted, #64748b); margin-bottom:6px; }
+.oa-manual-row{ display:flex; gap:8px; }
+.oa-manual-row input{ flex:1; min-width:0; height:42px; padding:0 12px; border-radius:10px; border:1px solid var(--md-border, #cbd5e1); background:var(--md-card-bg, #fff); color:var(--md-text, inherit); font:inherit; font-size:16px; text-transform:uppercase; }
+.oa-manual-row button{ flex:none; height:42px; padding:0 16px; border:0; border-radius:10px; background:linear-gradient(180deg,#FFD84D,#D4AF37); color:#0E1B3C; font:inherit; font-weight:800; cursor:pointer; }
+.oa-manual-row button:disabled{ opacity:.6; }
+.oa-manual-err{ margin-top:6px; font-size:12.5px; color:#dc2626; }
+.oa-manual-note{ margin-bottom:10px; padding:9px 12px; border-radius:10px; background:rgba(212,175,55,.14); border:1px solid rgba(212,175,55,.45); font-size:13px; line-height:1.45; }
+.oa-manual-chip{ display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; background:rgba(37,99,235,.12); color:#2563eb; font-size:11px; font-weight:700; vertical-align:middle; }
+[data-theme="dark"] .oa-manual-chip, [data-theme="darkgray"] .oa-manual-chip{ color:#93c5fd; }
+
+/* Add by CIF: the found LDs, ticked to open together */
+.oa-manual-hint{ margin-top:6px; font-size:12px; color:var(--md-text-muted, #64748b); }
+.oa-manual-results{ margin-top:12px; padding-bottom:84px; }   /* room for the fixed bar */
+.oa-manual-results[hidden]{ display:none; }
+.oa-manual-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+.oa-manual-who{ display:grid; gap:1px; min-width:0; }
+.oa-manual-who b{ font-size:15px; }
+.oa-manual-who small{ font-size:12px; color:var(--md-text-muted, #64748b); }
+.oa-manual-quick{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.oa-manual-chip{ padding:5px 12px; border-radius:999px; border:1px solid var(--md-border, #cbd5e1); background:transparent; color:var(--md-text, inherit); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; }
+.oa-manual-chip.on{ border-color:#D4AF37; color:#D4AF37; }
+.oa-manual-list{ display:grid; gap:6px; }
+.oa-manual-panel .oa-manual-item{ display:flex; margin:0; font-size:inherit; font-weight:400; color:inherit; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; border:1px solid var(--md-border, #cbd5e1); cursor:pointer; }
+.oa-manual-item.on{ border-color:#D4AF37; background:rgba(212,175,55,.06); }
+.oa-manual-item input{ width:20px; height:20px; accent-color:#D4AF37; flex:none; }
+.oa-manual-item-text{ flex:1; min-width:0; display:grid; gap:2px; }
+.oa-manual-line{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.oa-manual-line b{ font-size:14px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.oa-manual-name{ font-weight:700; color:var(--md-text, inherit) !important; }
+.oa-manual-item-text small{ font-size:12px; color:var(--md-text-muted, #64748b); overflow-wrap:anywhere; }
+.oa-manual-state{ flex:none; font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; white-space:nowrap; }
+.oa-manual-state.late{ background:rgba(220,38,38,.12); color:#B91C1C; }
+.oa-manual-state.os{ background:rgba(22,163,74,.12); color:#15803D; }
+[data-theme="dark"] .oa-manual-state.late, [data-theme="darkgray"] .oa-manual-state.late{ color:#FCA5A5; }
+[data-theme="dark"] .oa-manual-state.os, [data-theme="darkgray"] .oa-manual-state.os{ color:#86EFAC; }
+/* Always on screen above the bottom nav, however long the list */
+.oa-manual-bar{
+    position:fixed; left:12px; right:12px; z-index:60;
+    bottom:calc(var(--bottomnav-h, 72px) + 10px);
+    max-width:640px; margin:0 auto;
+    display:flex; align-items:center; gap:10px; padding:10px 10px 10px 14px; border-radius:14px;
+    background:#0E1B3C; color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.45);
+}
+.oa-manual-bar-n{ flex:1; min-width:0; font-size:13px; font-weight:700; }
+.oa-manual-go{ flex:none; height:42px; padding:0 18px; border:0; border-radius:10px; background:linear-gradient(180deg,#FFD84D,#D4AF37); color:#0E1B3C; font:inherit; font-weight:800; cursor:pointer; }
+.oa-manual-go:disabled{ opacity:.5; }
+.oa-apply-all{ display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; padding:10px 12px; border-radius:10px; border:1px solid rgba(212,175,55,.55); background:rgba(212,175,55,.10); cursor:pointer; }
+.oa-apply-all input{ width:20px; height:20px; margin-top:2px; accent-color:#D4AF37; flex:none; }
+.oa-apply-all span{ display:grid; gap:3px; font-size:13.5px; }
+.oa-apply-all small{ font-size:12px; color:var(--md-text-muted, #64748b); overflow-wrap:anywhere; }
+
+/* The list is a table now (owner, 12/2026): wider on computers, and the
+   table fills the screen's height. */
+@media (min-width:1024px){
+    body.oa-area .oa-page, body.oa-area .oa-page-hero{ max-width:1240px; }
+}
+body.oa-area .oa-page .oa-table-wrap{ max-height:calc(100vh - 230px); max-height:calc(100dvh - 230px); }
+/* the table scrolls in its own box: the tools above it no longer pin
+   (they covered the table's top rows) */
+body.oa-area .oa-page .oa-sticky-tools{ position:static; box-shadow:none; }
+
+/* ---------- Ribbon on computers (outarea-ribbon.js, shared/ribbon.js) ---------- */
+#oaRibbon{
+    --rb-bg:var(--arr-card-bg, #fff); --rb-page:var(--arr-page-bg, #F5F7FA); --rb-border:var(--arr-border, #E2E6ED);
+    --rb-text:var(--arr-text, #1C2333); --rb-muted:var(--arr-text-muted, #6B7280);
+    max-width:1240px; margin:0 auto 10px;
+}
+/* phones / one screen at a time: the ribbon steps aside for the edit
+   screen; side by side (body.oa-split, computers) it stays, like Spot Check */
+body.oa-detail-on:not(.oa-split) #oaRibbon{ display:none; }
+.oa-rb-lbl{ display:none; }
+.cm-ribbon .oa-rb-lbl{ display:inline; }
+.cm-ribbon .oa-pg-lbl{ display:none; }
+.cm-ribbon #btnOaManual .ui-ico{ display:none; }
+.cm-ribbon #btnOaRefresh .ui-ico{ display:none; }
+/* the tabs + search on the tab line */
+.rb-search .oa-rb-line{ display:flex; align-items:center; gap:8px; }
+.rb-search .oa-tabs{ margin:0; padding:2px; gap:2px; border-radius:8px; }
+.rb-search .oa-tab{ height:28px; min-height:0; padding:0 12px; font-size:12.5px; border-radius:6px; }
+.rb-search .oa-search{ margin:0; width:280px; }
+.rb-search .oa-search input{ height:28px; font-size:13px; border-radius:7px; }
+/* computers: the summary card is one slim line */
+body.oa-area.cm-rb-on .oa-page-hero{ display:flex; align-items:center; gap:16px; padding:8px 14px; border-radius:12px; flex-wrap:wrap; }
+body.oa-area.cm-rb-on .oa-page-hero .oa-ph-top{ flex:1 1 auto; min-width:0; }
+body.oa-area.cm-rb-on .oa-page-hero .oa-ph-ico{ display:none; }
+body.oa-area.cm-rb-on .oa-page-hero .oa-ph-stats{ display:flex; gap:14px; margin:0; }
+body.oa-area.cm-rb-on .oa-page-hero .oa-ph-stat{ display:flex; align-items:baseline; gap:6px; padding:0; background:none; }
+body.oa-area.cm-rb-on .oa-page-hero .oa-ph-stat b{ font-size:16px; }
+body.oa-area.cm-rb-on .oa-page-hero .md-go-arrears{ margin:0; padding:6px 10px; }
+body.oa-area.cm-rb-on .oa-page .oa-table-wrap{ max-height:calc(100vh - 300px); max-height:calc(100dvh - 300px); }
+
+/* ===========================================================
+   Phones (no ribbon), owner 12/2026 — like Spot Check: search · Filters
+   · + on one row, the To edit / Edited switch above the table, no
+   summary card (its counts are in the status bar on the bottom nav),
+   ⋮ in the top bar, Full screen.
+   Scoped to body.oa-area (outarea.html): work.html and reasons.html load
+   this file too and share the .oa-page / .oa-page-hero class names.
+   =========================================================== */
+.oa-filter-btn, .oa-fs-exit{ display:none; }
+.oa-menu-wrap{ position:relative; }
+body.oa-area.cm-rb-on .oa-menu-wrap, body.oa-area.cm-rb-on .oa-status{ display:none !important; }
+.oa-menu-toggle{
+    width:40px; height:40px; border:none; border-radius:12px; background:rgba(255,255,255,.15);
+    color:#fff; font-size:20px; font-weight:bold; cursor:pointer; line-height:1;
+}
+.oa-menu-toggle:active{ transform:scale(.95); }
+.oa-menu-dropdown{
+    display:none; position:absolute; top:48px; right:0; z-index:1300; flex-direction:column; gap:2px;
+    min-width:200px; width:max-content; padding:6px; border-radius:12px;
+    background:var(--arr-card-bg, #fff); border:1px solid var(--arr-border, #e2e6ed); box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.oa-menu-dropdown.show{ display:flex; }
+.oa-menu-dropdown button{
+    display:flex; align-items:center; gap:10px; height:40px; padding:0 12px; border:none; border-radius:8px;
+    background:transparent; color:var(--arr-text, #1c2333); font-family:'KRASAR',sans-serif; font-size:14px; font-weight:600;
+    text-align:left; white-space:nowrap; cursor:pointer;
+}
+.oa-menu-dropdown button:hover, .oa-menu-dropdown button:active{ background:rgba(212,175,55,.2); }
+.oa-menu-ico{ display:inline-flex; width:20px; color:#D4AF37; }
+
+body.oa-area:not(.cm-rb-on) .oa-page-hero,
+body.oa-area:not(.cm-rb-on) #outAreaListSubtitle,
+body.oa-area:not(.cm-rb-on) .oa-page .oa-tab-count{ display:none !important; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-sticky-tools{
+    display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:8px; align-items:center;
+    margin:-16px -16px 6px; padding:10px 12px 4px;
+}
+body.oa-area:not(.cm-rb-on) .oa-page .oa-rb-line{ display:contents; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-search{ grid-column:1; grid-row:1; margin:0; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-search input{ height:40px; }
+body.oa-area:not(.cm-rb-on) .oa-filter-btn{
+    grid-column:2; grid-row:1; display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 12px; position:relative;
+    border:none; border-radius:12px; background:#0E1B3C; color:#fff; font-family:'KRASAR',sans-serif; font-size:13.5px; font-weight:700; cursor:pointer;
+}
+[data-theme="dark"] body.oa-area:not(.cm-rb-on) .oa-filter-btn, :root[data-theme="dark"] body.oa-area:not(.cm-rb-on) .oa-filter-btn{ background:#2A3F6E; }
+body.oa-area:not(.cm-rb-on) .oa-filter-btn svg{ color:#FFD700; }
+body.oa-area.oa-filters-open:not(.cm-rb-on) .oa-filter-btn{ box-shadow:inset 0 0 0 2px #D4AF37; }
+.oa-filter-badge{ min-width:16px; height:16px; padding:0 4px; border-radius:8px; background:#FFD700; color:#0E1B3C; font-size:10.5px; font-weight:800; line-height:16px; text-align:center; }
+.oa-filter-badge[hidden]{ display:none; }
+body.oa-area:not(.cm-rb-on) .oa-fs-exit:not([hidden]){
+    grid-column:3; grid-row:1; display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px;
+    border:1px solid #D4AF37; border-radius:12px; background:rgba(212,175,55,.16); color:var(--arr-text, #1c2333); cursor:pointer;
+}
+body.oa-area:not(.cm-rb-on) .oa-page .oa-manual-btn{
+    grid-column:3; grid-row:1; width:40px; height:40px; margin:0; padding:0; border:none; border-radius:12px;
+    background:linear-gradient(180deg,#FFD700,#D4AF37); color:#0E1B3C;
+}
+body.oa-area:not(.cm-rb-on) .oa-page .oa-manual-btn .oa-pg-lbl{ display:none; }
+body.oa-full .oa-page .oa-manual-btn, body.oa-full .oa-page .oa-manual-panel{ display:none !important; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-tabs{ grid-column:1 / -1; grid-row:2; margin:8px 0 0; padding:3px; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-tab{ height:32px; font-size:13px; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-manual-panel{ grid-column:1 / -1; grid-row:3; margin-top:8px; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-branch-filter{ grid-column:1 / -1; grid-row:4; display:none; margin:8px 0 0; }
+body.oa-area.oa-filters-open:not(.cm-rb-on) .oa-page .oa-branch-filter:not(:empty){ display:flex; }
+/* Edited: the clean-up box is one line (the Paid off button + how to pick) */
+body.oa-area:not(.cm-rb-on) .oa-page .oa-clean{ padding:8px 10px; margin:6px 0 0; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-clean-ico,
+body.oa-area:not(.cm-rb-on) .oa-page .oa-clean-text b,
+body.oa-area:not(.cm-rb-on) .oa-page .oa-clean-text small:not(.oa-clean-how){ display:none; }
+body.oa-area:not(.cm-rb-on) .oa-page .oa-clean-text small{ font-size:11.5px; }
+body.oa-area:not(.cm-rb-on) .page-container{ padding-top:10px; padding-bottom:calc(var(--oa-bottom, 110px) + 12px); }
+body.oa-area:not(.cm-rb-on) .oa-page{ padding-bottom:10px; }
+/* picked for delete: the bar sits on the status bar */
+/* the loan's footer (‹ [លុប] [រក្សាទុក] ›) stays in view above the status bar + nav */
+body.oa-area:not(.cm-rb-on) #outAreaCard.oa-page .oa-actions{
+    bottom:calc(var(--oa-bottom, 110px) + 8px); margin-bottom:0;
+}
+body.oa-area:not(.cm-rb-on) #outAreaCard.oa-page .outarea-bulk-bar{
+    position:fixed; left:12px; right:12px; bottom:calc(var(--oa-bottom, 110px) + 8px); z-index:1100; margin:0;
+    background:var(--arr-card-bg, #fff);
+}
+
+/* status bar on the bottom nav (phones) */
+.oa-status{
+    position:fixed; left:0; right:0; bottom:var(--oa-nav-h, 0px); z-index:46;
+    min-height:28px; box-sizing:border-box; display:flex; align-items:center;
+    padding:2px max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left));
+    background:#F3F3F3; border-top:1px solid #D6D6D6; color:#3B3B3B;
+    font-family:'KRASAR',sans-serif; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden;
+}
+.oa-st-item{ border:0; background:none; color:inherit; font:inherit; padding:3px 10px; border-radius:6px; cursor:pointer; }
+.oa-st-plain{ cursor:default; }
+.oa-st-item b{ font-weight:700; color:#0E1B3C; }
+.oa-st-item + .oa-st-item{ border-left:1px solid #D6D6D6; border-radius:0; }
+.oa-st-item.active{ box-shadow:inset 0 -2px 0 #D4AF37; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-status{ background:#131C2E; border-top-color:#223055; color:#CBD5E1; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-st-item b{ color:#FFD700; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-st-item + .oa-st-item{ border-left-color:#223055; }
+
+/* full screen: only the table */
+body.oa-full #topbar-container, body.oa-full #bottomnav-container, body.oa-full #offlineBanner{ display:none !important; }
+body.oa-full{ padding-top:0 !important; padding-bottom:0 !important; }
+body.oa-full .page-container{ padding-top:8px; }
+@media print{ .oa-status, .oa-menu-wrap, .oa-fs-exit{ display:none !important; } }
+
+/* Computers, like Daily Arrear / Spot Check / Loan Completed / Reason
+   Arrear (owner 16/12/2026): the ribbon and the table run nearly edge to
+   edge (no 1240px cap, no card, 8px margins); no summary line or count
+   line — To edit / Edited / Branches and the data date are on the status
+   bar (with Ready · the range · the figures · the zoom, xl-grid), its
+   tabs still switch the list. The table fills the screen down to it
+   (outarea.js oaFit); the page never scrolls: one scrollbar. */
+.oa-st-date{ display:none; }
+body.oa-area.cm-rb-on .oa-st-date{ display:inline; }
+body.oa-area.cm-rb-on .page-container{ padding:8px 8px 0; }
+body.oa-area.cm-rb-on #oaRibbon,
+body.oa-area.cm-rb-on .oa-page{ max-width:none; margin-left:0; margin-right:0; }
+body.oa-area.cm-rb-on #oaRibbon{ margin-bottom:8px; }
+body.oa-area.cm-rb-on .oa-page-hero,
+body.oa-area.cm-rb-on #outAreaListSubtitle{ display:none !important; }
+body.oa-area.cm-rb-on #outAreaCard{ background:none; border:0; border-radius:0; padding:0; margin:0; box-shadow:none; }
+@media (hover:hover) and (pointer:fine){
+    body.oa-area.cm-rb-on .oa-status.lg-status-host{ display:flex !important; }
+}
+html:has(body.oa-area.cm-rb-on), body.oa-area.cm-rb-on{ scrollbar-width:none; }
+html:has(body.oa-area.cm-rb-on)::-webkit-scrollbar, body.oa-area.cm-rb-on::-webkit-scrollbar{ display:none; width:0; height:0; }
+
+/* Phones (owner 17/12/2026): a readable status bar — label above a bigger
+   value, three equal columns (still tap to switch tab); a days-late badge
+   after the name; the table runs to the card edge. */
+body.oa-area:not(.rr-area):not(.cm-rb-on) .oa-status{
+    display:grid; grid-auto-flow:column; grid-auto-columns:1fr; align-items:stretch;
+    min-height:42px; padding-top:3px; padding-bottom:3px;
+}
+body.oa-area:not(.rr-area):not(.cm-rb-on) .oa-status .oa-st-item:not(.oa-st-date){
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+    padding:2px 4px; font-size:10.5px; line-height:1.25; min-width:0;
+}
+body.oa-area:not(.rr-area):not(.cm-rb-on) .oa-status .oa-st-item > span{ overflow:hidden; text-overflow:ellipsis; max-width:100%; opacity:.85; }
+body.oa-area:not(.rr-area):not(.cm-rb-on) .oa-status .oa-st-item b{ font-size:15px; line-height:1.15; }
+body.oa-area:not(.rr-area):not(.cm-rb-on) #outAreaCard .oa-table-wrap{
+    margin-left:-10px; margin-right:-10px; border-left:0; border-right:0; border-radius:0;
+}
+.oa-dbadge{
+    display:inline-block; margin-left:4px; padding:0 5px; border-radius:8px; vertical-align:1px;
+    font-style:normal; font-size:10px; font-weight:700; line-height:15px; white-space:nowrap;
+}
+.oa-dbadge.is-due{ background:#FDE2E1; color:#B42318; }
+.oa-dbadge.is-soon{ background:#FEF3C7; color:#92400E; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-dbadge.is-due{ background:rgba(248,113,113,.18); color:#FCA5A5; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-dbadge.is-soon{ background:rgba(250,204,21,.16); color:#FDE68A; }
+body.cm-rb-on .oa-dbadge{ display:none; }
+
+/* ===========================================================
+   Computers: the list + the edit panel side by side (owner 19/12/2026,
+   design 2). outarea-editor.js puts body.oa-split on; outarea.js oaFit
+   sizes the panel down to the status bar.
+   =========================================================== */
+.oa-detail-ph{ display:none; }
+body.oa-split #outAreaCard.oa-page{ display:grid; grid-template-columns:minmax(0, 1fr) 360px; gap:12px; align-items:start; }
+/* with the branch column on the left (design 3) */
+body.oa-split #outAreaCard.oa-page:has(> .oa-branch-side:not([hidden])){ grid-template-columns:190px minmax(0, 1fr) 360px; }
+body.oa-split #outAreaListScreen{ min-width:0; }
+body.oa-split #outAreaDetailScreen{
+    position:relative; box-sizing:border-box; overflow:auto; overscroll-behavior:contain;
+    border:1px solid var(--md-border, #c9cfda); border-radius:12px; background:var(--md-card-bg, #fff);
+    padding:12px 14px; margin-top:6px;
+}
+body.oa-split #outAreaDetailScreen .oa-detail-header{ display:none; }
+body.oa-split #outAreaDetailScreen.oa-detail-empty > :not(.oa-detail-ph){ display:none !important; }
+body.oa-split #outAreaDetailScreen.oa-detail-empty .oa-detail-ph{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; height:100%;
+    text-align:center; padding:20px; color:var(--md-text-muted, #64748b);
+}
+.oa-detail-ph b{ font-size:15px; color:var(--md-text, #1A2E57); }
+.oa-detail-ph small{ font-size:12.5px; line-height:1.6; max-width:260px; }
+.oa-detail-ph-ico{ width:52px; height:52px; display:grid; place-items:center; border-radius:14px; background:rgba(212,175,55,.16); color:#D4AF37; font-size:24px; }
+body.oa-split #outAreaDetailScreen .oa-hero{ margin-top:0; }
+body.oa-split #outAreaDetailScreen .oa-actions{ position:sticky; bottom:-12px; margin:12px -14px -12px; padding:10px 14px; background:inherit; border-top:1px solid var(--md-border, #e2e6ed); }
+/* the loan open in the panel */
+body.oa-split .oa-table tbody tr.oa-cur td{ background:linear-gradient(rgba(212,175,55,.22), rgba(212,175,55,.22)), var(--oa-cell, #fff) !important; }
+body.oa-split .oa-table tbody tr.oa-cur td.cp-no{ box-shadow:inset 4px 0 0 #D4AF37; color:#B8860B; font-weight:800; }
+:is([data-theme="dark"],[data-theme="darkgray"]) body.oa-split .oa-table tbody tr.oa-cur td.cp-no{ color:#FFD700; }
+/* all done: a way to the edited loans */
+.oa-empty-go{
+    margin-top:10px; padding:8px 14px; border-radius:10px; border:1px solid rgba(212,175,55,.55);
+    background:transparent; color:#D4AF37; font-family:'KRASAR',sans-serif; font-size:13px; font-weight:700; cursor:pointer;
+}
+.oa-empty-go:hover{ background:rgba(212,175,55,.12); }
+
+/* ===========================================================
+   Computers, no ribbon (owner 19/12/2026, design 3): one toolbar line,
+   the branches in a column left of the table, the More menu.
+   outarea-ribbon.js moves the pieces in; phones keep their layout.
+   =========================================================== */
+.oa-pcbar[hidden], .oa-branch-side[hidden]{ display:none !important; }
+.oa-pcbar{
+    display:flex; align-items:center; gap:8px; margin:0 0 8px; padding:6px 8px;
+    background:var(--md-card-bg, #fff); border:1px solid var(--md-border, #E2E6ED); border-radius:12px;
+}
+.oa-pcbar-left{ display:flex; align-items:center; gap:8px; min-width:0; flex:1 1 auto; }
+.oa-pcbar-right{ display:flex; align-items:center; gap:6px; flex:none; }
+.oa-pcbar .oa-rb-line{ display:flex; align-items:center; gap:8px; min-width:0; }
+.oa-pcbar .oa-tabs{ margin:0; padding:3px; gap:2px; border-radius:9px; flex:none; }
+.oa-pcbar .oa-tab{ height:30px; min-height:0; padding:0 12px; font-size:13px; border-radius:7px; }
+.oa-pcbar .oa-search{ margin:0; width:300px; min-width:160px; flex:0 1 300px; }
+.oa-pcbar .oa-search input{ height:32px; font-size:13px; border-radius:8px; }
+.oa-pcbar-right > button{
+    display:inline-flex; align-items:center; gap:6px; height:32px; margin:0; padding:0 10px; border-radius:8px;
+    border:1px solid var(--md-border, #D5DBE5); background:transparent; color:var(--md-text, #1A2E57);
+    font-family:'KRASAR',sans-serif; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer; box-shadow:none;
+}
+.oa-pcbar-right > button:hover{ background:rgba(212,175,55,.12); }
+.oa-pcbar-right > button[hidden]{ display:none; }
+.oa-pcbar #btnOaRefresh{ width:32px; padding:0; justify-content:center; }
+.oa-pcbar #btnOaRefresh .oa-rb-lbl{ display:none; }
+.oa-pcbar #btnOaManual{ border-color:rgba(212,175,55,.6); color:#B8860B; }
+.oa-pcbar #btnOaManual .oa-pg-lbl{ display:none; }
+.oa-pcbar #btnOaManual .oa-rb-lbl{ display:inline; }
+.oa-pcbar #btnOutAreaSelectPaidOff{ border-color:rgba(220,38,38,.45); color:#DC2626; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-pcbar #btnOaManual{ color:#FFD700; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-pcbar #btnOutAreaSelectPaidOff{ color:#FCA5A5; border-color:rgba(248,113,113,.5); }
+/* the tools now in the toolbar: their old homes step aside */
+body.oa-area.cm-rb-on .oa-page-hero,
+body.oa-area.cm-rb-on .oa-page .oa-clean,
+body.oa-area.cm-rb-on #outAreaListSubtitle{ display:none !important; }
+body.oa-area.cm-rb-on .oa-page .oa-sticky-tools{ display:contents; }
+
+/* the More menu */
+.oa-pcmenu{
+    position:fixed; z-index:1300; min-width:220px; padding:6px; border-radius:12px;
+    background:var(--md-card-bg, #fff); border:1px solid var(--md-border, #E2E6ED); box-shadow:0 12px 30px rgba(15,23,42,.18);
+}
+.oa-pcmenu[hidden]{ display:none; }
+.oa-pcmenu button{
+    display:flex; align-items:center; gap:8px; width:100%; padding:8px 10px; border:0; border-radius:8px; background:transparent;
+    color:var(--md-text, #1A2E57); font-family:'KRASAR',sans-serif; font-size:13px; text-align:left; cursor:pointer;
+}
+.oa-pcmenu button[hidden]{ display:none; }
+.oa-pcmenu button:hover, .oa-pcmenu button:focus-visible{ background:rgba(212,175,55,.16); outline:none; }
+.oa-pcmenu hr{ border:0; border-top:1px solid var(--md-border, #E2E6ED); margin:4px 0; }
+.oa-pcmenu-tick{ margin-left:auto; color:#1E7B45; font-weight:800; visibility:hidden; }
+.oa-pcmenu [aria-checked="true"] .oa-pcmenu-tick{ visibility:visible; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-pcmenu{ box-shadow:0 12px 30px rgba(0,0,0,.5); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-pcmenu-tick{ color:#4ADE80; }
+
+/* the branch column */
+.oa-branch-side{
+    box-sizing:border-box; overflow:auto; margin-top:6px; padding:8px;
+    border:1px solid var(--md-border, #c9cfda); border-radius:12px; background:var(--md-card-bg, #fff);
+}
+.oa-branch-side-hd{ margin:2px 6px 8px; font-size:12px; font-weight:700; color:var(--md-text-muted, #64748b); }
+.oa-branch-side .oa-branch-filter{ display:flex !important; flex-direction:column; gap:2px; margin:0; padding:0; overflow:visible; }
+.oa-branch-side .oa-filter-chip{
+    display:flex; justify-content:space-between; align-items:center; width:100%; margin:0; padding:8px 10px;
+    border:0; border-radius:8px; background:transparent; color:var(--md-text, #1A2E57); font-size:13px; text-align:left; box-shadow:none;
+}
+.oa-branch-side .oa-filter-chip:hover{ background:rgba(212,175,55,.10); }
+.oa-branch-side .oa-filter-chip span{ opacity:.65; }
+.oa-branch-side .oa-filter-chip.active{ background:rgba(212,175,55,.18); color:#B8860B; box-shadow:inset 3px 0 0 #D4AF37; font-weight:700; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-branch-side .oa-filter-chip.active{ color:#FFD700; background:rgba(212,175,55,.18); }
+
+/* Computers: the edit panel takes Spot Check's edit-panel sizes (owner
+   19/12/2026): title 16px, labels 12px, fields 14px in 40px boxes,
+   buttons 40px. Phones and the Daily Arrears pop-up keep theirs. */
+body.oa-split #outAreaDetailScreen .oa-hero-name{ font-size:16px; font-weight:700; }
+body.oa-split #outAreaDetailScreen .oa-hero-sub{ font-size:12px; }
+body.oa-split #outAreaDetailScreen .oa-hero-sub .arr-day-badge{ font-size:11px; padding:1px 7px; }
+body.oa-split #outAreaDetailScreen .oa-info{ padding:0 10px; margin-bottom:10px; border-radius:12px; }
+body.oa-split #outAreaDetailScreen .oa-info-row{ gap:10px; padding:7px 0; }
+body.oa-split #outAreaDetailScreen .oa-info-ico{ width:26px; height:26px; border-radius:7px; font-size:13px; }
+body.oa-split #outAreaDetailScreen .oa-info-label{ font-size:11px; }
+body.oa-split #outAreaDetailScreen .oa-info-value{ font-size:13px; }
+body.oa-split #outAreaDetailScreen .oa-form .reason-group{ margin-bottom:10px; }
+body.oa-split #outAreaDetailScreen .oa-form label{ font-size:12px; font-weight:400; margin-bottom:4px; }
+body.oa-split #outAreaCard .oa-form select{ height:40px; min-height:40px; border-radius:10px; font-size:14px; font-weight:400; padding:0 10px; }
+body.oa-split #outAreaDetailScreen .oa-move{ padding:8px 10px; border-radius:10px; }
+body.oa-split #outAreaDetailScreen .oa-move-side{ font-size:11px; }
+body.oa-split #outAreaDetailScreen .oa-move-side strong{ font-size:13px; }
+body.oa-split #outAreaDetailScreen .oa-move-label{ font-size:11px; }
+body.oa-split #outAreaDetailScreen .oa-move-arrow{ font-size:16px; }
+body.oa-split #outAreaDetailScreen .oa-meta{ font-size:11.5px; }
+body.oa-split #outAreaCard .oa-actions button{ height:40px; border-radius:10px; font-size:14px; font-weight:600; }
+body.oa-split #outAreaDetailScreen .oa-actions{ gap:8px; padding:10px 14px; }

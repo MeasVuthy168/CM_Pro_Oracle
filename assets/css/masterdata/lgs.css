@@ -1,0 +1,243 @@
+/* =========================================================
+   Master Data > LGs Loans (pages/masterdata/lgs.html)
+   Totals hero, period, per-branch and per-day rows, loan list sheet.
+   Colors come from masterdata.css's --md-* tokens.
+========================================================= */
+.lg-page{ padding:14px 14px 90px; }
+.lg-page > *{ max-width:720px; margin-left:auto; margin-right:auto; }
+.lg-side{ display:contents; }
+.lg-side > *{ max-width:720px; margin-left:auto; margin-right:auto; }
+
+/* ---------- Hero ---------- */
+.lg-hero{
+    padding:14px 14px 12px;
+    border-radius:16px;
+    background:linear-gradient(135deg,#0E1B3C,#1A2E57);
+    color:#fff;
+    box-shadow:0 8px 22px rgba(14,27,60,.22);
+}
+.lg-hero-top{ display:flex; align-items:center; gap:12px; }
+.lg-hero-ico{
+    width:42px; height:42px; flex:none; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    background:rgba(255,215,0,.16); color:#FFD700; font-size:20px;
+}
+.lg-hero-text{ flex:1; min-width:0; }
+.lg-hero-title{ font-size:15.5px; font-weight:800; }
+.lg-hero-branch{ display:flex; align-items:center; gap:5px; margin-top:3px; font-size:13px; font-weight:700; color:#FFD700; }
+.lg-hero-branch .ui-ico{ font-size:12px; }
+.lg-hero-sub{ margin-top:2px; font-size:12px; opacity:.75; }
+.lg-hero-refresh{
+    width:38px; height:38px; flex:none; border-radius:50%;
+    border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08);
+    color:#fff; font-size:16px; display:flex; align-items:center; justify-content:center; cursor:pointer;
+}
+.lg-stats{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+.lg-stat{
+    display:flex; flex-direction:column; align-items:flex-start; gap:3px; text-align:left;
+    padding:12px; border-radius:14px; border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.07); color:#fff; font:inherit; cursor:pointer;
+}
+.lg-stat b{ font-size:26px; line-height:1.1; color:#FFD700; }
+.lg-stat-refin b{ color:#7EE2A8; }
+.lg-stat span{ font-size:12px; line-height:1.45; opacity:.92; }
+.lg-stat small{ font-size:11.5px; opacity:.7; }
+.lg-meter{ height:6px; margin-top:12px; border-radius:3px; background:rgba(255,255,255,.14); overflow:hidden; }
+.lg-meter i{ display:block; height:100%; width:0; border-radius:3px; background:linear-gradient(90deg,#3CC380,#7EE2A8); transition:width .5s ease; }
+
+/* ---------- Period ---------- */
+.lg-period{
+    margin-top:12px; padding:12px; border-radius:16px;
+    background:var(--md-card-bg); border:1px solid var(--md-border); box-shadow:var(--md-shadow);
+}
+.lg-presets[hidden]{ display:none; }
+.lg-presets{ display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -2px 10px; padding:0 2px; }
+.lg-presets::-webkit-scrollbar{ display:none; }
+.lg-preset{
+    flex:none; height:32px; padding:0 13px; border-radius:999px;
+    border:1px solid var(--md-border); background:var(--md-page-bg); color:var(--md-text-muted);
+    font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+.lg-preset.on{ background:#0E1B3C; border-color:#0E1B3C; color:#FFD700; }
+[data-theme="dark"] .lg-preset.on, [data-theme="darkgray"] .lg-preset.on{ background:#D4AF37; border-color:#D4AF37; color:#0E1B3C; }
+.lg-range{ display:flex; align-items:center; gap:6px; }
+/* Each date is a pill; the real <input type="date"> lies invisibly on top
+   of it, so a tap opens the phone's own picker without its odd sizing. */
+.lg-date{
+    position:relative; flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;
+    padding:8px 10px; border-radius:12px; border:1px solid var(--md-border); background:var(--md-page-bg); cursor:pointer;
+}
+.lg-date:focus-within{ border-color:var(--md-gold); box-shadow:0 0 0 3px rgba(212,175,55,.22); }
+.lg-date-cap{ font-size:11px; color:var(--md-text-muted); }
+.lg-date-val{ display:flex; align-items:center; gap:6px; font-size:14.5px; font-weight:700; color:var(--md-text); white-space:nowrap; overflow:hidden; }
+.lg-date-val .ui-ico{ flex:none; font-size:14px; color:var(--md-gold); }
+.lg-date input{
+    position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0;
+    opacity:0; font-size:16px; cursor:pointer; -webkit-appearance:none; appearance:none;
+}
+.lg-date input::-webkit-calendar-picker-indicator{ position:absolute; inset:0; width:100%; height:100%; cursor:pointer; }
+.lg-range-mid{ flex:none; color:var(--md-text-muted); font-size:14px; }
+.lg-days{
+    width:max-content; margin:10px auto 0; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700;
+    background:rgba(212,175,55,.14); color:#8A6A00;
+}
+[data-theme="dark"] .lg-days, [data-theme="darkgray"] .lg-days{ color:#FFD76A; }
+
+/* ---------- Sections ---------- */
+.lg-section{ margin-top:16px; }
+.lg-section h2{ margin:0 2px 8px; font-size:13px; font-weight:800; letter-spacing:.3px; color:var(--md-text-muted); text-transform:uppercase; }
+.lg-list{
+    border-radius:14px; overflow:hidden;
+    background:var(--md-card-bg); border:1px solid var(--md-border); box-shadow:var(--md-shadow);
+}
+.lg-row{
+    position:relative; display:block; width:100%; padding:12px 34px 12px 14px; text-align:left;
+    border:none; border-bottom:1px solid var(--md-border); background:none; color:var(--md-text); font:inherit; cursor:pointer;
+}
+.lg-row:last-child{ border-bottom:none; }
+.lg-row:active{ background:rgba(212,175,55,.08); }
+.lg-row-main{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.lg-row-label{ min-width:0; font-size:14.5px; font-weight:700; }
+.lg-row-label small{ display:block; margin-top:2px; font-size:11.5px; font-weight:400; color:var(--md-text-muted); }
+.lg-row-nums{ display:flex; gap:6px; flex:none; }
+.lg-chip{
+    padding:4px 9px; border-radius:999px; font-size:11.5px; white-space:nowrap;
+    background:rgba(212,175,55,.14); color:#8A6A00;
+}
+.lg-chip b{ font-size:13px; }
+.lg-chip-refin{ background:rgba(46,160,96,.14); color:#1E7A48; }
+.lg-bar{ height:4px; margin-top:9px; border-radius:2px; background:var(--md-border); overflow:hidden; }
+.lg-bar i{ display:block; height:100%; border-radius:2px; background:#3CC380; }
+.lg-row-arrow{ position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:20px; color:var(--md-text-muted); }
+.lg-empty{ padding:22px 12px; text-align:center; font-size:13.5px; color:var(--md-text-muted); }
+.lg-retry{
+    margin-top:10px; height:34px; padding:0 16px; border:none; border-radius:10px;
+    background:linear-gradient(180deg,#FFD700,#D4AF37); color:#0E1B3C; font:inherit; font-weight:700; cursor:pointer;
+}
+
+[data-theme="dark"] .lg-chip, [data-theme="darkgray"] .lg-chip{ color:#FFD76A; }
+[data-theme="dark"] .lg-chip-refin, [data-theme="darkgray"] .lg-chip-refin{ color:#7EE2A8; }
+
+/* ---------- Loan list sheet ---------- */
+body.lg-sheet-open{ overflow:hidden; }
+.lg-dim{
+    position:fixed; inset:0; z-index:3000; background:rgba(10,16,35,.55);
+    display:flex; align-items:flex-end; justify-content:center;
+}
+.lg-dim[hidden]{ display:none; }
+.lg-sheet{
+    width:100%; max-width:720px; height:min(86vh, 760px);
+    display:flex; flex-direction:column;
+    border-radius:20px 20px 0 0; background:var(--md-page-bg); color:var(--md-text);
+    padding-bottom:env(safe-area-inset-bottom);
+    animation:lgUp .22s ease;
+}
+@keyframes lgUp{ from{ transform:translateY(40px); opacity:.6; } to{ transform:none; opacity:1; } }
+.lg-sheet-head{ display:flex; align-items:center; gap:10px; padding:16px 14px 10px; }
+.lg-sheet-head > div{ flex:1; min-width:0; }
+.lg-sheet-title{ font-size:16px; font-weight:800; }
+.lg-sheet-sub{ font-size:12px; color:var(--md-text-muted); }
+.lg-sheet-close{
+    width:34px; height:34px; flex:none; border:none; border-radius:50%;
+    background:var(--md-card-bg); color:var(--md-text); font-size:20px; cursor:pointer;
+}
+.lg-tabs{ display:flex; gap:8px; padding:0 14px 10px; }
+.lg-tab{
+    flex:1; height:36px; border-radius:999px; border:1px solid var(--md-border);
+    background:var(--md-card-bg); color:var(--md-text-muted); font:inherit; font-size:13px; font-weight:700; cursor:pointer;
+}
+.lg-tab.on{ background:#0E1B3C; border-color:#0E1B3C; color:#FFD700; }
+[data-theme="dark"] .lg-tab.on, [data-theme="darkgray"] .lg-tab.on{ background:#D4AF37; border-color:#D4AF37; color:#0E1B3C; }
+.lg-sheet-list{ flex:1; overflow-y:auto; padding:0 14px 14px; display:flex; flex-direction:column; gap:8px; overscroll-behavior:contain; }
+.lg-loan{ padding:11px 12px; border-radius:12px; background:var(--md-card-bg); border:1px solid var(--md-border); }
+.lg-loan-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; }
+.lg-loan-meta{ margin-top:2px; font-size:12px; color:var(--md-text-muted); overflow-wrap:anywhere; }
+.lg-loan-amt{ display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:12px; color:var(--md-text-muted); }
+.lg-loan-amt b{ color:var(--md-text); }
+.lg-badge{ flex:none; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:rgba(46,160,96,.16); color:#1E7A48; }
+[data-theme="dark"] .lg-badge, [data-theme="darkgray"] .lg-badge{ color:#7EE2A8; }
+
+/* =========================================================
+   Computers (owner 18/12/2026): the ribbon on top (the period at the
+   right of its tab line), the totals in one slim row, the branches on
+   the left and the loans of the one picked on the right as a table like
+   Excel; the status bar at the foot. (body.cm-rb-on = shared/ribbon.js
+   placed the ribbon.)
+========================================================= */
+.lg-pc[hidden], #lgRbHold[hidden]{ display:none !important; }
+body:not(.cm-rb-on) .lg-status{ display:none !important; }
+
+body.cm-rb-on .lg-page{ padding:8px 8px 0 !important; }
+body.cm-rb-on .lg-page > *{ max-width:none; }
+body.cm-rb-on #lgRibbon{ margin-bottom:8px; }
+#lgRibbon{
+    --rb-bg:var(--md-card-bg, #fff); --rb-page:var(--md-page-bg, #F5F7FA); --rb-border:var(--md-border, #E2E6ED);
+    --rb-text:var(--md-text, #1C2333); --rb-muted:var(--md-text-muted, #6B7280);
+}
+/* the period, at the right of the tab line */
+#lgRibbon .lg-range{ gap:4px; }
+#lgRibbon .lg-date{ flex:none; flex-direction:row; align-items:center; gap:6px; min-width:0; padding:2px 10px; border-radius:6px; }
+#lgRibbon .lg-date-val{ font-size:12.5px; overflow:visible; }
+#lgRibbon .lg-date-cap{ font-size:11.5px; }
+
+/* the totals: one slim row (title, refresh: the ribbon) */
+body.cm-rb-on .lg-hero{ display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:8px; box-shadow:none; }
+body.cm-rb-on .lg-hero-top{ display:none; }
+body.cm-rb-on .lg-stats{ display:flex; gap:6px; margin:0; flex:none; }
+body.cm-rb-on .lg-stat{ flex-direction:row; align-items:baseline; gap:6px; padding:4px 10px; border-radius:6px; }
+body.cm-rb-on .lg-stat b{ font-size:16px; }
+body.cm-rb-on .lg-stat span{ font-size:12px; }
+body.cm-rb-on .lg-meter{ flex:1; margin:0; }
+body.cm-rb-on .lg-period, body.cm-rb-on .lg-section{ display:none !important; }
+
+/* the two sides */
+body.cm-rb-on .lg-pc{ display:grid; grid-template-columns:minmax(280px, 22%) minmax(0, 1fr); gap:8px; margin-top:8px; align-items:start; }
+.lg-pc-side{ overflow:auto; border:1px solid var(--md-border, #E2E6ED); border-radius:8px; background:var(--md-card-bg, #fff); }
+.lg-br-table{ width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
+.lg-br-table th{
+    position:sticky; top:0; z-index:1; padding:7px 8px; text-align:left; white-space:nowrap;
+    background:#0E1B3C; color:#fff; font-size:12px; font-weight:700;
+}
+.lg-br-table th.md-num, .lg-br-table td.md-num{ text-align:right; }
+.lg-br-table td{ padding:7px 8px; border-bottom:1px solid var(--md-border, #E2E6ED); color:var(--md-text); white-space:nowrap; }
+.lg-br-table tbody tr{ cursor:pointer; }
+.lg-br-table tbody tr:hover td{ background:rgba(212,175,55,.10); }
+.lg-br-table tbody tr.on td{ background:#FFF1C2; font-weight:700; }
+.lg-br-table tbody tr.on td:first-child{ box-shadow:inset 3px 0 0 #D4AF37; }
+.lg-br-table tr.lg-br-all td{ font-weight:700; }
+.lg-br-table td.lg-br-empty{ padding:24px 8px; text-align:center; color:var(--md-text-muted); white-space:normal; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-br-table th{ background:#1A2E57; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-br-table tbody tr.on td{ background:rgba(212,175,55,.22); }
+
+.lg-pc-main{ min-width:0; }
+.lg-pc-head{ display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+.lg-pc-tabs{ display:flex; gap:4px; }
+.lg-pc-tab{
+    display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; border-radius:6px;
+    border:1px solid var(--md-border, #E2E6ED); background:var(--md-card-bg, #fff); color:var(--md-text-muted);
+    font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+}
+.lg-pc-tab b{ color:var(--md-text); }
+.lg-pc-tab.on{ background:#0E1B3C; border-color:#0E1B3C; color:#fff; }
+.lg-pc-tab.on b{ color:#FFD700; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-pc-tab.on{ background:#D4AF37; border-color:#D4AF37; color:#0E1B3C; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-pc-tab.on b{ color:#0E1B3C; }
+.lg-pc-title{ margin-left:auto; font-size:13px; font-weight:800; color:var(--md-text); }
+body.cm-rb-on .lg-grid-wrap{ margin:0; }
+.lg-grid tr.lg-grid-empty td{ padding:40px 10px; text-align:center; color:var(--md-text-muted); white-space:normal; }
+
+/* =========================================================
+   Computers (owner 19/12/2026): the phone page in two columns, no
+   ribbon and no loan table. The summary and the period on the left (they
+   stay put), the branches on the right. Tapping a total or a branch opens
+   the same loan sheet as on phones. (html.cm-shell = shared/pc-shell.js)
+========================================================= */
+html.cm-shell .lg-page{
+    display:grid; grid-template-columns:minmax(360px, 440px) minmax(0, 1fr); gap:16px; align-items:start;
+    padding:16px 16px 24px;
+}
+html.cm-shell .lg-page > *, html.cm-shell .lg-side > *{ max-width:none; margin:0; }
+html.cm-shell .lg-side{ display:flex; flex-direction:column; gap:16px; position:sticky; top:16px; }
+html.cm-shell .lg-presets{ flex-wrap:wrap; overflow:visible; }
+html.cm-shell .lg-section{ min-width:0; }
+html.cm-shell .lg-section h2{ margin-top:4px; }

@@ -1,0 +1,443 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 -12 570 790" width="100%" height="100%" preserveAspectRatio="xMaxYMid meet">
+
+  <!-- =====================================================================
+       CM_Pro ROBOT MASCOT — static rig
+       =====================================================================
+       This file is now a pure "rig": shapes, materials, and the joint
+       hierarchy only — it has NO animation of its own (no <style>/
+       @keyframes). All motion (the continuous idle, and the one-shot
+       greet/wave/think/success/attention gestures) is driven from
+       JavaScript via the Web Animations API — see
+       assets/js/robot-animator.js. That split exists because the
+       gestures need to be triggerable on demand from app code
+       (robot.greet(), robot.wave(), ...), which a plain <img>-embedded
+       SVG with baked-in CSS keyframes can never support — script in the
+       parent page cannot reach into an <img>'s SVG document at all.
+       This file is fetched and injected inline into the page by
+       assets/js/robot-embed.js specifically so robot-animator.js can
+       reach its elements by id.
+
+       RESPONSIVE SIZING: width/height are "100%" — the viewBox alone
+       defines the aspect ratio, and the element scales to fill whatever
+       container it's placed in. Anchored right (xMaxYMid): the spare
+       width goes to the left, where the left arm's cheer/shrug reaches
+       past the viewBox (the page lets the <svg> overflow).
+
+       VIEWBOX: measured empirically, not guessed — a headless browser
+       sampled the actual rendered bounding box of #cm-pro-robot across
+       full gesture playthroughs (rest pose through the peak of the
+       wave/greet, elbow bend, and hand flutter all included) and the
+       viewBox is that measured extent plus a safety margin on every
+       side. If you change a gesture's amplitude or a limb's length,
+       re-measure (see robot-animator.js's own comments) rather than
+       eyeballing a new value.
+
+       SVG HIERARCHY (mirrors the actual mechanical structure — every
+       joint's transform-origin is exactly its own parent <g>, so
+       rotating a shoulder carries its whole arm, rotating an elbow
+       carries the forearm+hand, etc. — nothing can separate):
+         #cm-pro-robot
+           #shadow
+           #body (breathes/bobs as one rigid unit)
+             #left-leg  > left-hip-joint, left-thigh,
+                          left-knee > left-shin,
+                          left-ankle > left-foot
+             #right-leg > (mirrored)
+             #hip
+             #left-arm  > left-shoulder, left-upper-arm,
+                          left-elbow > left-forearm,
+                          left-wrist > left-hand (3 fingers + thumb)
+             #right-arm > (mirrored — this is the one that plays the
+                           greet/wave gestures; drawn immediately after
+                           #left-arm, both BEFORE #torso, so both
+                           shoulders tuck behind the chest panel and
+                           both hands render above #hip identically —
+                           see the RIGHT ARM comment below for why this
+                           stays correct through the raised gesture)
+             #torso
+             #waist-joint
+             #neck
+             #head > #face (the visor)
+
+       QUICK EDIT GUIDE:
+       MATERIALS  -> <defs>. bodyGrad = glossy white shell plates,
+                     jointGrad = black mechanical joints,
+                     blackLimbs = hands + boot soles, visorGrad = the
+                     black glass visor, CYAN (#5fd6f5) = every light
+                     (eyes, smile, rings, chest/waist bars).
+       HEAD/VISOR -> search "HEAD".  TORSO -> search "TORSO".
+       ARMS       -> search "LEFT ARM" / "RIGHT ARM".
+       LEGS       -> search "LEFT LEG" / "RIGHT LEG".
+
+       NO RASTER FILTERS: deliberately no <feGaussianBlur>/<feDropShadow>
+       and no filter:drop-shadow()/filter:blur() anywhere — a filter
+       forces the renderer to rasterize that element into an offscreen
+       bitmap sized for the small on-screen icon, and iOS Safari then
+       just scales that fixed bitmap (doesn't re-rasterize) on
+       pinch-zoom, which reads as blurry. Every glow/halo here is a
+       plain radial-gradient shape fading to transparent instead
+       (visorHalo, statusGlow) — real vector fills, crisp at any zoom. -->
+
+  <defs>
+
+    <!-- ============ MATERIAL GRADIENTS ============ -->
+
+    <radialGradient id="headShellGrad" cx="34%" cy="24%" r="82%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="62%" stop-color="#eef1f5"/>
+      <stop offset="100%" stop-color="#c4cad3"/>
+    </radialGradient>
+
+    <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="48%" stop-color="#eef1f5"/>
+      <stop offset="82%" stop-color="#d3d8df"/>
+      <stop offset="100%" stop-color="#aeb5bf"/>
+    </linearGradient>
+
+    <!-- Black mechanical joints -->
+    <linearGradient id="jointGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3b414e"/>
+      <stop offset="45%" stop-color="#1a1e27"/>
+      <stop offset="100%" stop-color="#080a0f"/>
+    </linearGradient>
+
+    <!-- Black glass visor -->
+    <linearGradient id="visorGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#232a3a"/>
+      <stop offset="45%" stop-color="#0d121c"/>
+      <stop offset="100%" stop-color="#05070b"/>
+    </linearGradient>
+
+    <radialGradient id="visorHalo" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#5fd6f5" stop-opacity="0.22"/>
+      <stop offset="70%" stop-color="#5fd6f5" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#5fd6f5" stop-opacity="0"/>
+    </radialGradient>
+
+    <linearGradient id="blackLimbs" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3a3f4a"/>
+      <stop offset="35%" stop-color="#1b1e25"/>
+      <stop offset="100%" stop-color="#07080b"/>
+    </linearGradient>
+
+    <radialGradient id="statusCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f0fdff"/>
+      <stop offset="60%" stop-color="#5fd6f5"/>
+      <stop offset="100%" stop-color="#1fa6cf"/>
+    </radialGradient>
+    <radialGradient id="statusGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5fd6f5" stop-opacity="0.6"/>
+      <stop offset="60%" stop-color="#5fd6f5" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#5fd6f5" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Soft glow behind every cyan light (plain gradient, no filter) -->
+    <radialGradient id="cyanGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#5fd6f5" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#5fd6f5" stop-opacity="0"/>
+    </radialGradient>
+
+  </defs>
+
+  <g id="cm-pro-robot">
+
+    <!-- Ground contact shadow — stays put while the body breathes. -->
+    <g id="shadow">
+      <ellipse id="shadow-ellipse" cx="240" cy="737" rx="104" ry="16" fill="#000000" opacity="0.3"/>
+    </g>
+
+    <g id="body">
+
+      <!-- ============ LEGS ============
+           A chain per leg: #*-thigh-pivot (hip), #*-lower-leg (follows
+           the thigh's end), #*-shin-pivot (knee), #*-ankle-pivot (follows
+           the shin's end, tilts the boot). The robot faces the viewer, so
+           a knee bending forward shows as the thigh/shin foreshortening
+           (scaleY) — robot-animator.js keeps each lower part attached by
+           moving it up by exactly what the part above lost.
+           translate(±13,0) widens the stance. -->
+      <g id="left-leg" transform="translate(-13, 0)">
+        <!-- thigh: foreshortens (scaleY) at the hip when the knee comes forward.
+             pose: leans in 1.4° from the hip, so the knee sits a little inside the hip -->
+        <g id="left-thigh-pivot">
+          <circle id="left-hip-joint" cx="207" cy="388" r="18" fill="url(#jointGrad)"/>
+          <g class="pose-thigh" transform="rotate(-1.4 207 388)">
+            <rect id="left-thigh" x="179" y="388" width="56" height="156" rx="27" fill="url(#bodyGrad)"/>
+            <rect x="188" y="398" width="9" height="124" rx="4.5" fill="#ffffff" opacity="0.55"/>
+          </g>
+        </g>
+        <!-- everything below the knee follows the thigh's lower end -->
+        <g id="left-lower-leg">
+          <g id="left-shin-pivot">
+            <!-- pose: the shin leans back out 1.71° so the ankle stays under the hip -->
+            <g class="pose-shin" transform="translate(3.81 0) rotate(1.71 207 545)">
+              <rect id="left-shin" x="183" y="558" width="48" height="116" rx="23" fill="url(#bodyGrad)"/>
+              <rect x="190" y="569" width="8" height="88" rx="4" fill="#ffffff" opacity="0.55"/>
+            </g>
+          </g>
+          <g id="left-knee">
+            <g class="pose-knee" transform="translate(3.81 0)">
+              <circle cx="207" cy="545" r="21" fill="url(#jointGrad)"/>
+              <circle cx="207" cy="545" r="12" fill="url(#bodyGrad)"/>
+              <circle cx="207" cy="545" r="12" fill="none" stroke="#000000" stroke-width="1.5" opacity="0.25"/>
+            </g>
+          </g>
+          <!-- ankle + boot follow the shin's lower end and tilt for taps -->
+          <g id="left-ankle-pivot">
+            <circle id="left-ankle" cx="207" cy="673" r="14" fill="url(#jointGrad)"/>
+            <g id="left-foot">
+              <!-- pose: boot toes out (sole flat on the ground, upper leans in toward the ankle) -->
+              <g class="pose-foot" transform="translate(-6 0) translate(207 726) scale(1) translate(-207 -726)">
+                <g class="pose-upper" transform="translate(207 726) skewX(-10) translate(-207 -726)">
+                  <rect x="184" y="671" width="46" height="9" rx="4.5" fill="#5fd6f5"/>
+                  <rect x="178" y="677" width="58" height="36" rx="17" fill="url(#bodyGrad)"/>
+                  <ellipse cx="194" cy="686" rx="12" ry="4.5" fill="#ffffff" opacity="0.7"/>
+                </g>
+                <rect x="171" y="705" width="72" height="21" rx="10.5" fill="url(#blackLimbs)"/>
+                <rect x="192" y="713" width="30" height="5" rx="2.5" fill="#5fd6f5"/>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- right leg mirrors the left about x=240 (relaxed leg: knee a little
+           softer, boot a small step forward) -->
+      <g id="right-leg" transform="translate(13, 0)">
+        <!-- thigh: foreshortens (scaleY) at the hip when the knee comes forward.
+             pose: leans in 2.6° from the hip, so the knee sits a little inside the hip -->
+        <g id="right-thigh-pivot">
+          <circle id="right-hip-joint" cx="273" cy="388" r="18" fill="url(#jointGrad)"/>
+          <g class="pose-thigh" transform="rotate(2.6 273 388)">
+            <rect id="right-thigh" x="245" y="388" width="56" height="156" rx="27" fill="url(#bodyGrad)"/>
+            <rect x="283" y="398" width="9" height="124" rx="4.5" fill="#ffffff" opacity="0.4"/>
+          </g>
+        </g>
+        <!-- everything below the knee follows the thigh's lower end -->
+        <g id="right-lower-leg">
+          <g id="right-shin-pivot">
+            <!-- pose: the shin leans back out 3.77° so the ankle stays under the hip -->
+            <g class="pose-shin" transform="translate(-7.08 0) rotate(-3.77 273 545)">
+              <rect id="right-shin" x="249" y="558" width="48" height="116" rx="23" fill="url(#bodyGrad)"/>
+              <rect x="282" y="569" width="8" height="88" rx="4" fill="#ffffff" opacity="0.4"/>
+            </g>
+          </g>
+          <g id="right-knee">
+            <g class="pose-knee" transform="translate(-7.08 0)">
+              <circle cx="273" cy="545" r="21" fill="url(#jointGrad)"/>
+              <circle cx="273" cy="545" r="12" fill="url(#bodyGrad)"/>
+              <circle cx="273" cy="545" r="12" fill="none" stroke="#000000" stroke-width="1.5" opacity="0.25"/>
+            </g>
+          </g>
+          <!-- ankle + boot follow the shin's lower end and tilt for taps -->
+          <g id="right-ankle-pivot">
+            <circle id="right-ankle" cx="274.34" cy="673" r="14" fill="url(#jointGrad)"/>
+            <g id="right-foot">
+              <!-- pose: boot toes out (sole flat on the ground, upper leans in toward the ankle), set a step forward -->
+              <g class="pose-foot" transform="translate(8.34 5) translate(273 726) scale(1.03) translate(-273 -726)">
+                <g class="pose-upper" transform="translate(273 726) skewX(12) translate(-273 -726)">
+                  <rect x="250" y="671" width="46" height="9" rx="4.5" fill="#5fd6f5"/>
+                  <rect x="244" y="677" width="58" height="36" rx="17" fill="url(#bodyGrad)"/>
+                  <ellipse cx="262" cy="686" rx="12" ry="4.5" fill="#ffffff" opacity="0.7"/>
+                </g>
+                <rect x="237" y="705" width="72" height="21" rx="10.5" fill="url(#blackLimbs)"/>
+                <rect x="258" y="713" width="30" height="5" rx="2.5" fill="#5fd6f5"/>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- ============ HIP ============
+           White pelvis plate, drawn after both legs so it covers the
+           thigh tops. -->
+      <g id="hip">
+        <path d="M 184 350 L 296 350 Q 304 350 302 362 L 294 392 Q 290 404 276 404 L 204 404 Q 190 404 186 392 L 178 362 Q 176 350 184 350 Z" fill="url(#bodyGrad)"/>
+        <ellipse cx="214" cy="366" rx="20" ry="6" fill="#ffffff" opacity="0.6"/>
+        <path d="M 240 384 L 240 404" stroke="#000000" stroke-width="1.5" opacity="0.12"/>
+      </g>
+
+      <!-- ============ LEFT ARM (rests hand-on-hip) ============
+           #left-shoulder pivots the whole arm; #left-elbow (nested)
+           pivots the forearm+hand; #left-wrist (nested further) pivots
+           just the hand. -->
+      <g id="left-arm">
+        <circle id="left-shoulder" cx="160" cy="200" r="26" fill="url(#jointGrad)"/>
+        <rect id="left-upper-arm" x="140" y="204" width="40" height="126" rx="19" fill="url(#bodyGrad)"/>
+        <rect x="148" y="214" width="8" height="100" rx="4" fill="#ffffff" opacity="0.55"/>
+        <!-- shoulder cap: black ball with a cyan ring -->
+        <circle cx="160" cy="200" r="22" fill="url(#jointGrad)"/>
+        <circle cx="160" cy="200" r="15" fill="none" stroke="#5fd6f5" stroke-width="3"/>
+        <circle cx="160" cy="200" r="8" fill="url(#bodyGrad)" opacity="0.15"/>
+        <g id="left-elbow">
+          <rect id="left-forearm" x="142" y="330" width="36" height="72" rx="17" fill="url(#bodyGrad)"/>
+          <rect x="149" y="340" width="7" height="52" rx="3.5" fill="#ffffff" opacity="0.55"/>
+          <circle cx="160" cy="330" r="17" fill="url(#jointGrad)"/>
+          <circle cx="160" cy="330" r="11" fill="none" stroke="#5fd6f5" stroke-width="2.5"/>
+          <g id="left-wrist">
+            <!-- cyan wrist band -->
+            <rect x="141" y="392" width="38" height="12" rx="6" fill="url(#jointGrad)"/>
+            <rect x="145" y="396" width="30" height="4" rx="2" fill="#5fd6f5"/>
+            <g id="left-hand">
+              <rect x="139" y="402" width="42" height="36" rx="14" fill="url(#blackLimbs)"/>
+              <circle cx="149" cy="411" r="4.5" fill="#ffffff" opacity="0.18"/>
+              <g id="left-finger-1"><rect x="143" y="432" width="10" height="23" rx="5" fill="url(#blackLimbs)" transform="rotate(-10 148 436)"/></g>
+              <g id="left-finger-2"><rect x="155" y="434" width="10" height="25" rx="5" fill="url(#blackLimbs)"/></g>
+              <g id="left-finger-3"><rect x="167" y="432" width="10" height="23" rx="5" fill="url(#blackLimbs)" transform="rotate(10 172 436)"/></g>
+              <g id="left-thumb"><rect x="132" y="410" width="11" height="21" rx="5.5" fill="url(#blackLimbs)" transform="rotate(-36 137 411)"/></g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- ============ RIGHT ARM (plays the greet/wave gestures) ============
+           Mirrors the left arm about x=240 and is drawn right after it,
+           before #torso, so both shoulders tuck behind the chest the same
+           way. The wave only ever swings this shoulder further outward,
+           so the raised arm never needs to render in front of the torso. -->
+      <g id="right-arm">
+        <circle id="right-shoulder" cx="320" cy="200" r="26" fill="url(#jointGrad)"/>
+        <rect id="right-upper-arm" x="300" y="204" width="40" height="126" rx="19" fill="url(#bodyGrad)"/>
+        <rect x="324" y="214" width="8" height="100" rx="4" fill="#ffffff" opacity="0.4"/>
+        <circle cx="320" cy="200" r="22" fill="url(#jointGrad)"/>
+        <circle cx="320" cy="200" r="15" fill="none" stroke="#5fd6f5" stroke-width="3"/>
+        <circle cx="320" cy="200" r="8" fill="url(#bodyGrad)" opacity="0.15"/>
+        <g id="right-elbow">
+          <rect id="right-forearm" x="302" y="330" width="36" height="72" rx="17" fill="url(#bodyGrad)"/>
+          <rect x="324" y="340" width="7" height="52" rx="3.5" fill="#ffffff" opacity="0.4"/>
+          <circle cx="320" cy="330" r="17" fill="url(#jointGrad)"/>
+          <circle cx="320" cy="330" r="11" fill="none" stroke="#5fd6f5" stroke-width="2.5"/>
+          <g id="right-wrist">
+            <rect x="301" y="392" width="38" height="12" rx="6" fill="url(#jointGrad)"/>
+            <rect x="305" y="396" width="30" height="4" rx="2" fill="#5fd6f5"/>
+            <g id="right-hand">
+              <rect x="299" y="402" width="42" height="36" rx="14" fill="url(#blackLimbs)"/>
+              <circle cx="331" cy="411" r="4.5" fill="#ffffff" opacity="0.18"/>
+              <g id="right-finger-1"><rect x="327" y="432" width="10" height="23" rx="5" fill="url(#blackLimbs)" transform="rotate(10 332 436)"/></g>
+              <g id="right-finger-2"><rect x="315" y="434" width="10" height="25" rx="5" fill="url(#blackLimbs)"/></g>
+              <g id="right-finger-3"><rect x="303" y="432" width="10" height="23" rx="5" fill="url(#blackLimbs)" transform="rotate(-10 308 436)"/></g>
+              <g id="right-thumb"><rect x="337" y="410" width="11" height="21" rx="5.5" fill="url(#blackLimbs)" transform="rotate(36 343 411)"/></g>
+            </g>
+          </g>
+        </g>
+      </g>
+
+      <!-- ============ TORSO ============
+           Rounded white chest with the "CM PRO" wordmark and a cyan
+           light bar, tapering into the ab plate. -->
+      <g id="torso">
+        <rect id="chest-panel" x="166" y="168" width="148" height="104" rx="42" fill="url(#bodyGrad)"/>
+        <rect id="ab-panel" x="186" y="246" width="108" height="86" rx="32" fill="url(#bodyGrad)"/>
+        <path d="M 196 252 Q 240 262 284 252" fill="none" stroke="#000000" stroke-width="1.5" opacity="0.08"/>
+        <ellipse cx="204" cy="190" rx="28" ry="12" fill="#ffffff" opacity="0.75"/>
+        <text x="240" y="217" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="800" fill="#56637c" text-anchor="middle" letter-spacing="1.5">CM PRO</text>
+        <ellipse cx="240" cy="238" rx="26" ry="9" fill="url(#cyanGlow)"/>
+        <rect id="chest-light" x="226" y="235" width="28" height="6" rx="3" fill="#5fd6f5"/>
+      </g>
+
+      <!-- ============ WAIST JOINT ============
+           Black band with a cyan light bar. -->
+      <g id="waist-joint">
+        <rect x="186" y="320" width="108" height="34" rx="15" fill="url(#jointGrad)"/>
+        <ellipse cx="240" cy="337" rx="30" ry="9" fill="url(#cyanGlow)"/>
+        <rect id="waist-light" x="220" y="334" width="40" height="6" rx="3" fill="#5fd6f5"/>
+      </g>
+
+      <!-- ============ NECK ============ -->
+      <g id="neck">
+        <rect x="216" y="134" width="48" height="40" rx="12" fill="url(#jointGrad)"/>
+        <circle cx="240" cy="160" r="8" fill="url(#statusGlow)"/>
+        <circle id="neck-status" cx="240" cy="160" r="3.5" fill="url(#statusCore)"/>
+        <rect x="222" y="146" width="36" height="3" rx="1.5" fill="#5fd6f5" opacity="0.85"/>
+      </g>
+
+      <!-- ============ HEAD ============
+           Big rounded white helmet with a fin on top, a cyan forehead
+           light and ear pods with cyan rings; sits on the neck. -->
+      <g id="head">
+        <!-- fin -->
+        <path d="M 196 46 Q 196 10 232 12 Q 216 22 218 42 Z" fill="url(#headShellGrad)"/>
+        <!-- ear pods (behind the shell edge) -->
+        <circle cx="174" cy="86" r="19" fill="url(#bodyGrad)"/>
+        <circle cx="306" cy="86" r="19" fill="url(#bodyGrad)"/>
+        <rect x="172" y="22" width="136" height="122" rx="54" fill="url(#headShellGrad)"/>
+        <ellipse cx="208" cy="40" rx="26" ry="10" fill="#ffffff" opacity="0.85"/>
+        <!-- forehead light -->
+        <ellipse cx="240" cy="31" rx="20" ry="7" fill="url(#cyanGlow)"/>
+        <rect id="head-light" x="226" y="28" width="28" height="6" rx="3" fill="#5fd6f5"/>
+        <!-- ear pod faces: black disc, cyan ring -->
+        <circle cx="168" cy="86" r="14" fill="url(#jointGrad)"/>
+        <circle id="ear-ring-left" cx="168" cy="86" r="9.5" fill="none" stroke="#5fd6f5" stroke-width="3"/>
+        <circle cx="312" cy="86" r="14" fill="url(#jointGrad)"/>
+        <circle id="ear-ring-right" cx="312" cy="86" r="9.5" fill="none" stroke="#5fd6f5" stroke-width="3"/>
+
+        <!-- ============ FACE (black visor, cyan expressions) ============
+             One group per expression; robot-animator.js cross-fades their
+             opacity (setExpression). Only #expr-neutral shows at rest:
+             its #eyes-look group moves the eyes around and #eyes-blink
+             (inside it) squashes them for a blink. -->
+        <g id="face">
+          <circle id="visor-halo" cx="240" cy="84" r="58" fill="url(#visorHalo)"/>
+          <rect x="185" y="50" width="110" height="76" rx="32" fill="#2b313d"/>
+          <rect x="189" y="54" width="102" height="68" rx="29" fill="url(#visorGrad)"/>
+          <clipPath id="visorClip">
+            <rect x="189" y="54" width="102" height="68" rx="29"/>
+          </clipPath>
+          <!-- reflection that sweeps across the glass now and then -->
+          <g clip-path="url(#visorClip)">
+            <path id="visor-glint" d="M 150 54 L 166 54 L 146 122 L 130 122 Z" fill="#ffffff" opacity="0.12"/>
+          </g>
+          <path d="M 202 66 Q 210 58 224 57" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.18"/>
+
+          <!-- neutral: open eyes (blink + look around) and a small smile -->
+          <g id="expr-neutral">
+            <g id="eyes-look">
+              <g id="eyes-blink">
+                <rect x="210" y="71" width="13" height="19" rx="6.5" fill="#5fd6f5"/>
+                <rect x="257" y="71" width="13" height="19" rx="6.5" fill="#5fd6f5"/>
+                <circle cx="219" cy="76" r="2.4" fill="#e9fbff"/>
+                <circle cx="266" cy="76" r="2.4" fill="#e9fbff"/>
+              </g>
+            </g>
+            <path d="M 231 100 Q 240 107 249 100" fill="none" stroke="#5fd6f5" stroke-width="4" stroke-linecap="round"/>
+          </g>
+
+          <!-- happy: ^ ^ eyes, smile, blush (greeting / waving) -->
+          <g id="expr-happy" opacity="0">
+            <path d="M 207 85 Q 217 72 227 85" fill="none" stroke="#5fd6f5" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 253 85 Q 263 72 273 85" fill="none" stroke="#5fd6f5" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 228 97 Q 240 108 252 97" fill="none" stroke="#5fd6f5" stroke-width="5" stroke-linecap="round"/>
+            <path d="M 205 99 L 209 94 M 211 99 L 215 94" stroke="#5fd6f5" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+            <path d="M 265 99 L 269 94 M 271 99 L 275 94" stroke="#5fd6f5" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+          </g>
+
+          <!-- joy: ^ ^ eyes and an open grin (success) -->
+          <g id="expr-joy" opacity="0">
+            <path d="M 207 83 Q 217 70 227 83" fill="none" stroke="#5fd6f5" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 253 83 Q 263 70 273 83" fill="none" stroke="#5fd6f5" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 226 94 Q 240 94 254 94 Q 252 110 240 110 Q 228 110 226 94 Z" fill="#5fd6f5"/>
+            <path d="M 205 99 L 209 94 M 211 99 L 215 94" stroke="#5fd6f5" stroke-width="2" stroke-linecap="round"/>
+            <path d="M 265 99 L 269 94 M 271 99 L 275 94" stroke="#5fd6f5" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- think: eyes glance up to the side, one squinting; flat mouth -->
+          <g id="expr-think" opacity="0">
+            <rect x="214" y="68" width="13" height="17" rx="6.5" fill="#5fd6f5"/>
+            <rect x="261" y="72" width="13" height="10" rx="5" fill="#5fd6f5"/>
+            <path d="M 258 66 L 276 63" stroke="#5fd6f5" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 234 102 L 250 100" fill="none" stroke="#5fd6f5" stroke-width="4" stroke-linecap="round"/>
+          </g>
+
+          <!-- wow: round eyes and a small "o" (attention) -->
+          <g id="expr-wow" opacity="0">
+            <circle cx="217" cy="80" r="9" fill="none" stroke="#5fd6f5" stroke-width="5"/>
+            <circle cx="263" cy="80" r="9" fill="none" stroke="#5fd6f5" stroke-width="5"/>
+            <ellipse cx="240" cy="103" rx="5" ry="6" fill="none" stroke="#5fd6f5" stroke-width="4"/>
+          </g>
+        </g>
+      </g>
+
+    </g>
+  </g>
+</svg>

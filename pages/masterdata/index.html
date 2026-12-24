@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>Master Data</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/masterdata.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/hub-pc.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/global-splash.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/loading.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body>
+
+<div id="offlineBanner" data-i18n="common.offline">
+No Internet Connection
+</div>
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/masterdata.js"></script>
+<script src="/CM_Pro_Oracle/shared/loading.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/global-splash.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+
+<div id="topbar-container"></div>
+
+<div class="page-container">
+
+<div class="md-hub-list">
+
+<a class="md-hub-card md-hub-link" href="officer.html">
+<div class="md-hub-icon"><span class="ui-ico ui-ico-officer" aria-hidden="true"></span></div>
+<div class="md-hub-text">
+<div class="md-hub-card-title" data-i18n="masterdata.hub.listOfficer">List Staff</div>
+<div class="md-hub-card-sub" data-i18n="masterdata.hub.listOfficerSub">Manage credit officers</div>
+</div>
+<div class="md-hub-arrow">›</div>
+</a>
+
+<a class="md-hub-card md-hub-link" href="location.html">
+<div class="md-hub-icon"><span class="ui-ico ui-ico-pin" aria-hidden="true"></span></div>
+<div class="md-hub-text">
+<div class="md-hub-card-title" data-i18n="masterdata.hub.listLocation">List Location</div>
+<div class="md-hub-card-sub" data-i18n="masterdata.hub.listLocationSub">Manage locations</div>
+</div>
+<div class="md-hub-arrow">›</div>
+</a>
+
+<a class="md-hub-card md-hub-link" id="mdLgsCard" href="lgs.html">
+<div class="md-hub-icon"><span class="ui-ico ui-ico-trend-up" aria-hidden="true"></span></div>
+<div class="md-hub-text">
+<div class="md-hub-card-title" data-i18n="masterdata.hub.lgs">LGs Loans</div>
+<div class="md-hub-card-sub" data-i18n="masterdata.hub.lgsSub">Loans inside the LGs limit and refinanced</div>
+</div>
+<div class="md-hub-arrow">›</div>
+</a>
+
+<a class="md-hub-card md-hub-link" id="mdAccBlockingCard" href="accblocking.html">
+<div class="md-hub-icon"><span class="ui-ico ui-ico-idcard" aria-hidden="true"></span></div>
+<div class="md-hub-text">
+<div class="md-hub-card-title" data-i18n="masterdata.hub.accBlocking">Account Blocking</div>
+<div class="md-hub-card-sub" data-i18n="masterdata.hub.accBlockingSub">Daily list of accounts to block / unblock</div>
+</div>
+<div class="md-hub-arrow">›</div>
+</a>
+
+<a class="md-hub-card md-hub-link" id="mdWorkCard" href="work.html">
+<div class="md-hub-icon"><span class="ui-ico ui-ico-clipboard" aria-hidden="true"></span></div>
+<div class="md-hub-text">
+<div class="md-hub-card-title" data-i18n="masterdata.hub.work">Work to complete</div>
+<div class="md-hub-card-sub" data-i18n="masterdata.hub.workSub">Fill in Reason Arrear for your loans</div>
+</div>
+<div class="md-hub-arrow">›</div>
+</a>
+
+<a class="md-hub-card md-hub-link" id="mdPlanCard" href="plan.html">
+<div class="md-hub-icon"><span class="ui-ico ui-ico-calendar" aria-hidden="true"></span></div>
+<div class="md-hub-text">
+<div class="md-hub-card-title" data-i18n="masterdata.hub.plan">Monthly Plan</div>
+<div class="md-hub-card-sub" data-i18n="masterdata.hub.planSub">Targets for the Daily Reports by branch and officer</div>
+</div>
+<div class="md-hub-arrow">›</div>
+</a>
+
+<a class="md-hub-card md-hub-link" id="mdOutAreaCard" href="outarea.html">
+<div class="md-hub-icon"><span class="ui-ico ui-ico-edit" aria-hidden="true"></span></div>
+<div class="md-hub-text">
+<div class="md-hub-card-title" data-i18n="masterdata.hub.outArea">Edit Out-of-Area Arrears</div>
+<div class="md-hub-card-sub" data-i18n="masterdata.hub.outAreaSub">Move NoCoRespone loans to their officer</div>
+</div>
+<div class="md-hub-arrow">›</div>
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<div id="bottomnav-container"></div>
+
+<script src="/CM_Pro_Oracle/assets/js/notification-badge.js"></script>
+
+<script src="../../assets/js/masterdata/masterdata-hub-loader.js"></script>
+
+<script src="/CM_Pro_Oracle/assets/js/hub-pc.js"></script>
+</body>
+
+</html>

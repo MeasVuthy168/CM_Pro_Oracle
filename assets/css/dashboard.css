@@ -1,0 +1,72 @@
+:root{--dash-page-bg:#F5F7FA}
+.dashboard-container{--dash-page-bg:#F5F7FA;background:var(--dash-page-bg);color:#0E1B3C}
+[data-theme="dark"] .dashboard-container{--dash-page-bg:#0B1220;background:var(--dash-page-bg);color:#E5EDF9}
+/* phones, dark: a soft blue glow under the home top bar (owner 19/12/2026) */
+html:not(.cm-shell)[data-theme="dark"] .dashboard-container{background:radial-gradient(120% 60% at 50% 0%, #142B5C 0%, #0A1534 55%, #070E22 100%)}
+
+/* =========================
+   Dashboard Layout
+   NOTE: .dashboard-grid and .dashboard-card live in cards.css, not
+   here — this file used to ALSO define .dashboard-grid (2 columns,
+   22px gap, no padding), which silently conflicted with cards.css's
+   version (3 columns, 10px gap, padding) depending on which file's
+   <link> tag came second. That's what caused the dashboard to render
+   2 columns instead of 3. Removed here so cards.css is the single
+   source of truth for the grid.
+========================= */
+
+.dashboard-container{
+
+    /* Exactly the space between the fixed topbar and the fixed bottom
+       nav (both position:fixed, so they're out of normal flow — this
+       is the one place that needs to know their heights) — not
+       min-height:100vh, which only guaranteed a floor and let the
+       page grow taller than the screen and scroll whenever the grid
+       + assistant box were shorter than that floor. 100dvh (dynamic
+       viewport height, accounts for mobile browser chrome) overrides
+       the 100vh fallback wherever it's supported. overflow:hidden is
+       what actually stops the page scrolling. --topbar-h is kept in
+       sync with the topbar's own real rendered height by topbar.js
+       (it varies: a plain title bar vs. this page's logo+profile+name
+       bar), so this calc always reflects the true remaining space. */
+    height:calc(100vh - var(--topbar-h) - var(--bottomnav-h));
+    height:calc(100dvh - var(--topbar-h) - var(--bottomnav-h));
+
+    /* No vertical padding — the three vertical gaps (topbar→grid,
+       grid→box, box→bottom nav) are left entirely to
+       justify-content:space-evenly below, so there's a single source
+       of truth for them instead of a fixed padding value competing
+       with a flex distribution. Horizontal padding is unrelated (left/
+       right inset for the grid/box) and stays fixed. */
+    padding:0 16px;
+
+    box-sizing:border-box;
+
+    background:var(--dash-page-bg,#F5F7FA);
+
+    overflow:hidden;
+
+    /* .dashboard-grid and .assistant-box (assistant.css) are the two
+       normal-flow children here. justify-content:space-evenly splits
+       any leftover height (container taller than grid+box's natural
+       size) into THREE equal gaps: above the grid, between the grid
+       and the box, and below the box — so the space below the topbar
+       and the space above the bottom nav both grow/shrink together
+       with the middle gap as the screen height changes, instead of a
+       fixed middle gap (margin-top on .assistant-box, removed) plus
+       only the two outer gaps flexing. .dashboard-grid can still
+       shrink/scroll internally (cards.css, flex-shrink:1) and
+       .assistant-box never shrinks (assistant.css, flex-shrink:0) on
+       a screen too short to fit both at natural size — space-evenly
+       then just has nothing left to distribute (all 3 gaps go to 0)
+       rather than ever overlapping or clipping either one. */
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:space-evenly;
+
+}
+
+/* Light theme on phones: a plain white page behind the navy tiles (owner 19/12/2026) */
+html:not(.cm-shell)[data-theme="light"] .dashboard-container{background:#FFFFFF}

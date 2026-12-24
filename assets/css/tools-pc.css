@@ -1,0 +1,115 @@
+/* Tools – PC layout (owner, 18/12/2026): form on the left, results on
+   the right (Loan Calculator, Retirement). Phone layout is unchanged:
+   every rule is under html.cm-shell (shared/pc-shell.js). */
+
+.tl-empty{ display:none; }
+
+html.cm-shell .page-container:has(> .form-card){
+  display:grid;
+  grid-template-columns:400px minmax(0,1fr);
+  gap:20px 24px;
+  align-items:start;
+  align-content:start;
+  max-width:1280px;
+  margin:0;
+  padding:20px 28px 40px;
+}
+html.cm-shell .page-container:has(> .form-card) > *{ margin:0; min-width:0; }
+
+/* left: the form stays in view while the results scroll */
+html.cm-shell .page-container:has(> .form-card) > .form-card{
+  grid-column:1;
+  grid-row:1 / span 3;
+  position:sticky;
+  top:calc(var(--topbar-h, 0px) + 12px);
+}
+/* "Calculate" scrolls to the result: keep it clear of the fixed bars */
+html.cm-shell .page-container > #resultCard{ scroll-margin-top:calc(var(--topbar-h, 0px) + 12px); }
+
+/* Loan Calculator: result + schedule on the right */
+html.cm-shell .page-container > #resultCard,
+html.cm-shell .page-container > #scheduleCard,
+html.cm-shell .page-container > .tl-empty{ grid-column:2; }
+
+html.cm-shell .page-container:has(> #resultCard[hidden]) > .tl-empty{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:320px;
+  border:1.5px dashed var(--lc-border, #CBD5E1);
+  border-radius:16px;
+  color:var(--lc-text-muted, #6B7280);
+  font-size:14.5px;
+  text-align:center;
+  padding:24px;
+}
+html.cm-shell .tl-empty-ic{ font-size:34px; line-height:1; opacity:.7; }
+
+/* Retirement: the result card comes first in the page; put it right */
+html.cm-shell .page-container:has(> .form-card) > #resultCard[data-state]{
+  grid-column:2;
+  grid-row:1 / span 2;
+}
+html.cm-shell .page-container:has(> .form-card) > .foot-note{
+  grid-column:1;
+  grid-row:2;
+}
+html.cm-shell .page-container:has(> .foot-note) > .form-card{ grid-row:1; }
+
+/* Loan Calculator – PC sizes (owner, 21/12/2026): the phone-sized
+   fields and buttons (48–50px, 16px text) were too big on a computer.
+   Same layout, desktop sizes like the other PC pages. */
+html.cm-shell .page-container:has(> #scheduleCard){ grid-template-columns:360px minmax(0,1fr); gap:16px 20px; padding:16px 24px 32px; }
+html.cm-shell .page-container:has(> #scheduleCard) .form-card{ padding:14px; border-radius:12px; }
+html.cm-shell .page-container:has(> #scheduleCard) .form-group{ margin-bottom:10px; gap:4px; }
+html.cm-shell .page-container:has(> #scheduleCard) .form-row{ gap:10px; }
+html.cm-shell .page-container:has(> #scheduleCard) .form-row .form-group{ margin-bottom:6px; }
+html.cm-shell .page-container:has(> #scheduleCard) :is(.form-group label, .group-label){ font-size:12.5px; }
+html.cm-shell .page-container:has(> #scheduleCard) .form-group input{ height:38px; padding:0 10px; border-radius:8px; font-size:14px; }
+html.cm-shell .page-container:has(> #scheduleCard) .input-wrap.has-suffix input{ padding-right:30px; }
+html.cm-shell .page-container:has(> #scheduleCard) .seg{ padding:3px; gap:3px; border-radius:9px; }
+html.cm-shell .page-container:has(> #scheduleCard) .seg-btn{ height:30px; border-radius:7px; font-size:13px; }
+html.cm-shell .page-container:has(> #scheduleCard) .term-chips{ gap:5px; margin-bottom:10px; }
+html.cm-shell .page-container:has(> #scheduleCard) .term-chip{ min-width:38px; height:26px; padding:0 8px; font-size:12.5px; }
+html.cm-shell .page-container:has(> #scheduleCard) .term-chip-unit{ font-size:11.5px; }
+html.cm-shell .page-container:has(> #scheduleCard) .calculate-btn{ height:40px; border-radius:9px; font-size:14.5px; margin-top:2px; box-shadow:0 2px 8px rgba(212,175,55,.25); }
+html.cm-shell .page-container:has(> #scheduleCard) .calculate-btn:hover{ filter:brightness(1.05); }
+html.cm-shell .page-container > #resultCard{ margin-top:0; padding:14px 16px; border-radius:14px; }
+html.cm-shell .page-container > #resultCard .res-name{ font-size:15px; }
+html.cm-shell .page-container > #resultCard .res-hero-value{ font-size:28px; }
+html.cm-shell .page-container > #resultCard .res-kpis{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+html.cm-shell .page-container > #resultCard .res-kpi{ padding:7px 10px; border-radius:10px; }
+html.cm-shell .page-container > #resultCard .res-kpi b{ font-size:15px; }
+html.cm-shell .page-container > #resultCard .export-buttons{ margin-top:12px; gap:8px; }
+html.cm-shell .page-container > #resultCard .export-btn{ flex:0 0 auto; height:34px; padding:0 14px; border-radius:8px; font-size:13px; }
+html.cm-shell .page-container > #resultCard .export-btn:not(:disabled):hover{ background:rgba(255,255,255,.14); }
+html.cm-shell .page-container > #scheduleCard{ margin-top:0; border-radius:12px; }
+html.cm-shell .page-container > #scheduleCard .schedule-table th{ padding:7px 10px; }
+html.cm-shell .page-container > #scheduleCard .schedule-table td{ padding:6px 10px; }
+
+/* Retirement – PC sizes (owner, 21/12/2026): same layout, desktop
+   sizes like the Loan Calculator (phones unchanged). */
+html.cm-shell .page-container:has(> #resultCard[data-state]){ grid-template-columns:360px minmax(0,1fr); gap:16px 20px; padding:16px 24px 32px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .form-card{ padding:14px; border-radius:12px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .form-group{ margin-bottom:12px; gap:5px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .form-group:last-child{ margin-bottom:0; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .form-group label{ font-size:12.5px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .box{ height:38px; border-radius:8px; gap:8px; padding:0 10px; font-size:14px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .box-ico{ font-size:14px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .box input[type="date"]{ font-size:14px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .age-num{ height:36px; border-radius:8px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .age-step{ width:30px; font-size:16px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .age-step:hover{ background:rgba(127,127,127,.12); }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .age-num input{ width:36px; font-size:15px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .age-chip{ min-width:40px; height:26px; padding:0 10px; font-size:12.5px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .today-btn{ font-size:12.5px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) .units{ font-size:11.5px; }
+html.cm-shell .page-container:has(> #resultCard[data-state]) > .foot-note{ font-size:12.5px; padding:10px 12px; border-radius:10px; }
+html.cm-shell .page-container > #resultCard[data-state]{ margin-top:0; padding:14px 16px; border-radius:14px; }
+html.cm-shell .page-container > #resultCard[data-state] .months-big{ font-size:30px; }
+html.cm-shell .page-container > #resultCard[data-state] .copy-btn{ width:30px; height:30px; }
+html.cm-shell .page-container > #resultCard[data-state] .ymd-cell{ padding:6px 4px; border-radius:10px; }
+html.cm-shell .page-container > #resultCard[data-state] .ymd-cell b{ font-size:18px; }
+html.cm-shell .page-container > #resultCard[data-state] .desc{ font-size:13.5px; }

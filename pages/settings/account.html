@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>My Account - CM_Pro</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<!-- Applied before any CSS loads, so there's no flash of the wrong
+     theme on page load. Keep this as the very first thing in <head>. -->
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<style>
+
+/* main.css (via base.css) hardcodes navy on html/body — that's
+   outside this page's control, so .wrapper explicitly overrides it
+   with the theme-aware page background instead, same as every other
+   page's .page-container does. */
+
+:root{
+    --acct-page-bg:#F5F7FA;
+    --acct-card-bg:#FFFFFF;
+    --acct-border:#E2E6ED;
+    --acct-text:#1C2333;
+    --acct-text-muted:#6B7280;
+    --acct-navy-dark:#0E1B3C;
+    --acct-photo-bg:#EAF0FB;
+}
+
+[data-theme="dark"]{
+    --acct-page-bg:#0B1220;
+    --acct-card-bg:#131C2E;
+    --acct-border:#223055;
+    --acct-text:#EAF0FF;
+    --acct-text-muted:#8FA0C7;
+    --acct-photo-bg:#16223F;
+}
+
+[data-theme="gold"]{
+    --acct-page-bg:#FFF8E7;
+    --acct-card-bg:#FFFDF6;
+    --acct-border:#C9971F;
+    --acct-navy-dark:#6B4500;
+    --acct-photo-bg:#FFF6DC;
+}
+
+[data-theme="darkgray"]{
+    --acct-page-bg:#2B2E33;
+    --acct-card-bg:#363A41;
+    --acct-border:#474C55;
+    --acct-text:#F0F1F3;
+    --acct-text-muted:#A9AEB6;
+    --acct-navy-dark:#D8DAE0;
+    --acct-photo-bg:#40454D;
+}
+
+.wrapper{
+
+    width:100%;
+
+    min-height:100vh;
+
+    background:var(--acct-page-bg);
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:flex-start;
+
+    padding:24px;
+
+    box-sizing:border-box;
+
+}
+
+.card{
+
+    position:relative;
+
+    width:100%;
+
+    max-width:420px;
+
+    min-height:600px;
+
+    background:var(--acct-card-bg);
+
+    border:1px solid var(--acct-border);
+
+    border-radius:28px;
+
+    padding:25px 28px 28px;
+
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+}
+
+[data-theme="dark"] .card{
+
+    box-shadow:0 10px 30px rgba(0,0,0,.35);
+
+}
+
+.account-photo-header{
+
+    display:flex;
+
+    justify-content:center;
+
+    margin-top:-35px;
+
+    margin-bottom:18px;
+
+    background:transparent;
+
+}
+
+.photo{
+
+    width:120px;
+
+    height:120px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+    border:1px solid var(--acct-border);
+
+    background:var(--acct-photo-bg);
+
+    transition:opacity .2s;
+
+}
+
+/* Shown while the photo is loading (including the automatic
+   retry attempt) so there's never a moment of a broken-image
+   icon or a jarring pop-in once it resolves. */
+
+.photo.photo-loading{
+
+    opacity:.35;
+
+    animation:photoSkeletonPulse 1.1s ease-in-out infinite;
+
+}
+
+@keyframes photoSkeletonPulse{
+
+    0%,100%{
+
+        opacity:.35;
+
+    }
+
+    50%{
+
+        opacity:.6;
+
+    }
+
+}
+
+.name{
+
+    text-align:center;
+
+    font-size:22px;
+
+    font-weight:bold;
+
+    color:var(--acct-text);
+
+    margin-top:8px;
+
+    margin-bottom:10px;
+
+}
+
+.line{
+
+    margin:15px 0 24px;
+
+    height:3px;
+
+    background:#D4AF37;
+
+    border-radius:10px;
+
+}
+
+.row[hidden]{ display:none; }
+
+.row{
+
+    display:flex;
+
+    align-items:center;
+
+    margin-bottom:24px;
+
+}
+
+.label{
+
+    width:145px;
+
+    font-size:15px;
+
+    color:var(--acct-text-muted);
+
+}
+
+.value{
+
+    flex:1;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    color:var(--acct-navy-dark);
+
+}
+
+[data-theme="dark"] .value{
+
+    color:#FFD700;
+
+}
+
+/* ---- Extra rows (all screens) ---- */
+.acct-kh{ text-align:center; font-size:15px; color:var(--acct-text-muted); margin-top:-6px; }
+.acct-chip{ display:flex; justify-content:center; margin-top:8px; }
+.acct-chip span{ padding:4px 14px; border-radius:999px; font-size:12.5px; font-weight:700;
+    background:rgba(212,175,55,.14); border:1px solid rgba(212,175,55,.55); color:#B8860B; }
+[data-theme="dark"] .acct-chip span{ color:#FFD24A; }
+.acct-sec{ font-size:12.5px; font-weight:700; color:var(--acct-text-muted); margin:0 0 14px; }
+.value.acct-ok{ color:#16A34A !important; }
+[data-theme="dark"] .value.acct-ok{ color:#6EE7A6 !important; }
+.value.acct-off{ color:var(--acct-text-muted) !important; font-weight:500; }
+.acct-sec[hidden], .acct-chip[hidden], .acct-kh[hidden], .line[hidden]{ display:none; }
+
+/* ---- Phones: navy glass card like the Home tiles (L2) ---- */
+html:not(.cm-shell) .wrapper{ padding:52px 14px calc(var(--bottomnav-h,78px) + 24px); }
+html:not(.cm-shell)[data-theme="light"] .wrapper{ background:#FFFFFF; }
+html:not(.cm-shell) .card{
+    min-height:0; justify-content:flex-start; padding:22px 20px 8px; color:#fff;
+    background:linear-gradient(160deg, rgba(52,98,190,.95) 0%, rgba(18,36,80,.98) 55%, rgba(10,20,50,1) 100%);
+    border:1.5px solid #E8B923;
+    box-shadow:0 0 0 1px rgba(255,215,0,.15), 0 0 22px rgba(255,200,0,.30), 0 12px 26px rgba(0,0,0,.30); }
+html:not(.cm-shell) .account-photo-header{ margin-top:-70px; }
+html:not(.cm-shell) .photo{ border:3px solid #E8B923; box-shadow:0 0 18px rgba(255,200,0,.45);
+    background:radial-gradient(circle at 35% 30%,#3C78E0,#0E2A66); }
+html:not(.cm-shell) .name{ color:#fff; margin-bottom:8px; }
+html:not(.cm-shell) .acct-kh{ color:#CFE0FF; }
+html:not(.cm-shell) .acct-chip span{ background:rgba(255,215,0,.14); border-color:rgba(255,215,0,.5); color:#FFD24A; }
+html:not(.cm-shell) .line{ background:linear-gradient(90deg,transparent,#FFD700,transparent);
+    box-shadow:0 0 10px rgba(255,215,0,.5); margin:16px 0 16px; }
+html:not(.cm-shell) .label{ width:118px; flex:none; color:#9FB6E6; }
+html:not(.cm-shell) .value{ color:#FFD700; min-width:0; overflow-wrap:anywhere; }
+html:not(.cm-shell) .value.acct-ok{ color:#6EE7A6 !important; }
+html:not(.cm-shell) .value.acct-off{ color:#9FB6E6 !important; }
+html:not(.cm-shell) .acct-sec{ color:#9FB6E6; }
+html:not(.cm-shell) .row{ gap:12px; margin-bottom:16px; }
+html:not(.cm-shell) .row::before{ content:""; width:32px; height:32px; border-radius:10px; flex:none;
+    background:rgba(255,215,0,.12) var(--i) center/18px no-repeat; }
+/* Photo on the left, name block beside it; no empty band above. */
+html:not(.cm-shell) .wrapper{ padding-top:14px; }
+html:not(.cm-shell) .card{ padding-top:20px; }
+html:not(.cm-shell) .acct-head{ display:flex; align-items:center; gap:16px; }
+html:not(.cm-shell) .account-photo-header{ margin:0; flex:none; }
+html:not(.cm-shell) .photo{ width:104px; height:104px; }
+html:not(.cm-shell) .acct-head-main{ flex:1; min-width:0; }
+html:not(.cm-shell) .name{ text-align:left; margin:0 0 4px; font-size:22px; line-height:1.3; overflow-wrap:anywhere; }
+html:not(.cm-shell) .acct-kh{ text-align:left; margin:0 0 2px; }
+/* Job title: one line of gold text with a slow shine (P1). */
+html:not(.cm-shell) .acct-chip{ display:block; margin-top:2px; min-width:0; }
+html:not(.cm-shell) .acct-chip span{ display:block; padding:0; border:0; border-radius:0; background-color:transparent;
+    font-size:13px; font-weight:700; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background-image:linear-gradient(90deg,#E8B923 0%,#FFE680 45%,#FFF6C8 50%,#FFE680 55%,#E8B923 100%);
+    background-size:250% 100%; background-position:0 0;
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:acctShine 3.2s ease-in-out infinite; }
+html:not(.cm-shell) .acct-chip[hidden]{ display:none; }
+@keyframes acctShine{ 0%{ background-position:100% 0; } 60%,100%{ background-position:0 0; } }
+@media (prefers-reduced-motion:reduce){ html:not(.cm-shell) .acct-chip span{ animation:none; } }
+@media (max-width:390px){ html:not(.cm-shell) .photo{ width:84px; height:84px; } html:not(.cm-shell) .acct-head{ gap:12px; } html:not(.cm-shell) .name{ font-size:20px; } }
+@media (max-width:360px){ html:not(.cm-shell) .label{ width:96px; font-size:14px; } }
+
+html:not(.cm-shell) .row[data-ic="employeeId"]{ --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD24A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M4 5h16v14H4z%22/%3E%3Ccircle cx=%229%22 cy=%2211%22 r=%222%22/%3E%3Cpath d=%22M14 10h4M14 13h3%22/%3E%3C/svg%3E"); }
+html:not(.cm-shell) .row[data-ic="role"]{ --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD24A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z%22/%3E%3C/svg%3E"); }
+html:not(.cm-shell) .row[data-ic="branch"]{ --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD24A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M3 21h18M5 21V8l7-4 7 4v13M9 21v-6h6v6%22/%3E%3C/svg%3E"); }
+html:not(.cm-shell) .row[data-ic="phone"]{ --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD24A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M6 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2%22/%3E%3C/svg%3E"); }
+html:not(.cm-shell) .row[data-ic="lastLogin"]{ --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD24A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3C/svg%3E"); }
+html:not(.cm-shell) .row[data-ic="memberSince"]{ --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD24A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x=%223%22 y=%225%22 width=%2218%22 height=%2216%22 rx=%222%22/%3E%3Cpath d=%22M3 10h18M8 3v4M16 3v4%22/%3E%3C/svg%3E"); }
+html:not(.cm-shell) .row[data-ic="pin"]{ --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD24A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x=%224%22 y=%2210%22 width=%2216%22 height=%2211%22 rx=%222%22/%3E%3Cpath d=%22M8 10V7a4 4 0 0 1 8 0v3%22/%3E%3C/svg%3E"); }
+html:not(.cm-shell) .row[data-ic="fp"]{ --i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFD24A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d=%22M12 11v3M8 13c0-2.2 1.8-4 4-4s4 1.8 4 4v1M5 12a7 7 0 0 1 14 0M9.5 20c.8-1.5 1-3 1-5M14 20.5c.6-1.6.9-3.4 1-5%22/%3E%3C/svg%3E"); }
+</style>
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body>
+
+<div id="topbar-container"></div>
+
+<div class="wrapper">
+
+<div class="card">
+
+<div class="acct-head">
+
+<div class="account-photo-header">
+
+<img
+id="photo"
+class="photo"
+src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%239AA5B1%22 d=%22M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z%22/%3E%3C/svg%3E">
+
+</div>
+
+<div class="acct-head-main">
+
+<div
+id="fullname"
+class="name"
+data-i18n="common.loading">
+
+Loading...
+
+</div>
+
+<div id="fullnameKh" class="acct-kh" hidden></div>
+
+<div id="roleChip" class="acct-chip" hidden><span id="roleChipText"></span></div>
+
+</div>
+
+</div>
+
+<div class="line"></div>
+
+<div class="row" data-ic="employeeId">
+
+<div class="label" data-i18n="settings.account.employeeId">
+
+អត្តលេខៈ
+
+</div>
+
+<div
+id="employeeId"
+class="value">
+
+-
+
+</div>
+
+</div>
+
+<div class="row" data-ic="role">
+
+<div class="label" data-i18n="settings.account.role">
+
+តួនាទី:
+
+</div>
+
+<div
+id="role"
+class="value">
+
+-
+
+</div>
+
+</div>
+
+<div class="row" data-ic="branch">
+
+<div class="label" data-i18n="settings.account.branch">
+
+សាខា:
+
+</div>
+
+<div
+id="branch"
+class="value">
+
+-
+
+</div>
+
+</div>
+
+<div class="row" data-ic="phone">
+
+<div class="label" data-i18n="settings.account.phone">
+
+លេខទូរស័ព្ទ:
+
+</div>
+
+<div
+id="phone"
+class="value">
+
+-
+
+</div>
+
+</div>
+
+<div class="line" id="acctSecLine" hidden></div>
+
+<div class="acct-sec" id="acctSecTitle" data-i18n="settings.account.securitySection" hidden>សុវត្ថិភាព និងសកម្មភាព</div>
+
+<div class="row" id="lastLoginRow" data-ic="lastLogin" hidden>
+<div class="label" data-i18n="settings.account.lastLogin">ចូលចុងក្រោយ</div>
+<div id="lastLogin" class="value">-</div>
+</div>
+
+<div class="row" id="memberSinceRow" data-ic="memberSince" hidden>
+<div class="label" data-i18n="settings.account.memberSince">សមាជិកតាំងពី</div>
+<div id="memberSince" class="value">-</div>
+</div>
+
+<div class="row" id="pinRow" data-ic="pin" hidden>
+<div class="label" data-i18n="settings.account.pinLabel">លេខកូដ PIN</div>
+<div id="pinStatus" class="value">-</div>
+</div>
+
+<div class="row" id="fpRow" data-ic="fp" hidden>
+<div class="label" data-i18n="settings.account.fpLabel">ស្នាមម្រាមដៃ</div>
+<div id="fpStatus" class="value">-</div>
+</div>
+
+</div>
+
+</div>
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/settings.js"></script>
+
+<script>
+
+// ========================================
+// TOPBAR
+// ========================================
+
+(async function loadTopbar(){
+try{
+const response = await fetch("/CM_Pro_Oracle/components/topbar.html");
+const html = await response.text();
+document.getElementById("topbar-container").innerHTML = html;
+initTopbar({
+titleKey: "settings.myAccount",
+showBack: true,
+showLogo: false,
+showProfile: false
+});
+// Bottom bar, Setting tab active — same as the other Setting pages.
+const navHtml = await (await fetch("/CM_Pro_Oracle/components/bottomnav.html")).text();
+document.getElementById("bottomnav-container").innerHTML = navHtml;
+document.querySelectorAll(".bottom-nav-item")[1]?.classList.add("active");
+}catch(err){
+console.error(err);
+}
+})();
+
+// =========================================================
+// RENDER HELPER
+// =========================================================
+// Fills the card from a user object, whatever its source
+// (cached localStorage first, then the live server profile).
+// employeeId/branch aren't in the User schema yet, so those
+// stay "-" until that data actually exists somewhere.
+
+const ROLE_KEYS = {
+    admin: "settings.account.roleName.admin",
+    user: "settings.account.roleName.user",
+    viewer_staff: "settings.account.roleName.viewerStaff",
+    viewer_manager_a: "settings.account.roleName.viewerManagerA",
+    viewer_manager_b: "settings.account.roleName.viewerManagerB",
+    viewer_manager_c: "settings.account.roleName.viewerManagerC"
+};
+
+const KM_MONTHS = ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+const EN_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function acctLang(){
+    return (window.CMLanguage && CMLanguage.get()) || localStorage.getItem("cm_language") || "km";
+}
+
+function fmtDate(d){
+    const m = (acctLang() === "en" ? EN_MONTHS : KM_MONTHS)[d.getMonth()];
+    return `${d.getDate()} ${m} ${d.getFullYear()}`;
+}
+
+function fmtWhen(d){
+    const t = (key) => window.CMI18n ? CMI18n.t(key) : key;
+    const hm = `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    const day0 = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day0(new Date()) - day0(d)) / 86400000);
+    if(diff === 0) return `${t("settings.account.today")} ${hm}`;
+    if(diff === 1) return `${t("settings.account.yesterday")} ${hm}`;
+    return `${fmtDate(d)} ${hm}`;
+}
+
+function validDate(v){
+    if(!v) return null;
+    const d = new Date(v);
+    return isNaN(d.getTime()) ? null : d;
+}
+
+// Last login, member since, PIN and this device's fingerprint/face.
+// Each row stays hidden until there is real data for it.
+function renderSecurity(user){
+
+    const t = (key) => window.CMI18n ? CMI18n.t(key) : key;
+    let any = false;
+    const show = (rowId, valueId, text, cls) => {
+        const row = document.getElementById(rowId);
+        row.hidden = text == null;
+        if(text == null) return;
+        any = true;
+        const el = document.getElementById(valueId);
+        el.innerText = text;
+        el.classList.remove("acct-ok","acct-off");
+        if(cls) el.classList.add(cls);
+    };
+
+    const last = validDate(user.lastLoginAt);
+    show("lastLoginRow", "lastLogin", last ? fmtWhen(last) : null);
+
+    const since = validDate(user.createdAt);
+    show("memberSinceRow", "memberSince", since ? fmtDate(since) : null);
+
+    if(typeof user.hasPin === "boolean"){
+        show("pinRow", "pinStatus",
+            user.hasPin ? "✓ " + t("settings.account.pinStatusSet") : t("settings.account.pinStatusNone"),
+            user.hasPin ? "acct-ok" : "acct-off");
+    }else{
+        show("pinRow", "pinStatus", null);
+    }
+
+    let fpOn = false;
+    try{
+        fpOn = !!(user.username &&
+            localStorage.getItem(`cm_webauthn_device_cred_${user.username}`) &&
+            localStorage.getItem(`cm_fp_login_disabled_${user.username}`) !== "1");
+    }catch(e){}
+    show("fpRow", "fpStatus",
+        fpOn ? "✓ " + t("settings.account.fpOnDevice") : t("settings.account.fpOffDevice"),
+        fpOn ? "acct-ok" : "acct-off");
+
+    document.getElementById("acctSecLine").hidden = !any;
+    document.getElementById("acctSecTitle").hidden = !any;
+
+}
+
+// Phones: keep the job title on one line — shrink the text a little
+// (down to 10.5px) when it is long; ellipsis covers anything longer.
+function fitChip(){
+    const el = document.getElementById("roleChipText");
+    if(!el || document.documentElement.classList.contains("cm-shell")) return;
+    el.style.fontSize = "";
+    let f = parseFloat(getComputedStyle(el).fontSize) || 13;
+    while(el.scrollWidth > el.clientWidth + 1 && f > 10.5){
+        f -= 0.5;
+        el.style.fontSize = f + "px";
+    }
+}
+window.addEventListener("resize", () => fitChip());
+
+function renderAccount(user){
+
+    const t = (key) => window.CMI18n ? CMI18n.t(key) : key;
+
+    const fullnameEl = document.getElementById("fullname");
+
+    // Starts tagged data-i18n="common.loading" — drop it now that JS
+    // owns this element's content, so a later CMI18n.apply() pass can't
+    // stomp the name back to "Loading...".
+    fullnameEl.removeAttribute("data-i18n");
+
+    fullnameEl.innerText =
+
+        user.fullname ||
+        user.fullName ||
+        user.name ||
+        user.username ||
+        t("settings.account.unknown");
+
+    document.getElementById("employeeId").innerText =
+
+        user.employeeId ||
+        user.employeeID ||
+        user.staffId ||
+        user.staffID ||
+        user.username ||
+        "-";
+
+    const roleKey = ROLE_KEYS[user.role];
+    const roleWord = roleKey ? t(roleKey) : (user.role || t("dashboard.defaultUser"));
+    document.getElementById("role").innerText = roleWord;
+
+    // Khmer name (List Staff) under the name — only when it differs.
+    const nameKh = user.staff && user.staff.nameKh;
+    const khEl = document.getElementById("fullnameKh");
+    khEl.hidden = !nameKh || nameKh === fullnameEl.innerText.trim();
+    khEl.innerText = nameKh || "";
+
+    // Chip under the name: job title when known, else the role word.
+    const chipText = (user.staff && user.staff.position) || (roleKey ? roleWord : "");
+    document.getElementById("roleChip").hidden = !chipText;
+    document.getElementById("roleChipText").innerText = chipText || "";
+    fitChip();
+
+    renderSecurity(user);
+
+
+    document.getElementById("branch").innerText =
+
+        user.branch ||
+        user.branchName ||
+        "-";
+
+    document.getElementById("phone").innerText =
+
+        user.phone ||
+        user.phoneNumber ||
+        user.mobile ||
+        "-";
+
+    // Hide rows that have nothing to show (e.g. admin has no branch).
+    ["branch","phone"].forEach(id => {
+        const el = document.getElementById(id);
+        el.closest(".row").hidden = !el.innerText.trim() || el.innerText.trim() === "-";
+    });
+
+    if(user.username){
+
+        loadProfilePhoto(user.username);
+
+    }
+
+}
+
+// =========================================================
+// PHOTO LOADING
+// =========================================================
+// FIX: /assets/user-photo/:username requires a JWT (requireJwt on
+// the server), but a plain <img src="..."> has no way to send an
+// Authorization header — so a fresh (uncached) request always 401s.
+// It only ever "worked" when the service worker already had a
+// cached 200 response for that exact URL from some earlier
+// successful load. Fetching with fetch() + the Authorization header
+// + converting the response to a blob URL is the actual fix: this
+// still goes through the same service worker (which forwards
+// event.request, headers included), so a successful fetch here also
+// warms the SW cache for next time, same as before — it just
+// actually succeeds now instead of depending on a cache that may
+// not exist yet.
+
+let photoLoadToken = 0;
+let photoObjectUrl = null;
+
+async function loadProfilePhoto(username){
+
+    const img = document.getElementById("photo");
+
+    if(!img || !username) return;
+
+    const fallback = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath fill=%22%239AA5B1%22 d=%22M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z%22/%3E%3C/svg%3E";
+
+    const photoUrl = `${API.BASE_URL}/assets/user-photo/${username}`;
+
+    // Each call gets its own token so an in-flight retry from a
+    // previous call can't clobber a newer, already-successful load.
+
+    const myToken = ++photoLoadToken;
+
+    img.classList.add("photo-loading");
+
+    async function attempt(isRetry){
+
+        try{
+
+            const token =
+
+                localStorage.getItem("token") ||
+                sessionStorage.getItem("token");
+
+            const url =
+
+                isRetry ?
+                    `${photoUrl}?retry=${Date.now()}` :
+                    photoUrl;
+
+            const res = await fetch(url,{
+
+                headers: token ?
+                    { Authorization:`Bearer ${token}` } :
+                    {}
+
+            });
+
+            if(myToken !== photoLoadToken) return;
+
+            if(!res.ok){
+
+                throw new Error(`HTTP ${res.status}`);
+
+            }
+
+            const blob = await res.blob();
+
+            if(myToken !== photoLoadToken) return;
+
+            // revoke the previous object URL (if any) before
+            // creating a new one, so these don't leak memory across
+            // repeated loads (bfcache restores, retries, etc.)
+            if(photoObjectUrl){
+
+                URL.revokeObjectURL(photoObjectUrl);
+
+            }
+
+            photoObjectUrl = URL.createObjectURL(blob);
+
+            img.src = photoObjectUrl;
+
+            img.classList.remove("photo-loading");
+
+        }catch(err){
+
+            if(myToken !== photoLoadToken) return;
+
+            if(!isRetry){
+
+                setTimeout(()=>attempt(true), 800);
+
+                return;
+
+            }
+
+            console.error("Profile photo load failed:", err);
+
+            img.classList.remove("photo-loading");
+
+            img.src = fallback;
+
+        }
+
+    }
+
+    attempt(false);
+
+}
+
+// =========================================================
+// LOAD USER
+// =========================================================
+
+// 1) Render instantly from whatever's cached, so the page
+//    doesn't sit on "Loading..." while the network call runs.
+let cachedUser = {};
+
+try{
+
+    cachedUser = JSON.parse(
+        localStorage.getItem("loggedInUser") || "{}"
+    );
+
+    if(Object.keys(cachedUser).length){
+        renderAccount(cachedUser);
+    }
+
+}catch(err){
+
+    console.error("Account cache read error:", err);
+
+}
+
+// 2) Then fetch the live profile from the server — this is
+//    the fix for the phone number: the cached copy from login
+//    never included phone (or anything that can change later,
+//    like an admin-updated branch/phone), only /api/auth/me
+//    reading fresh from the database has it.
+
+(async ()=>{
+
+    try{
+
+        const token =
+
+            localStorage.getItem("token") ||
+            sessionStorage.getItem("token");
+
+        if(!token) return;
+
+        const response = await fetch(
+
+            `${API.BASE_URL}/api/auth/me`,
+
+            {
+                headers:{
+                    Authorization:`Bearer ${token}`
+                }
+            }
+
+        );
+
+        if(!response.ok){
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if(data.ok && data.user){
+
+            renderAccount(data.user);
+
+            // Keep the cache fresh too, so the next page load
+            // (and other pages reading loggedInUser) also see
+            // the current phone/branch/role immediately.
+            localStorage.setItem(
+                "loggedInUser",
+                JSON.stringify(data.user)
+            );
+
+        }
+
+    }catch(err){
+
+        console.error("Account Load Error:", err);
+
+        // If this was the very first load with nothing cached,
+        // at least stop it sitting on "Loading..." forever.
+        if(!Object.keys(cachedUser).length){
+            const fullnameEl = document.getElementById("fullname");
+            fullnameEl.removeAttribute("data-i18n");
+            fullnameEl.innerText = window.CMI18n ? CMI18n.t("settings.account.unknown") : "Unknown";
+        }
+
+    }
+
+})();
+
+// =========================================================
+// FIX: RELOAD PHOTO ON BACK / BFCACHE RESTORE
+// =========================================================
+// When navigating back from another page, the browser may restore
+// this page from bfcache without firing everything above again.
+// If the photo request was aborted or never completed before
+// navigating away, it stays broken. This re-checks and re-fetches
+// it when needed.
+
+window.addEventListener("pageshow", function(event){
+
+    const img = document.getElementById("photo");
+
+    if(!img) return;
+
+    const broken = !img.complete || img.naturalWidth === 0;
+
+    if((event.persisted || broken) && Object.keys(cachedUser).length){
+
+        const u = cachedUser.username ? cachedUser : null;
+
+        if(u){
+            loadProfilePhoto(u.username);
+        }
+
+    }
+
+});
+
+</script>
+
+<div id="bottomnav-container"></div>
+</body>
+
+</html>

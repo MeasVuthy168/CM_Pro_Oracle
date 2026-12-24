@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>Daily Arrears</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<!-- Applied before any CSS loads, so there's no flash of the wrong
+     theme on page load. Keep this as the very first thing in <head>. -->
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<link rel="stylesheet" href="../../assets/css/multi-select.css">
+<link
+rel="stylesheet"
+href="../../assets/css/arrears.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/shared/xl-grid.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/global-splash.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/loading.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body class="arr-da">
+
+<!-- ========================= -->
+<!-- OFFLINE -->
+<!-- ========================= -->
+
+<div id="offlineBanner" data-i18n="common.offline">
+No Internet Connection
+</div>
+
+<!-- ========================= -->
+<!-- CONFIG -->
+<!-- ========================= -->
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+
+<!-- ========================= -->
+<!-- COMPONENT -->
+<!-- ========================= -->
+
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/features.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/grid.js"></script>
+<script src="/CM_Pro_Oracle/shared/loading.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/global-splash.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+
+<!-- ========================= -->
+<!-- TOPBAR -->
+<!-- ========================= -->
+
+<div id="topbar-container"></div>
+
+<!-- ========================= -->
+<!-- PAGE -->
+<!-- ========================= -->
+
+<div class="page-container">
+
+<div class="print-only-title" data-i18n="arrears.printTitle">របាយណ៍ឥណទានយឺតយ៉ាវប្រចាំថ្ងៃ</div>
+
+
+<!-- ========================= -->
+<!-- FILTERS -->
+<!-- ========================= -->
+
+<div class="filter-card">
+
+<!-- Search + Filters button on one line. All 11 filter boxes live in
+     the bottom sheet below (opened by Filters); what's picked shows as
+     removable chips under the search box, so nothing active is hidden. -->
+<div class="arr-toolbar">
+<div class="arr-search-field">
+<span class="ui-ico ui-ico-search arr-search-ico" aria-hidden="true"></span>
+<input type="search" id="fKeyword" placeholder="វាយឈ្មោះ, LD, CIF..." data-i18n-placeholder="arrears.filterKeywordPlaceholder" aria-label="ស្វែងរក" data-i18n-aria-label="arrears.filterKeywordLabel" autocomplete="off" enterkeyhint="search">
+<button type="button" id="btnClearKeyword" class="arr-clear-btn" aria-label="Clear" data-i18n-aria-label="customers.clearAria" hidden><span class="ui-ico ui-ico-close" aria-hidden="true"></span></button>
+</div>
+<button type="button" id="btnFilters" class="arr-filter-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="arrFilterSheet">
+<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="6" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+<span data-i18n="arrears.filtersBtn">តម្រង</span>
+<span id="filterCountBadge" class="arr-filter-count" hidden>0</span>
+</button>
+</div>
+
+<div class="arr-chips" id="arrActiveChips" hidden>
+<div class="arr-chip-list" id="arrChipList"></div>
+<button type="button" id="btnClear" class="arr-chip-clear" data-i18n="arrears.clearAll">សម្អាតទាំងអស់</button>
+</div>
+
+<!-- FILTER SHEET (moved to <body> by arrears.js so it's never clipped) -->
+<div class="arr-fsheet-dim" id="arrFilterDim" hidden></div>
+<div class="arr-fsheet" id="arrFilterSheet" role="dialog" aria-modal="true" aria-labelledby="arrFilterTitle" hidden>
+<div class="arr-fsheet-grab" aria-hidden="true"></div>
+<div class="arr-fsheet-head">
+<span id="arrFilterTitle" data-i18n="arrears.filtersBtn">តម្រង</span>
+<button type="button" id="btnClearSheet" class="arr-chip-clear" data-i18n="arrears.clearAll">សម្អាតទាំងអស់</button>
+</div>
+<div class="arr-fsheet-body">
+
+<div class="arr-fgroup-title" data-i18n="arrears.fgResponsible">អ្នកទទួលខុសត្រូវ</div>
+<div class="filter-grid arr-fgrid">
+<div class="filter-group">
+<label for="fBranch" data-i18n="arrears.filterBranchLabel">សាខា</label>
+<select id="fBranch">
+<option value="" data-i18n="arrears.optionAll">All</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="fOfficerResponse" data-i18n="arrears.filterOfficerResponseLabel">ភ្នាក់ងារទទួលខុសត្រូវ</label>
+<select id="fOfficerResponse">
+<option value="" data-i18n="arrears.optionAll">All</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="fTeamLeader" data-i18n="arrears.filterTeamLeaderLabel">អនុប្រធាន/ផ្នែកFSRO</label>
+<select id="fTeamLeader">
+<option value="" data-i18n="arrears.optionAll">All</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="fOfficerOwner" data-i18n="arrears.filterOfficerOwnerLabel">ភ្នាក់ងារផ្ទាល់ខ្លួន(ID)</label>
+<select id="fOfficerOwner">
+<option value="" data-i18n="arrears.optionAll">All</option>
+</select>
+</div>
+</div>
+
+<!-- Class + Promise Status: the <select> stays the source of truth;
+     arrears.js draws its options as tap chips (data-chips-for). -->
+<div class="arr-fgroup-title" data-i18n="arrears.filterClassLabel">ចំណាត់ថ្នាក់ឥណទាន</div>
+<div class="arr-fchip-host">
+<select id="fClass" aria-label="ចំណាត់ថ្នាក់ឥណទាន" data-i18n-aria-label="arrears.filterClassLabel">
+<option value="" data-i18n="arrears.optionAll">All</option>
+<option value="Normal_to_SpecialMention">Normal → Special Mention</option>
+<option value="SubStandard_to_Loss">Sub Standard → Loss</option>
+<option value="Normal">Normal</option>
+<option value="Special Mention">Special Mention</option>
+<option value="Sub Standard">Sub Standard</option>
+<option value="Doubtful">Doubtful</option>
+<option value="Loss">Loss</option>
+</select>
+<div class="arr-fchips" data-chips-for="class"></div>
+</div>
+
+<div class="arr-fgroup-title" data-i18n="arrears.filterPromiseStatusLabel">ស្ថានភាពសន្យា</div>
+<div class="arr-fchip-host">
+<select id="fPromiseStatus" aria-label="ស្ថានភាពសន្យា" data-i18n-aria-label="arrears.filterPromiseStatusLabel">
+<option value="" data-i18n="arrears.optionAll">All</option>
+<option value="មិនទាន់សន្យា" data-i18n="arrears.promiseNotYet">មិនទាន់សន្យា</option>
+<option value="Today_Payment">Today_Payment</option>
+<option value="Upcoming_left">Upcoming_left</option>
+<option value="Expired">Expired</option>
+</select>
+<div class="arr-fchips" data-chips-for="promiseStatus"></div>
+</div>
+
+<div class="arr-fgroup-title" data-i18n="arrears.fgOther">ផ្សេងៗ</div>
+<div class="filter-grid arr-fgrid">
+<div class="filter-group">
+<label for="fCurrency" data-i18n="arrears.filterCurrencyLabel">រូបិយប័ណ្ណ</label>
+<select id="fCurrency">
+<option value="" data-i18n="arrears.optionAll">All</option>
+<option value="USD">USD</option>
+<option value="KHR">KHR</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="fOsClassify" data-i18n="arrears.filterOsClassifyLabel">សមតុល្យឥណទាន</label>
+<select id="fOsClassify">
+<option value="" data-i18n="arrears.optionAll">All</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="fPD" data-i18n="arrears.filterPDLabel">មាន/គ្មានសមតុល្យPD</label>
+<select id="fPD">
+<option value="" data-i18n="arrears.optionAll">All</option>
+<option value="Balanced_PD">Balanced_PD</option>
+<option value="No Balanced_PD">No Balanced_PD</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="fOccupation" data-i18n="arrears.filterOccupationLabel">មុខរបរ/មុខងារ</label>
+<select id="fOccupation">
+<option value="" data-i18n="arrears.optionAll">All</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="fProductType" data-i18n="arrears.filterProductTypeLabel">ប្រភេទផលិតផល</label>
+<select id="fProductType">
+<option value="" data-i18n="arrears.optionAll">All</option>
+<option value="Digital Products">Digital Products</option>
+<option value="Non-Digital Products">Non-Digital Products</option>
+</select>
+</div>
+</div>
+
+</div>
+<div class="arr-fsheet-foot">
+<button type="button" id="btnFilterDone" class="arr-fsheet-apply"><span id="filterResultText">-</span></button>
+</div>
+</div>
+
+<!-- Export/Print get relocated into the topbar's "..." menu
+     by arrears-loader.js once the topbar component has loaded — see
+     the comment there for why this is a relocate, not a rebuild. -->
+<div id="arrearsMenuWrap" class="arrears-menu-wrap">
+<button id="btnArrearsMenu" class="arrears-menu-toggle" aria-label="More actions" data-i18n-aria-label="arrears.moreActionsAria">⋮</button>
+<div id="arrearsMenuDropdown" class="arrears-menu-dropdown">
+<button id="btnExport"><img src="/CM_Pro_Oracle/assets/icons/arrear/export_excel.png" alt="" class="menu-icon"><span data-i18n="arrears.exportExcel">Export Excel</span></button>
+<button id="btnExportPdf"><img src="/CM_Pro_Oracle/assets/icons/arrear/export_pdf.png" alt="" class="menu-icon"><span data-i18n="arrears.exportPdf">Export PDF</span></button>
+<button id="btnPrint"><img src="/CM_Pro_Oracle/assets/icons/arrear/print.png" alt="" class="menu-icon"><span data-i18n="arrears.print">Print</span></button>
+<button id="btnFullscreen"><img src="/CM_Pro_Oracle/assets/icons/arrear/fullscreen.svg" alt="" class="menu-icon"><span data-i18n="arrears.fullscreen">Fullscreen</span></button>
+<button id="btnArrChart"><img src="/CM_Pro_Oracle/assets/icons/arrear/chart.svg" alt="" class="menu-icon"><span data-i18n="arrears.chart.menu">គំនូសតាង</span></button>
+<button id="btnColumns"><img src="/CM_Pro_Oracle/assets/icons/arrear/columns.png" alt="" class="menu-icon"><span data-i18n="arrears.menuColumns">លាក់/បង្ហាញជួរឈរ</span></button>
+<button id="btnViews"><span class="ag-menu-ico" aria-hidden="true">▤</span><span data-i18n="arrears.views.menu">View ដែលបានរក្សាទុក</span></button>
+<button id="btnHeadings" class="ag-menu-pc" aria-pressed="false"><span class="ag-tick" aria-hidden="true"></span><span data-i18n="arrears.grid.headings">បង្ហាញ Headings (A, B, C… / 1, 2, 3…)</span></button>
+<button id="btnResetWidths" class="ag-menu-pc"><span class="ag-menu-ico" aria-hidden="true">↔</span><span data-i18n="arrears.grid.resetWidths">កំណត់ទទឹងជួរឈរឡើងវិញ</span></button>
+<button id="btnFreeze" class="ag-menu-pc"><span class="ag-menu-ico" aria-hidden="true">❄</span><span data-i18n="arrears.grid.freeze">បង្កកផ្ទាំង (Freeze Panes)</span></button>
+<button id="btnUnfreeze" class="ag-menu-pc" hidden><span class="ag-menu-ico" aria-hidden="true">↺</span><span data-i18n="arrears.grid.unfreeze">ដកការបង្កក (Unfreeze Panes)</span></button>
+</div>
+</div>
+
+<!-- SUMMARY — LD / CIF / OS for the current filter on one line, and
+     the Gov / Worker / Other split as one bar + legend (renderSummary()) -->
+<div class="arr-summary" id="summaryRow">
+
+<div class="arr-kpis">
+<div class="arr-kpi"><span class="arr-kpi-label">LD</span><span class="arr-kpi-value" id="sumLD">0</span></div>
+<div class="arr-kpi"><span class="arr-kpi-label">CIF</span><span class="arr-kpi-value" id="sumCIF">0</span></div>
+<div class="arr-kpi arr-kpi-os"><span class="arr-kpi-label">OS</span><span class="arr-kpi-value" id="sumOS">0</span></div>
+</div>
+
+<div class="arr-split" id="sumSplit"></div>
+
+</div>
+
+<div class="arr-meta-row">
+
+<div class="arr-meta">
+<span class="ui-ico ui-ico-calendar" aria-hidden="true"></span>
+<span><span data-i18n="arrears.lastUploadAtLabel">ទិន្នន័យចុងក្រោយនៅ</span> <span class="num" id="lastUploadAt">-</span></span>
+<span class="arr-meta-sep">·</span>
+<span><span data-i18n="arrears.lastUploadByLabel">ដោយៈ</span> <span class="num" id="lastUploadBy">-</span></span>
+</div>
+
+<button type="button" id="btnRefresh" class="arr-icon-btn" aria-label="Refresh" data-i18n-aria-label="common.refresh" title="Refresh" data-i18n-title="common.refresh"><span class="ui-ico ui-ico-refresh" aria-hidden="true"></span></button>
+
+</div>
+
+<div class="button-row arr-actions">
+<button type="button" id="btnNoReasonSummary" class="arr-work-btn"><span class="ui-ico ui-ico-clipboard" aria-hidden="true"></span> <span data-i18n="arrears.menuNoReasonSummary">ការងារត្រូវបំពេញ</span></button>
+</div>
+
+<div class="summary-row pending-row" id="pendingRow" style="display:none;">
+<span><span data-i18n="arrears.pendingLabel">រង់ចាំដាក់ស្នើ:</span> <span class="num" id="pendingCount">0</span></span>
+<button id="btnCancelAllPending" data-i18n="common.cancel">បោះបង់</button>
+<button id="btnSubmitAllPending" data-i18n="arrears.submitAllBtn">ដាក់ស្នើទាំងអស់</button>
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- REASON ARREAR (modal popup, not inline) -->
+<!-- ========================= -->
+
+<!-- ========================= -->
+<!-- NO REASON ARREAR SUMMARY (modal popup) -->
+<!-- ========================= -->
+
+<div id="noReasonBackdrop" class="reason-backdrop">
+
+<div id="noReasonCard" class="reason-card noreason-card">
+
+<!-- LIST SCREEN: officers, each with their unfilled-reason count -->
+<div id="noReasonListScreen">
+
+<div class="outarea-sticky-header">
+<div class="oa-detail-title">
+<div class="reason-title" style="margin:0;" data-i18n="arrears.menuNoReasonSummary">ការងារត្រូវបំពេញ</div>
+<div class="nr-updated"><span data-i18n="arrears.lastUploadAtLabel">ទិន្នន័យចុងក្រោយនៅ</span> <span id="noReasonLastUpload">-</span></div>
+</div>
+<button type="button" id="btnNoReasonCloseX" class="outarea-close-x" aria-label="បិទ" data-i18n-aria-label="common.close"><span class="ui-ico ui-ico-close" aria-hidden="true"></span></button>
+</div>
+
+<!-- What kind of work: unfilled reason / expired promise / NoCoRespone -->
+<div class="oa-tabs nr-kind-tabs" role="tablist" id="nrKindTabs">
+<button type="button" class="oa-tab active" data-nr-kind="unfilled" role="tab"><span class="ui-ico ui-ico-edit" aria-hidden="true"></span><span data-i18n="arrears.workUnfilled">មិនទាន់បំពេញ</span><b id="nrKindCount-unfilled">0</b></button>
+<button type="button" class="oa-tab" data-nr-kind="expired" role="tab"><span class="ui-ico ui-ico-clock" aria-hidden="true"></span><span data-i18n="arrears.workExpired">ផុតកំណត់</span><b id="nrKindCount-expired">0</b></button>
+<button type="button" class="oa-tab" data-nr-kind="outarea" role="tab"><span class="ui-ico ui-ico-pin" aria-hidden="true"></span><span>NoCoRespone</span><b id="nrKindCount-outarea">0</b></button>
+</div>
+
+<!-- Totals for the current Branch / Team choice -->
+<div class="nr-stats">
+<div class="nr-stat nr-stat-bad">
+<span class="nr-stat-label" id="nrStatMissingLabel" data-i18n="arrears.nrStatMissing">មិនទាន់បំពេញ</span>
+<strong id="nrStatMissing">0</strong>
+<span class="nr-stat-unit">LD</span>
+</div>
+<div class="nr-stat">
+<span class="nr-stat-label" data-i18n="arrears.nrStatOfficers">ភ្នាក់ងារ</span>
+<strong id="nrStatOfficers">0</strong>
+<span class="nr-stat-unit" data-i18n="arrears.nrStatOfficersUnit">នាក់</span>
+</div>
+<div class="nr-stat nr-stat-good" id="nrStatGood">
+<span class="nr-stat-label" data-i18n="arrears.nrStatFilled">បានបំពេញ</span>
+<strong id="nrStatPct">0%</strong>
+<span class="arr-progress"><span id="nrStatBar"></span></span>
+</div>
+</div>
+
+<div class="nr-filters">
+<select id="noReasonBranchFilter" class="nr-branch" aria-label="សាខា" data-i18n-aria-label="arrears.filterBranchLabel">
+<option value="" data-i18n="arrears.nrAllBranches">សាខាទាំងអស់</option>
+</select>
+<div class="oa-tabs nr-team-tabs" role="tablist" aria-label="ក្រុម" data-i18n-aria-label="arrears.teamLabel">
+<button type="button" class="oa-tab active" data-nr-team="" role="tab" data-i18n="arrears.optionAll">ទាំងអស់</button>
+<button type="button" class="oa-tab" data-nr-team="Credit Officer" role="tab">CO</button>
+<button type="button" class="oa-tab" data-nr-team="FSRO" role="tab">FSRO</button>
+</div>
+</div>
+
+<div class="oa-search">
+<span class="ui-ico ui-ico-search oa-search-ico" aria-hidden="true"></span>
+<input type="search" id="noReasonSearch" placeholder="ស្វែងរកភ្នាក់ងារ..." data-i18n-placeholder="arrears.nrSearchOfficer" autocomplete="off">
+</div>
+
+<div class="nr-toolbar">
+<span class="reason-subtitle oa-count" id="noReasonSubtitle">-</span>
+<div class="nr-sort" role="group">
+<button type="button" class="oa-chip-btn active" data-nr-sort="count" data-i18n="arrears.nrSortCount">ច្រើនបំផុត</button>
+<button type="button" class="oa-chip-btn" data-nr-sort="name" data-i18n="arrears.nrSortName">ឈ្មោះ A-Z</button>
+</div>
+</div>
+
+<div id="noReasonTbody" class="oa-list nr-list"></div>
+
+<div class="reason-actions nr-actions">
+<button type="button" id="btnNoReasonCopy"><span class="ui-ico ui-ico-copy" aria-hidden="true"></span> <span data-i18n="arrears.nrCopy">ចម្លងសង្ខេប</span></button>
+<button type="button" id="btnNoReasonClose" data-i18n="common.close">Close</button>
+</div>
+
+</div>
+
+<!-- CLIENTS SCREEN: the selected officer's own unfilled-reason loans.
+     Tapping a client opens the Reason Arrear panel for that loan (‹ ›
+     walks this officer's list); closing it comes back here. -->
+<div id="noReasonClientsScreen" style="display:none;">
+
+<div class="outarea-sticky-header oa-detail-header">
+<button type="button" id="btnNoReasonClientsBack" class="outarea-close-x" aria-label="ត្រឡប់ក្រោយ" data-i18n-aria-label="arrears.backAria"><span class="oa-back-arrow" aria-hidden="true">←</span></button>
+<div class="oa-detail-title">
+<div class="reason-title" style="margin:0;" id="noReasonClientsTitle">-</div>
+<div class="nr-updated" id="noReasonClientsSubtitle">-</div>
+</div>
+<button type="button" id="btnNoReasonClientsCloseX" class="outarea-close-x" aria-label="បិទ" data-i18n-aria-label="common.close"><span class="ui-ico ui-ico-close" aria-hidden="true"></span></button>
+</div>
+
+<div class="oa-search">
+<span class="ui-ico ui-ico-search oa-search-ico" aria-hidden="true"></span>
+<input type="search" id="noReasonClientSearch" placeholder="ស្វែងរកអតិថិជន, LD, CIF..." data-i18n-placeholder="arrears.nrSearchClient" autocomplete="off">
+</div>
+
+<div class="reason-subtitle oa-count nr-hint" id="noReasonClientsHint" data-i18n="arrears.nrTapHint">ចុចលើអតិថិជន ដើម្បីបំពេញ Reason Arrear</div>
+
+<div id="noReasonClientsTbody" class="oa-list nr-list"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- OUT-OF-AREA ADDRESS (list -> reassign -> save) -->
+<!-- ========================= -->
+
+<div id="outAreaBackdrop" class="reason-backdrop">
+
+<div id="outAreaCard" class="reason-card noreason-card out-area-card">
+
+  <!-- LIST SCREEN -->
+  <div id="outAreaListScreen">
+
+    <div class="outarea-sticky-header">
+      <div class="reason-title" style="margin:0;" data-i18n="arrears.menuOutArea">កែសម្រួលឥណទានយឺតយ៉ាវក្រៅតំបន់</div>
+      <div class="oa-pop-menu" id="oaPopMenu">
+        <button type="button" class="oa-pop-menu-btn" id="oaPopMenuBtn" aria-haspopup="true" aria-expanded="false" aria-label="More" data-i18n-aria-label="arrears.oaMore">⋮</button>
+        <div class="oa-pop-menu-dd" id="oaPopMenuDd" role="menu">
+          <button type="button" data-oa-pm="cols" role="menuitem"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg></span><span data-i18n="arrears.oaCols">ជួរឈរ</span></button>
+          <button type="button" data-oa-pm="sort" role="menuitem"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4"/><path d="M14 6l6 6M20 6l-6 6"/></svg></span><span data-i18n="ribbon.clearSort">ដកការតម្រៀប</span></button>
+          <button type="button" data-oa-pm="excel" role="menuitem"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l5 5M14 13l-5 5"/></svg></span><span data-i18n="arrears.oaExcel">Excel</span></button>
+        </div>
+      </div>
+      <button type="button" id="btnOutAreaCloseX" class="outarea-close-x" aria-label="បិទ" data-i18n-aria-label="common.close"><span class="ui-ico ui-ico-close" aria-hidden="true"></span></button>
+    </div>
+
+    <!-- To edit (NoCoRespone) / Edited (saved reassignments) -->
+    <div class="oa-tabs" role="tablist">
+      <button type="button" class="oa-tab active" id="oaTabCandidates" data-view="candidates" role="tab"><span data-i18n="arrears.oaTabCandidates">ត្រូវកែសម្រួល</span> <span class="oa-tab-count" id="oaTabCandidatesCount"></span></button>
+      <button type="button" class="oa-tab" id="oaTabEdited" data-view="edited" role="tab"><span data-i18n="arrears.oaTabEdited">បានកែសម្រួល</span> <span class="oa-tab-count" id="oaTabEditedCount"></span></button>
+    </div>
+
+    <div class="oa-search">
+      <span class="ui-ico ui-ico-search oa-search-ico" aria-hidden="true"></span>
+      <input type="search" id="outAreaSearch" placeholder="ឈ្មោះ / LD-CIF / សាខា..." data-i18n-placeholder="arrears.outAreaSearchPlaceholder" autocomplete="off" aria-label="ស្វែងរក" data-i18n-aria-label="common.search">
+    </div>
+
+    <!-- Branch quick filter (counts per branch for the current tab) -->
+    <div class="oa-branch-filter" id="outAreaBranchFilter" role="group"></div>
+
+    <div class="reason-subtitle oa-count" id="outAreaListSubtitle">-</div>
+
+    <!-- Edited tab only: clean up saved moves that are no longer needed
+         (e.g. Paid off loans): hold a row to pick it, or pick every Paid off. -->
+    <div class="oa-clean" id="outAreaSelectBar" hidden>
+      <div class="oa-clean-info">
+        <span class="oa-clean-ico"><span class="ui-ico ui-ico-trash" aria-hidden="true"></span></span>
+        <div class="oa-clean-text">
+          <b data-i18n="arrears.oaCleanTitle">សម្អាតកំណត់ត្រា</b>
+          <small data-i18n="arrears.oaCleanHint">លុបការផ្ទេរដែលលែងត្រូវការ ដូចជា LD ដែល Paid off (បានទូទាត់រួច)។</small>
+          <small class="oa-clean-how" data-i18n="arrears.oaPickHow">ចុចសង្កត់លើជួរ ដើម្បីជ្រើស (កុំព្យូទ័រ៖ ជ្រើសជួរ រួចចុចកណ្ដុរស្ដាំ)។</small>
+        </div>
+      </div>
+      <div class="oa-clean-actions" id="outAreaCleanActions">
+        <button type="button" id="btnOutAreaSelectPaidOff" class="oa-chip-btn oa-chip-paid"></button>
+      </div>
+    </div>
+
+    <!-- The loans as a table, like Spot Check / Loan Completed
+         (outarea-editor.js: shared/xl-grid.js + ▾ column filters) -->
+    <div class="oa-table-wrap" id="oaTableWrap" hidden>
+      <table id="crTable" class="oa-table"><thead id="crThead"></thead><tbody id="crTbody"></tbody></table>
+    </div>
+    <div id="outAreaTbody" class="oa-list"></div>
+
+    <!-- Selected-for-delete bar, pinned to the bottom while selecting -->
+    <div id="outAreaBulkBar" class="outarea-bulk-bar" hidden>
+      <span id="outAreaBulkCount">0</span>
+      <button type="button" id="btnOutAreaSelectCancel" class="outarea-bulk-cancel-btn" data-i18n="common.cancel">បោះបង់</button>
+      <button type="button" id="btnOutAreaBulkDelete" class="outarea-bulk-delete-btn"><span class="ui-ico ui-ico-trash" aria-hidden="true"></span> <span data-i18n="arrears.deleteSelectedBtn">លុបដែលបានជ្រើសរើស</span></button>
+      <button type="button" id="btnOutAreaBulkEdit" class="outarea-bulk-edit-btn" hidden>✎</button>
+    </div>
+
+  </div>
+
+  <!-- DETAIL / REASSIGN SCREEN -->
+  <div id="outAreaDetailScreen" style="display:none;">
+
+    <div class="outarea-sticky-header oa-detail-header">
+      <button type="button" id="btnOutAreaBackTop" class="outarea-close-x" aria-label="ត្រឡប់ក្រោយ" data-i18n-aria-label="arrears.backAria"><span class="oa-back-arrow" aria-hidden="true">←</span></button>
+      <div class="reason-title oa-detail-title" style="margin:0;" data-i18n="arrears.menuOutArea">កែសម្រួលឥណទានយឺតយ៉ាវក្រៅតំបន់</div>
+      <button type="button" id="btnOutAreaCloseX2" class="outarea-close-x" aria-label="បិទ" data-i18n-aria-label="common.close"><span class="ui-ico ui-ico-close" aria-hidden="true"></span></button>
+    </div>
+
+    <div class="oa-hero">
+      <div class="oa-hero-name" id="outAreaDetailName">-</div>
+      <div class="oa-hero-sub" id="outAreaDetailSubtitle">-</div>
+    </div>
+
+    <div class="oa-info" id="outAreaInfo"></div>
+
+    <div class="oa-form">
+
+      <div class="reason-group">
+        <label for="outAreaNewBranch" data-i18n="arrears.newBranchLabel">សាខាថ្មី</label>
+        <select id="outAreaNewBranch">
+          <option value="" data-i18n="arrears.selectBranchOption">— ជ្រើសសាខា —</option>
+          <option value="Svay Rieng">Svay Rieng</option>
+          <option value="Romeas Haek">Romeas Haek</option>
+          <option value="Kraol Kou">Kraol Kou</option>
+          <option value="Nhor">Nhor</option>
+          <option value="Rumduol">Rumduol</option>
+          <option value="Svay Chrom">Svay Chrom</option>
+          <option value="Svay Teab">Svay Teab</option>
+        </select>
+      </div>
+
+      <div class="reason-group">
+        <label for="outAreaNewCO" data-i18n="arrears.newOfficerLabel">ភ្នាក់ងារឥណទានថ្មី</label>
+        <select id="outAreaNewCO">
+          <option value="" data-i18n="arrears.selectBranchFirstOption">— ជ្រើសសាខាមុន —</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- From -> To preview, shown once a new branch / officer is picked -->
+    <div class="oa-move" id="outAreaMove" hidden></div>
+
+    <div class="reason-meta oa-meta" id="outAreaMeta"></div>
+
+    <div class="oa-readonly-note" data-i18n="arrears.oaReadOnly">មានតែ Admin និង User ប៉ុណ្ណោះដែលអាចកែសម្រួលបាន។</div>
+
+    <div class="reason-actions oa-actions">
+      <button type="button" id="btnOutAreaQPrev" class="oa-q-nav" hidden aria-label="LD មុន" data-i18n-aria-label="arrears.oaQueuePrev">‹</button>
+      <button id="btnOutAreaDelete" type="button" class="outarea-delete-btn" style="display:none;"><span class="ui-ico ui-ico-trash" aria-hidden="true"></span> <span data-i18n="common.delete">លុប</span></button>
+      <button id="btnOutAreaSave" data-i18n="common.save">រក្សាទុក</button>
+      <button type="button" id="btnOutAreaQNext" class="oa-q-nav" hidden aria-label="LD បន្ទាប់" data-i18n-aria-label="arrears.oaQueueNext">›</button>
+    </div>
+
+  </div>
+
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- CHART (⋮ › Chart, arrears-chart.js): the rows shown now, compared by a filter field -->
+<!-- ========================= -->
+<div class="arr-fsheet-dim" id="arrChartDim" hidden></div>
+<div class="arr-fsheet arr-chart-sheet" id="arrChartSheet" role="dialog" aria-modal="true" aria-labelledby="arrChartTitle" hidden>
+<div class="arr-fsheet-grab" aria-hidden="true"></div>
+<div class="arr-fsheet-head">
+<span id="arrChartTitle" data-i18n="arrears.chart.title">គំនូសតាងប្រៀបធៀប</span>
+<span class="arr-chart-head-btns">
+<button type="button" id="arrChartShot" class="arr-chart-shot"><span aria-hidden="true">📷</span> <span data-i18n="arrears.chart.shot">ថតរូប</span></button>
+<button type="button" id="arrChartClose" class="outarea-close-x" aria-label="បិទ" data-i18n-aria-label="common.close">✕</button>
+</span>
+</div>
+<div class="arr-fsheet-body">
+<div id="arrChartShotArea" class="arr-chart-area">
+<div class="arr-chart-shot-title"><b data-i18n="arrears.chart.shotTitle">ឥណទានយឺតយ៉ាវប្រចាំថ្ងៃ</b> <span id="arrChartAsOf"></span><div id="arrChartShotSub" class="arr-chart-shot-sub"></div></div>
+<div id="arrChartBasis" class="arr-chart-basis"></div>
+<div class="arr-chart-noshot">
+<div class="arr-fgroup-title" data-i18n="arrears.chart.compareBy">ប្រៀបធៀបតាម</div>
+<div id="arrChartDims" class="arr-fchips arr-chart-scroll"></div>
+<div id="arrChartOther" class="arr-fchips arr-chart-scroll arr-chart-other" hidden></div>
+</div>
+<div id="arrChartMeasure" class="arr-chart-tabs arr-chart-noshot" role="tablist"></div>
+<div class="arr-chart-noshot">
+<div class="arr-fgroup-title" data-i18n="arrears.chart.splitBy">បំបែកតាម</div>
+<div id="arrChartStack" class="arr-fchips arr-chart-scroll"></div>
+</div>
+<div id="arrChartLegend" class="arr-chart-legend" hidden></div>
+<ul id="arrChartBars" class="arr-chart-bars"></ul>
+<button type="button" id="arrChartShowAll" class="arr-chart-showall arr-chart-noshot" hidden></button>
+<div class="arr-chart-tablewrap"><table id="arrChartTable" class="arr-chart-table"></table></div>
+</div>
+</div>
+</div>
+
+<!-- ========================= -->
+<!-- SAVED VIEWS (arrears.js): name the table's layout — hidden columns,
+     sort levels, column widths, frozen panes, Headings — and switch
+     back to it later. Kept on this device. -->
+<!-- ========================= -->
+
+<div id="viewsBackdrop" class="reason-backdrop">
+<div id="viewsCard" class="reason-card noreason-card" role="dialog" aria-modal="true" aria-labelledby="viewsTitle">
+<div class="outarea-sticky-header">
+<div class="reason-title" id="viewsTitle" style="margin:0;" data-i18n="arrears.views.menu">View ដែលបានរក្សាទុក</div>
+<button type="button" id="btnViewsCloseX" class="outarea-close-x" aria-label="បិទ" data-i18n-aria-label="common.close">✕</button>
+</div>
+<div class="reason-subtitle" data-i18n="arrears.views.hint">រក្សាទុករបៀបតារាង (ជួរឈរលាក់, ការតម្រៀប, ទទឹងជួរឈរ, ការបង្កក, Headings) ហើយត្រឡប់មកវិញពេលក្រោយ។ រក្សាទុកលើឧបករណ៍នេះតែប៉ុណ្ណោះ។</div>
+<form class="arr-view-save" id="viewSaveForm" autocomplete="off">
+<input type="text" id="viewName" maxlength="40" required data-i18n-placeholder="arrears.views.namePh" placeholder="ឈ្មោះ View">
+<button type="submit" id="btnViewSave" data-i18n="arrears.views.save">រក្សាទុក</button>
+</form>
+<div id="viewsList" class="arr-views-list"></div>
+<div class="reason-actions">
+<button type="button" id="btnViewDefault" data-i18n="arrears.views.default">របៀបដើម</button>
+<button type="button" id="btnViewsClose" data-i18n="common.close">Close</button>
+</div>
+</div>
+</div>
+
+<!-- ========================= -->
+<!-- COLUMN VISIBILITY (show/hide table columns, saved per device) -->
+<!-- ========================= -->
+
+<div id="columnsBackdrop" class="reason-backdrop">
+
+<div id="columnsCard" class="reason-card noreason-card">
+
+<div class="outarea-sticky-header">
+<div class="reason-title" style="margin:0;" data-i18n="arrears.menuColumns">លាក់/បង្ហាញជួរឈរ</div>
+<button type="button" id="btnColumnsCloseX" class="outarea-close-x" aria-label="បិទ" data-i18n-aria-label="common.close">✕</button>
+</div>
+
+<div class="reason-subtitle" data-i18n="arrears.columnsHint">ជម្រើសនេះរក្សាទុកលើឧបករណ៍នេះតែប៉ុណ្ណោះ។ ជួរ No និង Customer នៅតែបង្ហាញជានិច្ច។</div>
+
+<div id="columnsList" class="columns-list"></div>
+
+<div class="reason-actions">
+<button type="button" id="btnColumnsShowAll" data-i18n="arrears.showAllBtn">បង្ហាញទាំងអស់</button>
+<button type="button" id="btnColumnsClose" data-i18n="common.close">Close</button>
+</div>
+
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- TABLE -->
+<!-- ========================= -->
+
+<!-- RESULTS TOOLBAR — count + the LD / CIF switch (the card view was removed) -->
+<div class="arr-results-bar">
+<div class="rendered-count-note" id="renderedCountNote"></div>
+<div class="arr-results-tools">
+<button type="button" class="arr-fs-exit" id="btnExitFullscreen" aria-label="Exit fullscreen" data-i18n-aria-label="arrears.exitFullscreenAria">✕ <span data-i18n="arrears.exitFullscreen">ចេញ</span></button>
+<!-- LD = one row per loan, CIF = one row per customer (its LDs open under it) -->
+<div class="arr-group-switch" role="group" aria-label="LD / CIF">
+<button type="button" class="arr-group-btn" id="arrGroupLdBtn">LD</button>
+<button type="button" class="arr-group-btn" id="arrGroupCifBtn">CIF</button>
+</div>
+</div>
+</div>
+
+
+<!-- CIF TABLE (table view + CIF switch) — one <tbody> per customer:
+     a summary row, plus the customer's LD rows when expanded -->
+<div id="arrCifTableWrap" class="arr-cif-table-wrap">
+<table class="arr-cif-table" id="arrCifTable">
+<thead>
+<!-- Same columns as the LD table (+ OS (USD) after Loan Number). A
+     customer row shows totals / shared values; the click-to-sort cycle
+     (▲ ▼ default) sorts customers, and the LDs inside each customer. -->
+<tr id="arrCifHeadRow">
+<th>No</th>
+<th data-sort-key="customer" data-sort-type="text">Customer</th>
+<th data-sort-key="loanNumber" data-sort-type="text">Loan Number</th>
+<th class="arr-num" data-sort-key="osUsd" data-sort-type="number">OS (USD)</th>
+<th data-sort-key="location" data-sort-type="text">Location</th>
+<th data-sort-key="disDate" data-sort-type="date">DisDate</th>
+<th class="arr-num" data-sort-key="prnOS" data-sort-type="number">Prn.OS</th>
+<th class="arr-num" data-sort-key="intOS" data-sort-type="number">Int.OS</th>
+<th class="arr-num" data-sort-key="prnDue" data-sort-type="number">Prn.Due</th>
+<th class="arr-num" data-sort-key="intDue" data-sort-type="number">Int.Due</th>
+<th class="arr-num" data-sort-key="penalty" data-sort-type="number">Penalty</th>
+<th class="arr-num" data-sort-key="arreas" data-sort-type="number">Arreas</th>
+<th class="arr-num" data-sort-key="day" data-sort-type="number">Day</th>
+<th data-sort-key="class" data-sort-type="class">Class</th>
+<th class="arr-num" data-sort-key="balance" data-sort-type="number">Balnce</th>
+<th class="arr-num" data-sort-key="balanceDg" data-sort-type="number">Balance DG</th>
+<th data-sort-key="accountLoan" data-sort-type="text">Account Loan</th>
+<th data-sort-key="tell" data-sort-type="text">Tell</th>
+<th data-sort-key="cif" data-sort-type="text">CIF</th>
+<th data-sort-key="occu" data-sort-type="text">Occu</th>
+<th data-sort-key="ministry" data-sort-type="text">Ministry</th>
+<th data-sort-key="promiseStatus" data-sort-type="text">Promise Status</th>
+<th data-sort-key="coId" data-sort-type="text">CO_ID</th>
+<th data-sort-key="coResponse" data-sort-type="text">CO_Response</th>
+<th data-sort-key="cifCoborrower" data-sort-type="text" data-i18n="arrears.colCifCoborrower">CIF_អ្នករួមខ្ចី</th>
+<th data-sort-key="product" data-sort-type="text" data-i18n="arrears.colProductType">Product Type</th>
+<th data-sort-key="gps" data-sort-type="text" data-i18n="arrears.colGps">GPS</th>
+<th data-sort-key="rOccLoan" data-sort-type="text" data-i18n="arrears.reasonOccLoanLabel">មុខរបរពេលខ្ចី</th>
+<th data-sort-key="rOccNow" data-sort-type="text" data-i18n="arrears.reasonOccNowLabel">មុខរបរបច្ចុប្បន្ន</th>
+<th data-sort-key="rPurpose" data-sort-type="text" data-i18n="arrears.reasonPurposeLabel">គោលបំណងប្រើប្រាស់</th>
+<th data-sort-key="rReason" data-sort-type="text" data-i18n="arrears.reasonReasonLabel">មូលហេតុ</th>
+<th data-sort-key="rSolution" data-sort-type="text" data-i18n="arrears.reasonSolutionOnlyLabel">ដំណោះស្រាយ</th>
+<th data-sort-key="alFollowup" data-sort-type="date" data-i18n="arrears.reasonPromiseDateLabel">ថ្ងៃសន្យាសង</th>
+<th data-sort-key="user" data-sort-type="text">User</th>
+<th data-sort-key="dateBackup" data-sort-type="date">DateBackUpReasonArrear</th>
+</tr>
+</thead>
+</table>
+</div>
+
+<div class="table-card">
+
+<div class="table-scroll">
+
+<table id="arrearsTable">
+
+<thead>
+
+<tr id="arrearsHeadRow">
+<th>No</th>
+<th data-sort-key="customer" data-sort-type="text">Customer</th>
+<th data-sort-key="loanNumber" data-sort-type="text">Loan Number</th>
+<th data-sort-key="location" data-sort-type="text">Location</th>
+<th data-sort-key="disDate" data-sort-type="date">DisDate</th>
+<th class="arr-num" data-sort-key="prnOS" data-sort-type="number">Prn.OS</th>
+<th class="arr-num" data-sort-key="intOS" data-sort-type="number">Int.OS</th>
+<th class="arr-num" data-sort-key="prnDue" data-sort-type="number">Prn.Due</th>
+<th class="arr-num" data-sort-key="intDue" data-sort-type="number">Int.Due</th>
+<th class="arr-num" data-sort-key="penalty" data-sort-type="number">Penalty</th>
+<th class="arr-num" data-sort-key="arreas" data-sort-type="number">Arreas</th>
+<th class="arr-num" data-sort-key="day" data-sort-type="number">Day</th>
+<th data-sort-key="class" data-sort-type="class">Class</th>
+<th class="arr-num" data-sort-key="balance" data-sort-type="number">Balnce</th>
+<th class="arr-num" data-sort-key="balanceDg" data-sort-type="number">Balance DG</th>
+<th data-sort-key="accountLoan" data-sort-type="text">Account Loan</th>
+<th data-sort-key="tell" data-sort-type="text">Tell</th>
+<th data-sort-key="cif" data-sort-type="text">CIF</th>
+<th data-sort-key="occu" data-sort-type="text">Occu</th>
+<th data-sort-key="ministry" data-sort-type="text">Ministry</th>
+<th data-sort-key="promiseStatus" data-sort-type="text">Promise Status</th>
+<th data-sort-key="coId" data-sort-type="text">CO_ID</th>
+<th data-sort-key="coResponse" data-sort-type="text">CO_Response</th>
+<th data-sort-key="cifCoborrower" data-sort-type="text" data-i18n="arrears.colCifCoborrower">CIF_អ្នករួមខ្ចី</th>
+<th data-sort-key="product" data-sort-type="text" data-i18n="arrears.colProductType">Product Type</th>
+<th data-sort-key="gps" data-sort-type="text" data-i18n="arrears.colGps">GPS</th>
+<th data-sort-key="rOccLoan" data-sort-type="text" data-i18n="arrears.reasonOccLoanLabel">មុខរបរពេលខ្ចី</th>
+<th data-sort-key="rOccNow" data-sort-type="text" data-i18n="arrears.reasonOccNowLabel">មុខរបរបច្ចុប្បន្ន</th>
+<th data-sort-key="rPurpose" data-sort-type="text" data-i18n="arrears.reasonPurposeLabel">គោលបំណងប្រើប្រាស់</th>
+<th data-sort-key="rReason" data-sort-type="text" data-i18n="arrears.reasonReasonLabel">មូលហេតុ</th>
+<th data-sort-key="rSolution" data-sort-type="text" data-i18n="arrears.reasonSolutionOnlyLabel">ដំណោះស្រាយ</th>
+<th data-sort-key="alFollowup" data-sort-type="date" data-i18n="arrears.reasonPromiseDateLabel">ថ្ងៃសន្យាសង</th>
+<th data-sort-key="user" data-sort-type="text">User</th>
+<th data-sort-key="dateBackup" data-sort-type="date">DateBackUpReasonArrear</th>
+</tr>
+
+</thead>
+<tbody id="tbodyArrears">
+
+<tr class="row-loading">
+<td colspan="33" data-i18n="common.loading">Loading...</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- SCOPE CHOICE (Viewer_Staff only: All vs My Own — mirrors the
+     Excel VBA Download_ArreasT24ByCO / Download_ArreasT24ByCO_Own
+     choice). Shown once on page load before any data fetch; every
+     other role skips this and loads unrestricted/branch-scoped as
+     before. -->
+<!-- ========================= -->
+
+<div id="arrScopeDialog" class="dialog">
+<div class="dialog-box">
+<div class="dialog-title" data-i18n="arrears.scopeDialogTitle">
+ជ្រើសរើសទិន្នន័យ Arrears ដែលចង់មើល
+</div>
+<div class="dialog-buttons">
+<button type="button" id="btnArrScopeAll" data-i18n="arrears.scopeAllBtn">តាមតំបន់ខ្ញុំ</button>
+<button type="button" id="btnArrScopeOwn" data-i18n="arrears.scopeOwnBtn">ផ្ទាល់ខ្លួនខ្ញុំ</button>
+</div>
+</div>
+</div>
+
+<!-- ========================= -->
+<!-- BOTTOM -->
+<!-- ========================= -->
+
+<div id="bottomnav-container"></div>
+
+<!-- NOTIFICATION BADGE -->
+<script src="/CM_Pro_Oracle/assets/js/notification-badge.js"></script>
+
+<!-- Map picker for the loan sheet's GPS (ReasonKit.openMapPicker; Leaflet loads on first use) -->
+<div id="mapBackdrop" class="map-backdrop">
+<div id="mapCard" class="map-card">
+
+<div class="map-head">
+<span class="map-title" data-i18n="arrears.mapTitle">ជ្រើសទីតាំងលើផែនទី</span>
+<div class="map-modes">
+<button type="button" class="map-mode-btn active" data-mode="street" data-i18n="arrears.mapModeStreet">ផែនទី</button>
+<button type="button" class="map-mode-btn" data-mode="satellite" data-i18n="arrears.mapModeSatellite">ផ្កាយរណប</button>
+</div>
+<button type="button" id="btnMapClose" class="map-close" aria-label="បិទ" data-i18n-aria-label="common.close">✕</button>
+</div>
+
+<div id="mapCanvas" class="map-canvas"></div>
+
+<div class="map-hint" data-i18n="arrears.mapHint">ចុចលើផែនទីដើម្បីកំណត់ទីតាំង</div>
+
+<div class="map-foot">
+<span class="map-coords" id="mapCoords">-</span>
+<div class="map-foot-actions">
+<button type="button" id="btnMapHere" class="map-btn"><span class="ui-ico ui-ico-pin" aria-hidden="true"></span> <span data-i18n="arrears.mapMyLocation">ទីតាំងខ្ញុំ</span></button>
+<button type="button" id="btnMapConfirm" class="map-btn map-btn-primary" data-i18n="common.ok">យល់ព្រម</button>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- EXPORT: jsPDF for the PDF; ExcelJS is loaded by arrears-export.js on the first Excel export -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- ARREARS LOGIC -->
+<script src="../../assets/js/reason-kit.js"></script>
+<script src="../../assets/js/creditreport/cr-colfilter.js"></script>
+<script src="/CM_Pro_Oracle/shared/xl-grid.js"></script>
+<script src="../../assets/js/outarea-editor.js"></script>
+<script src="../../assets/js/multi-select.js"></script>
+<script src="../../assets/js/arrears-virtual.js"></script>
+<script src="../../assets/js/arrears-export.js"></script>
+<script src="../../assets/js/arrears.js"></script>
+<script src="../../assets/js/arrears-colfilter.js"></script>
+<script src="../../assets/js/arrears-row-actions.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/ribbon.js"></script>
+<script src="/CM_Pro_Oracle/shared/ribbon.js"></script>
+<script src="../../assets/js/arrears-grid.js"></script>
+<script src="../../assets/js/arrears-scroll.js"></script>
+<script src="../../assets/js/creditreport/cr-shot.js"></script>
+<script src="../../assets/js/arrears-chart.js"></script>
+
+<!-- PAGE LOADER (component loader, offline, notification badge) -->
+<script src="../../assets/js/arrears-loader.js"></script>
+
+</body>
+
+</html>

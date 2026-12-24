@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>CM_Pro Admin — Wallpaper</title>
+
+<meta name="theme-color" content="#0E1B3C">
+
+<!-- theme flash-prevention -->
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<script src="/CM_Pro_Oracle/config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+
+<!-- auth guard: redirects away if not a logged-in admin -->
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-loader.js"></script>
+
+<!-- app lock (PIN / fingerprint after inactivity or relaunch) — same
+     script every other protected page loads -->
+<script src="/CM_Pro_Oracle/config/session.js"></script>
+
+<!-- ========================= -->
+<!-- STYLES -->
+<!-- ========================= -->
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/base.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/admin.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+<body data-adm-page="wallpaper">
+
+<div class="adm-page">
+  <div class="adm-shell">
+
+    <!-- ========================= -->
+    <!-- SIDEBAR (auto-rendered by admin-nav.js) -->
+    <!-- ========================= -->
+    <aside class="adm-sidebar">
+      <div class="adm-sidebar-brand" data-i18n="admin.common.brand">CM_Pro Admin</div>
+      <nav id="admSidebar"></nav>
+    </aside>
+
+    <!-- ========================= -->
+    <!-- MAIN -->
+    <!-- ========================= -->
+    <main class="adm-main">
+
+      <!-- ========================= -->
+      <!-- HEADER -->
+      <!-- ========================= -->
+      <div class="adm-header">
+        <div class="adm-title-block">
+          <h1 data-i18n="admin.wallpaper.title">Wallpaper</h1>
+          <p data-i18n="admin.wallpaper.subtitle">Background image shown across the app and Excel client</p>
+        </div>
+        <div class="adm-header-right">
+          <span class="adm-user-chip" id="admUserLabel" data-i18n="admin.common.adminFallback">Admin</span>
+          <div class="adm-topbar-actions" id="admTopbarActions"></div>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- CURRENT WALLPAPER -->
+      <!-- ========================= -->
+      <div class="adm-card wp-card">
+        <div class="wp-card-head">
+          <h2 data-i18n="admin.wallpaper.currentWallpaper">Current Wallpaper</h2>
+          <span class="wp-dims" id="wpCurrentDims"></span>
+        </div>
+        <div class="wp-frame"><img id="wpCurrentImg" alt="Current wallpaper"></div>
+        <div class="adm-render-loading" id="wpStatusLoading" data-i18n="admin.wallpaper.loadingStatus">Loading status…</div>
+        <div class="wp-meta" id="wpStatusMeta" hidden></div>
+        <div class="adm-render-setup" id="wpStatusError" hidden></div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- UPLOAD NEW WALLPAPER -->
+      <!-- ========================= -->
+      <div class="adm-card wp-card">
+        <div class="wp-card-head">
+          <h2 data-i18n="admin.wallpaper.uploadNewWallpaper">Upload New Wallpaper</h2>
+        </div>
+
+        <label class="wp-drop" id="wpDrop">
+          <input type="file" id="wpFileInput" accept="image/*">
+          <span class="wp-drop-ico" aria-hidden="true"><span class="adm-ico adm-ico-image"></span></span>
+          <b data-i18n="admin.wallpaper.dropTitle">Tap to choose an image, or drop it here</b>
+          <small data-i18n="admin.wallpaper.dropHint">JPG or PNG. Made at most 1920 px wide and saved as JPEG, so it stays small for every user.</small>
+        </label>
+
+        <div class="wp-compare" id="wpCompare" hidden>
+          <figure><figcaption data-i18n="admin.wallpaper.now">Now</figcaption><div class="wp-frame"><img id="wpCompareNow" alt=""></div></figure>
+          <figure><figcaption data-i18n="admin.wallpaper.new">New</figcaption><div class="wp-frame wp-frame-new"><img id="wpNewImg" alt="New wallpaper preview"></div></figure>
+        </div>
+        <p class="wp-info" id="wpInfo" hidden></p>
+        <p class="adm-modal-message" id="wpUploadStatus" hidden></p>
+
+        <div class="wp-actions" id="wpActions" hidden>
+          <button type="button" class="adm-btn" id="wpBtnCancel" data-i18n="admin.wallpaper.cancel">Cancel</button>
+          <button type="button" class="adm-btn adm-btn-primary" id="wpBtnUpload" disabled data-i18n="admin.wallpaper.uploadReplace">Upload &amp; Replace</button>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+</div>
+
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/admin.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/logout.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-ui.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-nav.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-wallpaper.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>CM_Pro Admin — Smart Alerts</title>
+
+<meta name="theme-color" content="#0E1B3C">
+
+<!-- theme flash-prevention -->
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<script src="/CM_Pro_Oracle/config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+
+<!-- auth guard: redirects away if not a logged-in admin -->
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-loader.js"></script>
+
+<!-- app lock (PIN / fingerprint after inactivity or relaunch) — same
+     script every other protected page loads -->
+<script src="/CM_Pro_Oracle/config/session.js"></script>
+
+<!-- ========================= -->
+<!-- STYLES -->
+<!-- ========================= -->
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/base.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/admin.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+<body data-adm-page="smartalerts">
+
+<div class="adm-page">
+  <div class="adm-shell">
+
+    <!-- ========================= -->
+    <!-- SIDEBAR (auto-rendered by admin-nav.js) -->
+    <!-- ========================= -->
+    <aside class="adm-sidebar">
+      <div class="adm-sidebar-brand" data-i18n="admin.common.brand">CM_Pro Admin</div>
+      <nav id="admSidebar"></nav>
+    </aside>
+
+    <main class="adm-main">
+
+      <div class="adm-header">
+        <div class="adm-title-block">
+          <h1 data-i18n="admin.smartAlerts.title">Smart Alerts</h1>
+          <p data-i18n="admin.smartAlerts.subtitle">Set alert thresholds and preview today's alerts before they're sent.</p>
+        </div>
+        <div class="adm-header-right">
+          <span class="adm-user-chip" id="admUserLabel" data-i18n="admin.common.adminFallback">Admin</span>
+          <div class="adm-topbar-actions" id="admTopbarActions"></div>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- STATUS -->
+      <!-- ========================= -->
+      <!-- ========================= -->
+      <!-- TABS (admin-smartalerts-tabs.js): one section at a time -->
+      <!-- ========================= -->
+      <div class="sa-tabs" role="tablist" id="saTabs">
+        <button type="button" role="tab" data-tab="daily"><span class="adm-ico adm-ico-alert" aria-hidden="true"></span><span data-i18n="admin.smartAlerts.tabDaily">Daily alerts</span></button>
+        <button type="button" role="tab" data-tab="mgmt"><span class="adm-ico adm-ico-trend" aria-hidden="true"></span><span data-i18n="admin.smartAlerts.tabMgmt">Management alerts</span></button>
+        <button type="button" role="tab" data-tab="or"><span class="adm-ico adm-ico-bell" aria-hidden="true"></span><span data-i18n="admin.smartAlerts.tabReminders">Officer reminders</span><b class="sa-tab-state" id="saTabOrState"></b></button>
+        <button type="button" role="tab" data-tab="ai"><span class="adm-ico adm-ico-trend" aria-hidden="true"></span><span data-i18n="admin.smartAlerts.tabAi">CM Pro AI</span></button>
+      </div>
+
+      <div class="sa-hero" data-panel="daily">
+        <div class="sa-hero-ico" aria-hidden="true"><span class="adm-ico adm-ico-alert"></span></div>
+        <div class="sa-hero-text">
+          <div class="sa-hero-title" data-i18n="admin.smartAlerts.heroTitle">Automatic every evening</div>
+          <div class="sa-hero-sub" data-i18n="admin.smartAlerts.heroSub">Checked after the Daily History snapshot (after 18:00) and sent once a day to Admin, branch managers and COs.</div>
+        </div>
+        <span class="sa-chip" id="saLastRun"></span>
+      </div>
+
+      <!-- ========================= -->
+      <!-- THRESHOLDS — GET/PUT /api/admin/smart-alerts/settings -->
+      <!-- ========================= -->
+      <div class="adm-card sa-card" data-panel="daily">
+        <div class="sa-card-head">
+          <div class="adm-card-label">
+            <span class="adm-ico adm-ico-alert" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.thresholdsLabel">Alert Thresholds</span>
+          </div>
+          <button type="button" class="sa-link" id="saBtnDefaults" data-i18n="admin.smartAlerts.resetDefaults">Reset to defaults</button>
+        </div>
+
+        <div class="sa-rule-list">
+          <!-- Send time (owner, 13/12/2026): admin picks; saved with the thresholds -->
+          <div class="sa-rule-row sa-time-row" id="saTimeRow" hidden>
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-clock"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.sendTime.label">Send time</div>
+              <div class="sa-rule-hint" data-i18n="admin.sendTime.hintDaily">once a day; the latest Daily History snapshot (saved at 18:00) — an earlier time sends the previous evening's</div>
+            </div>
+            <div class="sa-time-ctl">
+              <input type="time" class="sa-time" id="saTime" step="300" aria-label="Send time">
+            </div>
+          </div>
+          <div class="sa-rule-row">
+            <div class="sa-rule-ico sa-par" aria-hidden="true"><span class="ui-ico ui-ico-trend-up"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.smartAlerts.parRise">PAR rise</div>
+              <div class="sa-rule-hint" data-i18n="admin.smartAlerts.parRiseHint">vs the previous day</div>
+            </div>
+            <div class="sa-stepper" data-step="0.5" data-min="0.5">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="saParRisePct" min="0.1" step="0.1" inputmode="decimal">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em>%</em>
+            </div>
+          </div>
+
+          <div class="sa-rule-row sa-rule-row-wrap">
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-trend-down"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.smartAlerts.osDrop">OS drop</div>
+              <div class="sa-rule-hint" data-i18n="admin.smartAlerts.osDropHint2">vs the comparison below</div>
+            </div>
+            <div class="sa-stepper" data-step="0.5" data-min="0.5">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="saOsDropPct" min="0.1" step="0.1" inputmode="decimal">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em>%</em>
+            </div>
+            <div class="sa-compare-pick">
+              <div class="sa-compare-label" data-i18n="admin.smartAlerts.osCompareLabel">Compare OS with</div>
+              <div class="sa-seg" id="saOsCompare" role="radiogroup">
+                <button type="button" data-mode="prev" data-i18n="admin.smartAlerts.cmpPrev">Previous day</button>
+                <button type="button" data-mode="month" data-i18n="admin.smartAlerts.cmpMonth">End of last month</button>
+                <button type="button" data-mode="year" data-i18n="admin.smartAlerts.cmpYear">End of last year</button>
+                <button type="button" data-mode="date" data-i18n="admin.smartAlerts.cmpDate">A fixed date</button>
+              </div>
+              <input type="date" id="saOsCompareDate" class="sa-date sa-os-date" hidden>
+            </div>
+          </div>
+
+          <div class="sa-rule-row">
+            <div class="sa-rule-ico sa-npl" aria-hidden="true"><span class="ui-ico ui-ico-plus"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.smartAlerts.nplRise">NPL rise</div>
+              <div class="sa-rule-hint" data-i18n="admin.smartAlerts.nplRiseHint">new non-performing accounts vs the previous day</div>
+            </div>
+            <div class="sa-stepper" data-step="1" data-min="1">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="saNplRiseCount" min="1" step="1" inputmode="numeric">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em data-i18n="admin.smartAlerts.accountsUnit">accounts</em>
+            </div>
+          </div>
+        </div>
+
+        <!-- PREVIEW / SEND — POST /api/admin/smart-alerts/run -->
+        <div class="sa-preview-section">
+        <div class="adm-card-label sa-section-label">
+          <span class="adm-ico adm-ico-eye" aria-hidden="true"></span>
+          <span data-i18n="admin.smartAlerts.previewLabel">Preview Alerts</span>
+        </div>
+
+        <p class="adm-modal-message" data-i18n="admin.smartAlerts.previewExplain">
+          See which alerts the saved thresholds raise and who would receive them. Nothing is sent until you press Send Now.
+        </p>
+
+        <label class="adm-cleanup-field">
+          <span data-i18n="admin.smartAlerts.date">Snapshot date (blank = latest)</span>
+          <input type="date" id="saDate" class="sa-date">
+        </label>
+
+        <div class="adm-modal-footer sa-actions sa-actions-start">
+          <button type="button" class="adm-btn" id="saBtnPreview">
+            <span class="adm-ico adm-ico-eye" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.preview">Preview</span>
+          </button>
+          <button type="button" class="adm-btn adm-btn-primary" id="saBtnSend" disabled>
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.sendNow">Send Now</span>
+          </button>
+        </div>
+
+        <div id="saResult" hidden>
+          <p class="sa-compare" id="saCompare"></p>
+          <div class="sa-kpis">
+            <div class="sa-kpi"><b id="saKpiBranch">0</b><span data-i18n="admin.smartAlerts.kpiBranch">Branch alerts</span></div>
+            <div class="sa-kpi"><b id="saKpiOfficer">0</b><span data-i18n="admin.smartAlerts.kpiOfficer">CO alerts</span></div>
+            <div class="sa-kpi"><b id="saKpiRecipients">0</b><span data-i18n="admin.smartAlerts.kpiRecipients">Recipients</span></div>
+          </div>
+
+          <div id="saAlertsWrap">
+            <h3 class="sa-sub" data-i18n="admin.smartAlerts.alertsTitle">Alerts</h3>
+            <div class="sa-table-wrap">
+              <table class="adm-table sa-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="admin.smartAlerts.colWho">Branch / CO</th>
+                    <th data-i18n="admin.smartAlerts.colRule">Rule</th>
+                    <th data-i18n="admin.smartAlerts.colChange">Change</th>
+                    <th data-i18n="admin.smartAlerts.colValues">Before → Now</th>
+                  </tr>
+                </thead>
+                <tbody id="saAlertsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="saRecipientsWrap">
+            <h3 class="sa-sub" data-i18n="admin.smartAlerts.recipientsTitle">Recipients &amp; message preview</h3>
+            <div class="sa-recipients" id="saRecipients"></div>
+          </div>
+
+          <p class="sa-empty" id="saEmpty" hidden data-i18n="admin.smartAlerts.noAlerts">No alerts for this date — nothing would be sent.</p>
+        </div>
+      </div>
+      </div>
+
+      <!-- Appears while the thresholds have unsaved changes -->
+      <div class="sa-savebar" id="saSaveBar" hidden>
+        <span data-i18n="admin.smartAlerts.unsaved">Unsaved changes</span>
+        <button type="button" class="adm-btn" id="saBtnUndo" data-i18n="admin.smartAlerts.undo">Undo</button>
+        <button type="button" class="adm-btn adm-btn-primary" id="saBtnSave" data-i18n="admin.smartAlerts.save">Save</button>
+      </div>
+
+      <!-- ========================= -->
+      <!-- MANAGEMENT ALERTS (Portfolio Intelligence page) — -->
+      <!-- GET/PUT /api/admin/credit-intelligence/alert-rules. Shown on the -->
+      <!-- page only (not sent); kept here so every alert rule is set in -->
+      <!-- one place. -->
+      <!-- ========================= -->
+      <div class="adm-card sa-card" id="maCard" data-panel="mgmt">
+        <div class="sa-card-head">
+          <div class="adm-card-label">
+            <span class="adm-ico adm-ico-trend" aria-hidden="true"></span>
+            <span data-i18n="admin.mgmtAlerts.label">Management Alerts — Portfolio Intelligence</span>
+          </div>
+          <button type="button" class="sa-link" id="maBtnDefaults" data-i18n="admin.smartAlerts.resetDefaults">Reset to defaults</button>
+        </div>
+        <p class="adm-modal-message" data-i18n="admin.mgmtAlerts.explain">
+          Shown at the top of Portfolio Intelligence when the page is opened — not sent as notifications. PAR here is NBC Overdue ÷ Loan Outstanding; the daily Smart Alerts above use PAR (T24).
+        </p>
+        <div class="sa-rule-list">
+          <div class="sa-rule-row">
+            <div class="sa-rule-ico sa-npl" aria-hidden="true"><span class="ui-ico ui-ico-trend-up"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.mgmtAlerts.nplRise">NPL ratio rise</div>
+              <div class="sa-rule-hint" data-i18n="admin.mgmtAlerts.vsCompare">vs the “Compare with” day</div>
+            </div>
+            <div class="sa-stepper" data-step="0.05" data-min="0.05">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="maNplRise" min="0.05" step="0.05" inputmode="decimal">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em data-i18n="admin.mgmtAlerts.pts">pts</em>
+            </div>
+          </div>
+          <div class="sa-rule-row">
+            <div class="sa-rule-ico sa-par" aria-hidden="true"><span class="ui-ico ui-ico-trend-up"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.mgmtAlerts.parRise">PAR (NBC Overdue) rise</div>
+              <div class="sa-rule-hint" data-i18n="admin.mgmtAlerts.vsCompare">vs the “Compare with” day</div>
+            </div>
+            <div class="sa-stepper" data-step="0.05" data-min="0.05">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="maParRise" min="0.05" step="0.05" inputmode="decimal">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em data-i18n="admin.mgmtAlerts.pts">pts</em>
+            </div>
+          </div>
+          <div class="sa-rule-row">
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-alert"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.mgmtAlerts.branchMultiple">Branch NPL ratio</div>
+              <div class="sa-rule-hint" data-i18n="admin.mgmtAlerts.branchMultipleHint">times the portfolio's NPL ratio</div>
+            </div>
+            <div class="sa-stepper" data-step="0.1" data-min="1">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="maBranchMultiple" min="1" step="0.1" inputmode="decimal">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em>×</em>
+            </div>
+          </div>
+          <div class="sa-rule-row">
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-plus"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.mgmtAlerts.branchGap">… and above the portfolio by at least</div>
+              <div class="sa-rule-hint" data-i18n="admin.mgmtAlerts.branchGapHint">percentage points</div>
+            </div>
+            <div class="sa-stepper" data-step="0.1" data-min="0">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="maBranchGap" min="0" step="0.1" inputmode="decimal">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em data-i18n="admin.mgmtAlerts.pts">pts</em>
+            </div>
+          </div>
+          <div class="sa-rule-row">
+            <div class="sa-rule-ico sa-npl" aria-hidden="true"><span class="ui-ico ui-ico-clock"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.mgmtAlerts.stale">Data outdated</div>
+              <div class="sa-rule-hint" data-i18n="admin.mgmtAlerts.staleHint">OS older than this many business days</div>
+            </div>
+            <div class="sa-stepper" data-step="1" data-min="0">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="maStale" min="0" step="1" inputmode="decimal">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em data-i18n="admin.mgmtAlerts.days">days</em>
+            </div>
+          </div>
+        </div>
+        <div class="adm-modal-footer sa-actions">
+          <button type="button" class="adm-btn adm-btn-primary" id="maBtnSave" disabled data-i18n="admin.smartAlerts.save">Save</button>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- OFFICER REMINDERS (09:00 / 15:00) — GET/PUT -->
+      <!-- /api/admin/officer-reminders/settings, POST .../run -->
+      <!-- ========================= -->
+      <div class="adm-card sa-card" data-panel="or">
+        <div class="sa-card-head">
+          <div class="adm-card-label">
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.officerReminders.label">Officer Reminders</span>
+          </div>
+          <button type="button" class="adm-toggle-switch" id="orToggle" role="switch" aria-checked="false">
+            <span class="adm-toggle-knob"></span>
+          </button>
+        </div>
+
+        <p class="adm-modal-message" data-i18n="admin.officerReminders.explain">
+          Every working day (Monday–Friday, public holidays skipped) at 9:00 and 15:00, each Credit Officer / FSRO (not in Stop Disburse) is told what is still waiting in Daily Arrears; branch managers and Admin get their officers' list.
+        </p>
+        <div class="sa-rule-list">
+          <div class="sa-rule-row sa-time-row" id="orTimeRow" hidden>
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-clock"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.sendTime.label">Send time</div>
+              <div class="sa-rule-hint" data-i18n="admin.sendTime.hintWorkDay">once a working day (Monday–Friday, public holidays skipped)</div>
+            </div>
+            <div class="sa-time-ctl">
+              <input type="time" class="sa-time" id="orTime" step="300" aria-label="Send time">
+            </div>
+          </div>
+        </div>
+        <ul class="or-rules">
+          <li><b class="or-ico or-ico-unfilled" aria-hidden="true"><span class="ui-ico ui-ico-edit"></span></b><span data-i18n="admin.officerReminders.ruleUnfilled">Unfilled Reason Arrear (arrear T24)</span></li>
+          <li><b class="or-ico or-ico-expired" aria-hidden="true"><span class="ui-ico ui-ico-clock"></span></b><span data-i18n="admin.officerReminders.ruleExpired">Expired promise to pay</span></li>
+          <li><b class="or-ico or-ico-outarea" aria-hidden="true"><span class="ui-ico ui-ico-pin"></span></b><span data-i18n="admin.officerReminders.ruleOutArea">Out of Area arrears still NoCoRespone</span></li>
+        </ul>
+        <p class="sa-compare" id="orLastRun"></p>
+
+        <div class="adm-modal-footer sa-actions sa-actions-start">
+          <button type="button" class="adm-btn" id="orBtnPreview">
+            <span class="adm-ico adm-ico-eye" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.preview">Preview</span>
+          </button>
+          <button type="button" class="adm-btn adm-btn-primary" id="orBtnSend" disabled>
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.sendNow">Send Now</span>
+          </button>
+        </div>
+
+        <div id="orResult" hidden>
+          <div class="sa-kpis or-kpis">
+            <div class="sa-kpi"><b id="orKpiOfficers">0</b><span data-i18n="admin.officerReminders.kpiOfficers">Officers</span></div>
+            <div class="sa-kpi"><b id="orKpiUnfilled">0</b><span data-i18n="admin.officerReminders.kpiUnfilled">Unfilled reasons</span></div>
+            <div class="sa-kpi"><b id="orKpiExpired">0</b><span data-i18n="admin.officerReminders.kpiExpired">Expired promises</span></div>
+            <div class="sa-kpi"><b id="orKpiOutArea">0</b><span data-i18n="admin.officerReminders.kpiOutArea">NoCoRespone</span></div>
+          </div>
+          <div id="orTableWrap" class="sa-table-wrap">
+            <table class="adm-table sa-table">
+              <thead>
+                <tr>
+                  <th data-i18n="admin.officerReminders.colOfficer">Officer</th>
+                  <th data-i18n="admin.officerReminders.colUnfilled">Unfilled</th>
+                  <th data-i18n="admin.officerReminders.colExpired">Expired</th>
+                  <th data-i18n="admin.officerReminders.colOutArea">NoCoRespone</th>
+                </tr>
+              </thead>
+              <tbody id="orBody"></tbody>
+            </table>
+          </div>
+          <h3 class="sa-sub" id="orRecipientsTitle" data-i18n="admin.smartAlerts.recipientsTitle">Recipients &amp; message preview</h3>
+          <div class="sa-recipients" id="orRecipients"></div>
+          <p class="sa-empty" id="orEmpty" hidden data-i18n="admin.officerReminders.none">Nothing waiting — no reminder would be sent.</p>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- LOAN COMPLETED (after an OS upload) — GET/PUT -->
+      <!-- /api/admin/loan-completed-alert, POST .../send (06/12/2026) -->
+      <!-- ========================= -->
+      <div class="adm-card sa-card" data-panel="or" id="lcaCard">
+        <div class="sa-card-head">
+          <div class="adm-card-label">
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.loanCompletedAlert.label">Loan Completed</span>
+          </div>
+          <button type="button" class="adm-toggle-switch" id="lcaToggle" role="switch" aria-checked="false">
+            <span class="adm-toggle-knob"></span>
+          </button>
+        </div>
+        <p class="adm-modal-message" data-i18n="admin.loanCompletedAlert.explain">After each OS upload, the new OS is compared with the previous one. Each Credit Officer / FSRO is told which of their loans (owner or area) completed; branch managers get their branch and Admin gets all.</p>
+        <div class="sa-rule-list">
+          <div class="sa-rule-row sa-time-row" id="lcaTimeRow" hidden>
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-clock"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.sendTime.label">Send time</div>
+              <div class="sa-rule-hint" data-i18n="admin.sendTime.hintGather">"At a time": the OS uploads since the last send go together, once a day</div>
+            </div>
+            <div class="sa-time-ctl">
+              <div class="sa-seg sa-seg-when" id="lcaWhen" role="radiogroup">
+                <button type="button" data-when="time" role="radio" data-i18n="admin.sendTime.atTime">At a time</button>
+                <button type="button" data-when="afterOs" role="radio" data-i18n="admin.maturityAlert.whenAfterOs">After OS upload</button>
+              </div>
+              <input type="time" class="sa-time" id="lcaTime" step="300" aria-label="Send time">
+            </div>
+          </div>
+        </div>
+        <p class="sa-compare" id="lcaLastRun"></p>
+        <div class="adm-modal-footer sa-actions sa-actions-start">
+          <button type="button" class="adm-btn" id="lcaBtnPreview">
+            <span class="adm-ico adm-ico-eye" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.preview">Preview</span>
+          </button>
+          <button type="button" class="adm-btn adm-btn-primary" id="lcaBtnSend" disabled>
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.sendNow">Send Now</span>
+          </button>
+          <button type="button" class="adm-btn" id="lcaBtnCompare">
+            <span class="adm-ico adm-ico-refresh" aria-hidden="true"></span>
+            <span data-i18n="admin.loanCompletedAlert.compare">Compare OS now</span>
+          </button>
+        </div>
+        <div id="lcaResult" hidden>
+          <div class="sa-kpis or-kpis">
+            <div class="sa-kpi"><b id="lcaKpiOfficers">0</b><span data-i18n="admin.officerReminders.kpiOfficers">Officers</span></div>
+            <div class="sa-kpi"><b id="lcaKpiLoans">0</b><span data-i18n="admin.loanCompletedAlert.kpiLoans">Loans completed</span></div>
+            <div class="sa-kpi"><b id="lcaKpiPaid">0</b><span data-i18n="admin.loanCompletedAlert.kpiPaid">Paid off</span></div>
+            <div class="sa-kpi"><b id="lcaKpiPaidValue">$0</b><span data-i18n="admin.loanCompletedAlert.kpiPaidValue">Paid off (last OS)</span></div>
+            <div class="sa-kpi"><b id="lcaKpiRenew">0</b><span data-i18n="admin.loanCompletedAlert.kpiRenew">Renew</span></div>
+            <div class="sa-kpi"><b id="lcaKpiWo">0</b><span data-i18n="admin.loanCompletedAlert.kpiWo">Written off</span></div>
+          </div>
+          <div id="lcaTableWrap" class="sa-table-wrap">
+            <table class="adm-table sa-table">
+              <thead>
+                <tr>
+                  <th data-i18n="admin.officerReminders.colOfficer">Officer</th>
+                  <th data-i18n="admin.loanCompletedAlert.colLoans">Loans</th>
+                  <th data-i18n="admin.loanCompletedAlert.colPaidValue">Paid off (last OS)</th>
+                  <th data-i18n="admin.loanCompletedAlert.colRenew">Renew</th>
+                  <th data-i18n="admin.loanCompletedAlert.colWo">Written off</th>
+                </tr>
+              </thead>
+              <tbody id="lcaBody"></tbody>
+            </table>
+          </div>
+          <h3 class="sa-sub" id="lcaRecipientsTitle" data-i18n="admin.smartAlerts.recipientsTitle">Recipients &amp; message preview</h3>
+          <div class="sa-recipients" id="lcaRecipients"></div>
+          <p class="sa-empty" id="lcaEmpty" hidden data-i18n="admin.loanCompletedAlert.none">No completed loans in the last OS comparison.</p>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- PROJECT COMPLETION (before the maturity date, at the admin's time) — GET/PUT -->
+      <!-- /api/admin/maturity-alert, POST .../send (13/12/2026) -->
+      <!-- ========================= -->
+      <div class="adm-card sa-card" data-panel="or" id="mtaCard">
+        <div class="sa-card-head">
+          <div class="adm-card-label">
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.maturityAlert.label">Project Completion — before the maturity date</span>
+          </div>
+          <button type="button" class="adm-toggle-switch" id="mtaToggle" role="switch" aria-checked="false">
+            <span class="adm-toggle-knob"></span>
+          </button>
+        </div>
+        <p class="adm-modal-message" data-i18n="admin.maturityAlert.explain">Once a day (at the send time below) each Credit Officer / FSRO is told which of their loans (owner or area) reach the maturity date within the days below; branch managers get their branch and Admin gets all.</p>
+        <div class="sa-rule-list">
+          <!-- When (owner, 13/12/2026): 07:30 every morning, or after the day's first OS upload -->
+          <div class="sa-rule-row sa-time-row" id="mtaWhenRow" hidden>
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-clock"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.maturityAlert.when">Send time</div>
+              <div class="sa-rule-hint" data-i18n="admin.maturityAlert.whenHint">once a day</div>
+            </div>
+            <div class="sa-time-ctl">
+              <div class="sa-seg sa-seg-when" id="mtaWhen" role="radiogroup">
+                <button type="button" data-when="morning" role="radio" data-i18n="admin.sendTime.atTime">At a time</button>
+                <button type="button" data-when="afterOs" role="radio" data-i18n="admin.maturityAlert.whenAfterOs">After OS upload</button>
+              </div>
+              <input type="time" class="sa-time" id="mtaTime" step="300" aria-label="Send time">
+            </div>
+          </div>
+          <div class="sa-rule-row">
+            <div class="sa-rule-ico sa-npl" aria-hidden="true"><span class="ui-ico ui-ico-calendar"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.maturityAlert.days">Days before maturity</div>
+              <div class="sa-rule-hint" data-i18n="admin.maturityAlert.daysHint">loans maturing from today to this many days ahead (1–30)</div>
+            </div>
+            <div class="sa-stepper" id="mtaStepper" data-step="1" data-min="1">
+              <button type="button" class="sa-step" data-dir="-1" aria-label="−">−</button>
+              <input type="number" id="mtaDays" min="1" max="30" step="1" inputmode="numeric">
+              <button type="button" class="sa-step" data-dir="1" aria-label="+">+</button>
+              <em data-i18n="admin.maturityAlert.daysUnit">days</em>
+            </div>
+          </div>
+          <!-- Only some Product Types / Loan Classes (owner, 13/12/2026): none picked = all -->
+          <div class="sa-rule-row" id="mtaProductsRow" hidden>
+            <div class="sa-rule-ico sa-par" aria-hidden="true"><span class="ui-ico ui-ico-package"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.maturityAlert.products">Product Type</div>
+              <div class="sa-rule-hint" data-i18n="admin.maturityAlert.pickHint">tap to pick; none picked = all</div>
+            </div>
+            <div class="sa-pickbox">
+              <button type="button" class="sa-pick-btn" id="mtaProductsBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mtaProductsPop"><span class="sa-pick-val" id="mtaProductsVal">-</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="sa-pick-pop" id="mtaProductsPop" role="dialog" aria-label="Product Type" hidden>
+                <div class="sa-pick-head"><b data-i18n="admin.maturityAlert.products">Product Type</b><button type="button" class="sa-link" data-pick-all data-i18n="admin.maturityAlert.pickAll">All</button><button type="button" class="adm-btn adm-btn-primary sa-pick-done" data-pick-done data-i18n="admin.sendTime.done">Done</button></div>
+                <div class="sa-pick-list" id="mtaProducts"></div>
+              </div>
+            </div>
+          </div>
+          <div class="sa-rule-row" id="mtaClassesRow" hidden>
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-alert"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.maturityAlert.classes">Loan Class</div>
+              <div class="sa-rule-hint" data-i18n="admin.maturityAlert.pickHint">tap to pick; none picked = all</div>
+            </div>
+            <div class="sa-pickbox">
+              <button type="button" class="sa-pick-btn" id="mtaClassesBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mtaClassesPop"><span class="sa-pick-val" id="mtaClassesVal">-</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="sa-pick-pop" id="mtaClassesPop" role="dialog" aria-label="Loan Class" hidden>
+                <div class="sa-pick-head"><b data-i18n="admin.maturityAlert.classes">Loan Class</b><button type="button" class="sa-link" data-pick-all data-i18n="admin.maturityAlert.pickAll">All</button><button type="button" class="adm-btn adm-btn-primary sa-pick-done" data-pick-done data-i18n="admin.sendTime.done">Done</button></div>
+                <div class="sa-pick-list" id="mtaClasses"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="sa-compare" id="mtaLastRun"></p>
+        <div class="adm-modal-footer sa-actions sa-actions-start">
+          <button type="button" class="adm-btn" id="mtaBtnPreview">
+            <span class="adm-ico adm-ico-eye" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.preview">Preview</span>
+          </button>
+          <button type="button" class="adm-btn adm-btn-primary" id="mtaBtnSend" disabled>
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.sendNow">Send Now</span>
+          </button>
+        </div>
+        <div id="mtaResult" hidden>
+          <div class="sa-kpis or-kpis">
+            <div class="sa-kpi"><b id="mtaKpiOfficers">0</b><span data-i18n="admin.officerReminders.kpiOfficers">Officers</span></div>
+            <div class="sa-kpi"><b id="mtaKpiLoans">0</b><span data-i18n="admin.maturityAlert.kpiLoans">Loans maturing</span></div>
+            <div class="sa-kpi"><b id="mtaKpiToday">0</b><span data-i18n="admin.maturityAlert.kpiToday">Today</span></div>
+            <div class="sa-kpi"><b id="mtaKpiOs">$0</b><span data-i18n="admin.maturityAlert.kpiOs">OS (USD)</span></div>
+          </div>
+          <div id="mtaTableWrap" class="sa-table-wrap">
+            <table class="adm-table sa-table">
+              <thead>
+                <tr>
+                  <th data-i18n="admin.officerReminders.colOfficer">Officer</th>
+                  <th data-i18n="admin.maturityAlert.colLoans">Loans</th>
+                  <th data-i18n="admin.maturityAlert.colSize">Loan size</th>
+                  <th data-i18n="admin.maturityAlert.colOs">OS</th>
+                </tr>
+              </thead>
+              <tbody id="mtaBody"></tbody>
+            </table>
+          </div>
+          <h3 class="sa-sub" id="mtaRecipientsTitle" data-i18n="admin.smartAlerts.recipientsTitle">Recipients &amp; message preview</h3>
+          <div class="sa-recipients" id="mtaRecipients"></div>
+          <p class="sa-empty" id="mtaEmpty" hidden></p>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- LGs LOANS (after an OS upload, or at a time) — GET/PUT -->
+      <!-- /api/admin/lgs-alert, POST .../send (13/12/2026) -->
+      <!-- ========================= -->
+      <div class="adm-card sa-card sa-needs-server" data-panel="or" id="lgaCard">
+        <div class="sa-card-head">
+          <div class="adm-card-label">
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.lgsAlert.label">LGs Loans</span>
+          </div>
+          <button type="button" class="adm-toggle-switch" id="lgaToggle" role="switch" aria-checked="false">
+            <span class="adm-toggle-knob"></span>
+          </button>
+        </div>
+        <p class="adm-modal-message" data-i18n="admin.lgsAlert.explain">Every user is told how many loans disbursed this month sit inside the LGs limit and how many are already refinanced (Master Data → LGs Loans).</p>
+        <div class="sa-rule-list">
+          <div class="sa-rule-row sa-time-row" id="lgaTimeRow">
+            <div class="sa-rule-ico sa-os" aria-hidden="true"><span class="ui-ico ui-ico-clock"></span></div>
+            <div class="sa-rule-body">
+              <div class="sa-rule-name" data-i18n="admin.sendTime.label">Send time</div>
+              <div class="sa-rule-hint" data-i18n="admin.sendTime.hintLatest">"At a time": the latest OS figures, once a day</div>
+            </div>
+            <div class="sa-time-ctl">
+              <div class="sa-seg sa-seg-when" id="lgaWhen" role="radiogroup">
+                <button type="button" data-when="time" role="radio" data-i18n="admin.sendTime.atTime">At a time</button>
+                <button type="button" data-when="afterOs" role="radio" data-i18n="admin.maturityAlert.whenAfterOs">After OS upload</button>
+              </div>
+              <input type="time" class="sa-time" id="lgaTime" step="300" aria-label="Send time">
+            </div>
+          </div>
+        </div>
+        <p class="sa-compare" id="lgaLastRun"></p>
+        <p class="sa-compare" id="lgaPending" hidden></p>
+        <div class="adm-modal-footer sa-actions sa-actions-start">
+          <button type="button" class="adm-btn adm-btn-primary" id="lgaBtnSend">
+            <span class="adm-ico adm-ico-bell" aria-hidden="true"></span>
+            <span data-i18n="admin.smartAlerts.sendNow">Send Now</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- CM PRO AI COMPARISON — GET/PUT /api/admin/assistant/settings -->
+      <!-- What every user's chat cards compare against by default; users -->
+      <!-- can still switch on each card. -->
+      <!-- ========================= -->
+      <div class="adm-card sa-card" data-panel="ai">
+        <div class="adm-card-label">
+          <span class="adm-ico adm-ico-trend" aria-hidden="true"></span>
+          <span data-i18n="admin.smartAlerts.compareLabel">CM Pro AI — Default Comparison</span>
+        </div>
+
+        <p class="adm-modal-message" data-i18n="admin.smartAlerts.compareExplain">
+          What the Home chat compares figures against. Users can still switch on each card.
+        </p>
+
+        <div class="sa-compare-modes" id="saCompareModes" role="radiogroup">
+          <label class="sa-mode"><input type="radio" name="saCompare" value="prev"><span><b data-i18n="admin.smartAlerts.cmpPrev">Previous day</b><em data-i18n="admin.smartAlerts.cmpPrevHint">The snapshot before the latest one</em></span></label>
+          <label class="sa-mode"><input type="radio" name="saCompare" value="month"><span><b data-i18n="admin.smartAlerts.cmpMonth">End of last month</b><em data-i18n="admin.smartAlerts.cmpMonthHint">Last business day of the previous month</em></span></label>
+          <label class="sa-mode"><input type="radio" name="saCompare" value="year"><span><b data-i18n="admin.smartAlerts.cmpYear">End of last year</b><em data-i18n="admin.smartAlerts.cmpYearHint">Year to date</em></span></label>
+          <label class="sa-mode"><input type="radio" name="saCompare" value="date"><span><b data-i18n="admin.smartAlerts.cmpDate">A fixed date</b><em data-i18n="admin.smartAlerts.cmpDateHint">The last snapshot on or before it</em></span>
+            <input type="date" id="saCompareDate" class="sa-mode-date"></label>
+        </div>
+
+        <div class="adm-modal-footer sa-actions">
+          <button type="button" class="adm-btn adm-btn-primary" id="saBtnSaveCompare" disabled data-i18n="admin.smartAlerts.save">Save</button>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+</div>
+
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/admin.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/logout.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-ui.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-nav.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-smartalerts.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-smartalerts-tabs.js"></script>
+
+</body>
+</html>

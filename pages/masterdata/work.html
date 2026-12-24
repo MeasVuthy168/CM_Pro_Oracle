@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>Work to complete</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/masterdata.css">
+
+<!-- The editor's own styles (.oa-*, .reason-*) live with Daily Arrears,
+     where the same editor also opens as a modal. -->
+<link
+rel="stylesheet"
+href="../../assets/css/arrears.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/outarea.css">
+
+<!-- Computers: the PC styles shared with List Location -->
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/location.css">
+
+
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/work.css">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/global-splash.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/loading.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body>
+
+<div id="offlineBanner" data-i18n="common.offline">
+No Internet Connection
+</div>
+
+<div id="topbar-container"></div>
+
+<div class="page-container">
+
+<!-- Computers: one toolbar row (work.js wkPlace moves the search,
+     Refresh and Copy report here; phones keep them in place) -->
+<div class="wk-pcbar" id="wkPcBar" hidden>
+  <div class="wk-pcbar-l"></div>
+  <div class="wk-pcbar-r">
+    <!-- Daily Arrears (owner 21/12/2026), as the link on the phone -->
+    <a id="wkPcArrears" class="wk-pcbtn" href="/CM_Pro_Oracle/pages/arrears/index.html">
+      <span class="ui-ico ui-ico-alert" aria-hidden="true"></span>
+      <span data-i18n="work.pc.dailyArrears">ឥណទានយឺតយ៉ាវ</span>
+    </a>
+    <!-- every submitted reason (admin only, as the link on the phone) -->
+    <a id="wkPcRecords" class="wk-pcbtn" href="/CM_Pro_Oracle/pages/masterdata/reasons.html" hidden>
+      <span class="ui-ico ui-ico-clipboard" aria-hidden="true"></span>
+      <span data-i18n="work.pc.records">Reason បានបញ្ចូល</span>
+    </a>
+    <button type="button" id="wkPcExcel" class="wk-pcbtn">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><rect x="2.5" y="2.5" width="11" height="15" rx="1" fill="none" stroke="currentColor"/><path d="M5 6.5h6M5 9.5h6M5 12.5h4" stroke="currentColor" opacity=".45"/><rect x="9" y="8" width="9" height="9" rx="1.5" fill="#1E7B45"/><path d="M11.4 10.4l4 4M15.4 10.4l-4 4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span data-i18n="work.pc.exportExcel">នាំចេញ Excel</span>
+    </button>
+  </div>
+</div>
+
+<!-- Summary: the four counts are also the list's tabs (tap one), plus
+     Copy report (for Telegram) and reload -->
+<section class="oa-page-hero">
+  <!-- computers: the total and the data date as a small card on top of the
+       left pane (owner 18/12/2026; the phone has them in .oa-ph-top) -->
+  <div class="wk-asof" aria-live="polite">
+    <b class="wk-asof-n" id="wkAsOfN">-</b>
+    <span class="wk-asof-t"><b data-i18n="work.ldTotal">LD សរុប</b><span><span class="ui-ico ui-ico-clock wk-asof-ico" aria-hidden="true"></span><span class="wk-asof-lbl" data-i18n="masterdata.outArea.dataAt">ទិន្នន័យចុងក្រោយ</span> <span id="wkAsOfAt">-</span></span></span>
+  </div>
+  <div class="oa-ph-top">
+    <span class="oa-ph-ico"><span class="ui-ico ui-ico-clipboard" aria-hidden="true"></span></span>
+    <div class="oa-ph-text">
+      <div class="oa-ph-title" data-i18n="work.heroTitle">Reason Arrear — ការងារត្រូវបំពេញ</div>
+      <div class="oa-ph-sub"><span data-i18n="masterdata.outArea.dataAt">ទិន្នន័យចុងក្រោយ</span> <span id="wkUpdated">-</span><span class="wk-total" id="wkTotal"></span></div>
+    </div>
+    <button type="button" id="btnWkCopy" class="oa-ph-refresh wk-copy" aria-label="Copy report" data-i18n-aria-label="work.copyReport"><span class="ui-ico ui-ico-copy" aria-hidden="true"></span></button>
+    <button type="button" id="btnWkRefresh" class="oa-ph-refresh" aria-label="Refresh" data-i18n-aria-label="common.refresh"><span class="ui-ico ui-ico-refresh" aria-hidden="true"></span></button>
+  </div>
+  <div class="oa-ph-stats wk-tiles" role="tablist">
+    <!-- Not filled yet, one tile per reason field (layout v2) -->
+    <button type="button" class="oa-ph-stat wk-tile wk-tile-unfilled active" data-wk-tab="unOccLoan" role="tab"><span class="ui-ico ui-ico-edit wk-tile-ico" aria-hidden="true"></span><b id="wkCount-unOccLoan">-</b><span class="wk-tile-label"><small class="wk-tile-pre" data-i18n="work.tabUnfilled">មិនទាន់បំពេញ</small> <span data-i18n="arrears.reasonOccLoanLabel">មុខរបរពេលខ្ចី</span></span><span class="wk-tile-prog"><span class="wk-tile-bar"><span class="wk-tile-fill" id="wkBar-unOccLoan"></span></span><small class="wk-tile-pct" id="wkPct-unOccLoan"></small></span></button>
+    <button type="button" class="oa-ph-stat wk-tile wk-tile-unfilled" data-wk-tab="unOccNow" role="tab"><span class="ui-ico ui-ico-edit wk-tile-ico" aria-hidden="true"></span><b id="wkCount-unOccNow">-</b><span class="wk-tile-label"><small class="wk-tile-pre" data-i18n="work.tabUnfilled">មិនទាន់បំពេញ</small> <span data-i18n="arrears.reasonOccNowLabel">មុខរបរបច្ចុប្បន្ន</span></span><span class="wk-tile-prog"><span class="wk-tile-bar"><span class="wk-tile-fill" id="wkBar-unOccNow"></span></span><small class="wk-tile-pct" id="wkPct-unOccNow"></small></span></button>
+    <button type="button" class="oa-ph-stat wk-tile wk-tile-unfilled" data-wk-tab="unPurpose" role="tab"><span class="ui-ico ui-ico-edit wk-tile-ico" aria-hidden="true"></span><b id="wkCount-unPurpose">-</b><span class="wk-tile-label"><small class="wk-tile-pre" data-i18n="work.tabUnfilled">មិនទាន់បំពេញ</small> <span data-i18n="work.tilePurpose">គោលបំណង</span></span><span class="wk-tile-prog"><span class="wk-tile-bar"><span class="wk-tile-fill" id="wkBar-unPurpose"></span></span><small class="wk-tile-pct" id="wkPct-unPurpose"></small></span></button>
+    <button type="button" class="oa-ph-stat wk-tile wk-tile-unfilled" data-wk-tab="unReason" role="tab"><span class="ui-ico ui-ico-edit wk-tile-ico" aria-hidden="true"></span><b id="wkCount-unReason">-</b><span class="wk-tile-label"><small class="wk-tile-pre" data-i18n="work.tabUnfilled">មិនទាន់បំពេញ</small> <span data-i18n="arrears.reasonReasonLabel">មូលហេតុ</span></span><span class="wk-tile-prog"><span class="wk-tile-bar"><span class="wk-tile-fill" id="wkBar-unReason"></span></span><small class="wk-tile-pct" id="wkPct-unReason"></small></span></button>
+    <button type="button" class="oa-ph-stat wk-tile wk-tile-unfilled" data-wk-tab="unSolution" role="tab"><span class="ui-ico ui-ico-edit wk-tile-ico" aria-hidden="true"></span><b id="wkCount-unSolution">-</b><span class="wk-tile-label"><small class="wk-tile-pre" data-i18n="work.tabUnfilled">មិនទាន់បំពេញ</small> <span data-i18n="arrears.reasonSolutionOnlyLabel">ដំណោះស្រាយ</span></span><span class="wk-tile-prog"><span class="wk-tile-bar"><span class="wk-tile-fill" id="wkBar-unSolution"></span></span><small class="wk-tile-pct" id="wkPct-unSolution"></small></span></button>
+    <button type="button" class="oa-ph-stat wk-tile wk-tile-expired" data-wk-tab="expired" role="tab"><span class="ui-ico ui-ico-clock wk-tile-ico" aria-hidden="true"></span><b id="wkCount-expired">-</b><span data-i18n="work.tabExpired">ផុតកំណត់ថ្ងៃសន្យាសង</span></button>
+    <button type="button" class="oa-ph-stat wk-tile wk-tile-today" data-wk-tab="today" role="tab"><span class="ui-ico ui-ico-calendar wk-tile-ico" aria-hidden="true"></span><b id="wkCount-today">-</b><span data-i18n="work.tabToday">សន្យាថ្ងៃនេះ</span></button>
+  </div>
+  <a class="md-go-arrears" href="/CM_Pro_Oracle/pages/arrears/index.html">
+    <img src="/CM_Pro_Oracle/assets/icons/menu/daily-arrears.png" alt="" aria-hidden="true">
+    <span data-i18n="dashboard.dailyArrears">ឥណទានយឺតយ៉ាវប្រចាំថ្ងៃ</span>
+    <span class="md-go-chev" aria-hidden="true">›</span>
+  </a>
+  <!-- Every submitted reason, not only today's arrears (admin only) -->
+  <a class="md-go-arrears md-go-records" id="wkGoRecords" href="/CM_Pro_Oracle/pages/masterdata/reasons.html" hidden>
+    <span class="md-go-records-ico"><span class="ui-ico ui-ico-clipboard" aria-hidden="true"></span></span>
+    <span data-i18n="rr.goLink">បញ្ជី Reason Arrear ដែលបានបញ្ចូល</span>
+    <span class="md-go-chev" aria-hidden="true">›</span>
+  </a>
+</section>
+
+<div id="workCard" class="reason-card noreason-card oa-page">
+
+  <!-- LIST SCREEN -->
+  <div id="wkListScreen">
+
+    <div class="oa-sticky-tools">
+      <div class="oa-search">
+        <span class="ui-ico ui-ico-search oa-search-ico" aria-hidden="true"></span>
+        <input type="search" id="wkSearch" placeholder="ឈ្មោះ / LD / CIF / ភ្នាក់ងារ..." data-i18n-placeholder="work.searchPlaceholder" autocomplete="off" aria-label="ស្វែងរក" data-i18n-aria-label="common.search">
+      </div>
+
+      <!-- Branch / team chips (not for Viewer_Staff, who only has their own) -->
+      <div class="oa-branch-filter" id="wkBranchChips" role="group"></div>
+      <!-- Team chips, with By officer | All clients on the same row (not for Viewer_Staff) -->
+      <div class="wk-filter-row">
+        <div class="oa-branch-filter" id="wkTeamChips" role="group"></div>
+        <div class="wk-viewbar" id="wkViewBar" hidden></div>
+      </div>
+    </div>
+
+    <!-- The officer picked in the "by officer" view -->
+    <div class="wk-officer-bar" id="wkOfficerBar" hidden></div>
+    <div class="reason-subtitle oa-count" id="wkSubtitle">-</div>
+
+    <!-- Saved on this phone, not yet submitted -->
+    <div class="wk-pending" id="wkPending" hidden>
+      <span class="wk-pending-ico"><span class="ui-ico ui-ico-clock" aria-hidden="true"></span></span>
+      <span class="wk-pending-text" id="wkPendingText"></span>
+      <button type="button" id="btnWkSubmitAll" class="wk-pending-btn" data-i18n="work.submitAll">ដាក់ស្នើទាំងអស់</button>
+    </div>
+
+    <div id="wkList" class="oa-list"></div>
+
+
+  </div>
+
+  <!-- DETAIL SCREEN: fill one loan's reason (computers: the right side) -->
+  <div id="wkDetailScreen" style="display:none;">
+
+    <div class="wk-pick-hint" id="wkPickHint" hidden>
+      <span class="ui-ico ui-ico-clipboard" aria-hidden="true"></span>
+      <span data-i18n="work.pc.pickHint">ជ្រើសអតិថិជនពីបញ្ជី ដើម្បីបំពេញ Reason Arrear</span>
+    </div>
+
+    <div class="outarea-sticky-header oa-detail-header">
+      <button type="button" id="btnWkBack" class="oa-back-link"><span class="oa-back-arrow" aria-hidden="true">←</span> <span data-i18n="work.backToList">បញ្ជីការងារ</span> <span id="wkNavPos"></span></button>
+    </div>
+
+    <!-- the loan in one card, as on Daily Arrears; details fold under one line -->
+    <div class="arx-card wk-card">
+      <div class="arx-card-top">
+        <div class="arx-card-who"><div class="oa-hero-name" id="wkName">-</div><div class="oa-hero-sub" id="wkSub">-</div></div>
+        <div class="arx-card-amt" id="wkAmt"></div>
+      </div>
+      <div class="arx-card-tags"><span id="wkTags"></span><span class="wk-status-chip" id="wkStatusChip"></span></div>
+      <div class="arx-fold" id="wkFold">
+        <span class="arx-fold-sum" id="wkFoldSum"></span>
+        <span class="arx-fold-title" data-i18n="work.infoTitle">ព័ត៌មានអតិថិជន</span>
+        <button type="button" class="arx-fold-btn" id="wkFoldBtn" aria-controls="wkInfo"></button>
+      </div>
+      <dl class="arx-kv" id="wkInfo"></dl>
+    </div>
+
+    <!-- Reason Arrear layout v2: five fields (the workbook's AJ..AN) -->
+    <div class="reason-group">
+      <label for="reasonOccLoan" data-i18n="arrears.reasonOccLoanLabel">មុខរបរពេលខ្ចី</label>
+      <input type="text" id="reasonOccLoan" placeholder="..." autocomplete="off">
+    </div>
+
+    <div class="reason-group">
+      <label for="reasonOccNow" data-i18n="arrears.reasonOccNowLabel">មុខរបរបច្ចុប្បន្ន</label>
+      <input type="text" id="reasonOccNow" placeholder="..." autocomplete="off">
+    </div>
+
+    <div class="reason-group">
+      <label for="reasonPurpose" data-i18n="arrears.reasonPurposeLabel">គោលបំណងប្រើប្រាស់</label>
+      <input type="text" id="reasonPurpose" placeholder="..." autocomplete="off">
+    </div>
+
+    <div class="reason-group">
+      <label for="reasonReason" data-i18n="arrears.reasonReasonLabel">មូលហេតុ</label>
+      <textarea id="reasonReason" class="reason-text" placeholder="..."></textarea>
+    </div>
+
+    <div class="reason-group">
+      <label for="reasonSolution" data-i18n="arrears.reasonSolutionOnlyLabel">ដំណោះស្រាយ</label>
+      <textarea id="reasonSolution" class="reason-text" placeholder="..."></textarea>
+    </div>
+
+    <div class="reason-group">
+      <label for="reasonAL" data-i18n="arrears.reasonPromiseDateLabel">ថ្ងៃសន្យាសង</label>
+      <input type="date" id="reasonAL">
+    </div>
+
+    <div class="reason-group">
+      <label for="reasonGPS" data-i18n="arrears.reasonGpsLabel">និយាមការ (GPS)</label>
+      <input type="text" id="reasonGPS" placeholder="មិនទាន់កំណត់ទីតាំង" data-i18n-placeholder="arrears.gpsNotSetPlaceholder" inputmode="decimal" autocomplete="off">
+      <div class="reason-gps-row">
+        <button type="button" id="btnGpsHere" class="reason-gps-btn"><span class="ui-ico ui-ico-pin" aria-hidden="true"></span> <span data-i18n="arrears.gpsCurrentBtn">កំណត់ទីតាំងបច្ចុប្បន្ន</span></button>
+        <button type="button" id="btnGpsPick" class="reason-gps-btn"><span class="ui-ico ui-ico-map" aria-hidden="true"></span> <span data-i18n="arrears.gpsPickBtn">ជ្រើសលើផែនទី</span></button>
+        <button type="button" id="btnGpsOpen" class="reason-gps-btn"><span class="ui-ico ui-ico-compass" aria-hidden="true"></span> <span data-i18n="arrears.gpsViewBtn">មើលលើផែនទី</span></button>
+      </div>
+      <div class="reason-gps-hint" id="reasonGpsHint"></div>
+    </div>
+
+    <!-- More than one LD for this CIF: Save writes the same reason to all -->
+    <label class="reason-apply-all" id="reasonApplyAllWrap" hidden>
+      <input type="checkbox" id="reasonApplyAll">
+      <span id="reasonApplyAllText"></span>
+    </label>
+
+    <div class="reason-pending-note" id="reasonPendingNote"></div>
+
+    <div class="wk-required-hint" id="wkRequiredHint" hidden></div>
+
+    <div class="reason-actions oa-actions wk-actions">
+      <button type="button" data-haptic id="btnWkPrev" class="wk-nav-btn" aria-label="ថយក្រោយ" data-i18n-aria-label="arrears.navPrevTitle">‹</button>
+      <button type="button" data-haptic id="btnWkSave" class="wk-save-btn" data-i18n="common.save">រក្សាទុក</button>
+      <button type="button" data-haptic id="btnWkSubmit" class="wk-submit-btn" data-i18n="work.submit">ដាក់ស្នើ</button>
+      <button type="button" data-haptic id="btnWkNext" class="wk-nav-btn" aria-label="បន្ទាប់" data-i18n-aria-label="arrears.navNextTitle">›</button>
+    </div>
+
+  </div>
+
+</div>
+
+</div>
+
+
+
+<!-- Map picker (assets/js/reason-kit.js) -->
+<div id="mapBackdrop" class="map-backdrop">
+<div id="mapCard" class="map-card">
+
+<div class="map-head">
+<span class="map-title" data-i18n="arrears.mapTitle">ជ្រើសទីតាំងលើផែនទី</span>
+<div class="map-modes">
+<button type="button" class="map-mode-btn active" data-mode="street" data-i18n="arrears.mapModeStreet">ផែនទី</button>
+<button type="button" class="map-mode-btn" data-mode="satellite" data-i18n="arrears.mapModeSatellite">ផ្កាយរណប</button>
+</div>
+<button type="button" id="btnMapClose" class="map-close" aria-label="បិទ" data-i18n-aria-label="common.close">✕</button>
+</div>
+
+<div id="mapCanvas" class="map-canvas"></div>
+
+<div class="map-hint" data-i18n="arrears.mapHint">ចុចលើផែនទីដើម្បីកំណត់ទីតាំង</div>
+
+<div class="map-foot">
+<span class="map-coords" id="mapCoords">-</span>
+<div class="map-foot-actions">
+<button type="button" id="btnMapHere" class="map-btn"><span class="ui-ico ui-ico-pin" aria-hidden="true"></span> <span data-i18n="arrears.mapMyLocation">ទីតាំងខ្ញុំ</span></button>
+<button type="button" id="btnMapConfirm" class="map-btn map-btn-primary" data-i18n="common.ok">យល់ព្រម</button>
+</div>
+</div>
+
+</div>
+</div>
+
+<div id="bottomnav-container"></div>
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/features.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/masterdata.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/ribbon.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/grid.js"></script>
+<script src="/CM_Pro_Oracle/shared/loading.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/global-splash.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/notification-badge.js"></script>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="../../assets/js/reason-kit.js"></script>
+<script src="../../assets/js/masterdata/work.js"></script>
+
+</body>
+
+</html>

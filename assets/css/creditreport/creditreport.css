@@ -1,0 +1,525 @@
+:root{
+    --cr-page-bg:#F5F7FA;
+    --cr-card-bg:#FFFFFF;
+    --cr-border:#E2E6ED;
+    --cr-text:#1C2333;
+    --cr-text-muted:#6B7280;
+    --cr-shadow:0 4px 14px rgba(0,0,0,.08);
+    --cr-navy:#1A2E57;
+    --cr-navy-dark:#0E1B3C;
+    --cr-gold:#D4AF37;
+    --cr-gold-light:#FFD700;
+}
+
+[data-theme="dark"]{
+    --cr-page-bg:#0B1220;
+    --cr-card-bg:#131C2E;
+    --cr-border:#223055;
+    --cr-text:#EAF0FF;
+    --cr-text-muted:#8FA0C7;
+    --cr-shadow:0 2px 14px rgba(0,0,0,.4);
+    --cr-navy-dark:#FFD700;
+}
+
+/* GOLD THEME — its own warm page/card background, not just a
+   border/accent swap. */
+[data-theme="gold"]{
+    --cr-page-bg:#FFF8E7;
+    --cr-card-bg:#FFFDF6;
+    --cr-navy:#8A5A00;
+    --cr-navy-dark:#6B4500;
+    --cr-gold:#D4AF37;
+    --cr-gold-light:#FFD700;
+    --cr-border:#C9971F;
+}
+
+/* DARK GRAY THEME — flat neutral dark, a subtle neutral border, not the loud accent-colored outline other themes use. */
+[data-theme="darkgray"]{
+    --cr-page-bg:#2B2E33;
+    --cr-card-bg:#363A41;
+    --cr-border:#474C55;
+    --cr-text:#F0F1F3;
+    --cr-text-muted:#A9AEB6;
+    --cr-shadow:0 4px 14px rgba(0,0,0,.35);
+    --cr-navy:#D8DAE0;
+    --cr-navy-dark:#D8DAE0;
+    --cr-gold:#D8DAE0;
+    --cr-gold-light:#E8EAED;
+}
+
+*{ box-sizing:border-box; }
+
+.page-container{
+    width:100%;
+    padding:16px 0;
+    padding-bottom:90px;
+    background:var(--cr-page-bg);
+    min-height:100vh;
+    font-family:'KRASAR', sans-serif;
+    color:var(--cr-text);
+}
+
+.cr-hub-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+}
+
+.cr-hub-card{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:var(--cr-card-bg);
+    border:1px solid var(--cr-border);
+    border-radius:14px;
+    padding:16px;
+    box-shadow:var(--cr-shadow);
+    text-decoration:none;
+    color:var(--cr-text);
+    cursor:pointer;
+}
+
+.cr-hub-icon{
+    width:44px;
+    height:44px;
+    flex:0 0 44px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--cr-text);
+}
+/* Inline SVG icons drawn in currentColor, so they follow each theme's
+   own text color (navy/black in light, white in dark). */
+.cr-hub-icon svg{ width:34px; height:34px; display:block; }
+
+.cr-hub-text{ flex:1; min-width:0; }
+.cr-hub-card-title{
+    font-size:14.5px;
+    font-weight:700;
+    color:var(--cr-text);
+}
+.cr-hub-card-sub{
+    font-size:11.5px;
+    color:var(--cr-text-muted);
+    margin-top:2px;
+}
+
+.cr-hub-arrow{
+    color:#E8B400;
+    flex:0 0 auto;
+    display:flex;
+}
+.cr-hub-arrow svg{ width:22px; height:22px; display:block; }
+[data-theme="dark"] .cr-hub-arrow{ color:var(--cr-gold-light); }
+
+.cr-hub-link:active{ opacity:.85; transform:scale(.99); }
+
+/* ===== Admin-only "Snapshot All" toolbar ===== */
+.cr-hub-admin-toolbar{
+    margin-bottom:12px;
+}
+.cr-hub-snapshot-card{
+    background:var(--cr-card-bg);
+    border:1px solid var(--cr-border);
+    border-radius:14px;
+    padding:14px;
+    box-shadow:var(--cr-shadow);
+}
+.cr-hub-snapshot-btn{
+    width:100%;
+    background:linear-gradient(135deg,var(--cr-navy-dark),var(--cr-navy));
+    color:#fff;
+    border:none;
+    border-radius:12px;
+    padding:13px;
+    font-family:'KRASAR',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+}
+.cr-hub-snapshot-btn-icon{ display:inline-flex; line-height:1; }
+.cr-hub-snapshot-btn-icon svg{ width:22px; height:22px; display:block; }
+[data-theme="dark"] .cr-hub-snapshot-btn{
+    background:linear-gradient(135deg,#D4AF37,#FFD700);
+    color:#0E1B3C;
+}
+[data-theme="darkgray"] .cr-hub-snapshot-btn{
+    color:#1C2333;
+}
+.cr-hub-snapshot-btn:active{ opacity:.85; transform:scale(.99); }
+.cr-hub-snapshot-btn:disabled{ opacity:.7; cursor:default; }
+
+.cr-hub-refresh-btn{
+    width:100%;
+    background:transparent;
+    color:var(--cr-text);
+    border:1.5px solid var(--cr-border);
+    border-radius:12px;
+    padding:13px;
+    margin-top:8px;
+    font-family:'KRASAR',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+}
+.cr-hub-refresh-btn:active{ opacity:.7; transform:scale(.99); }
+.cr-hub-refresh-btn:disabled{ opacity:.5; cursor:default; }
+
+.cr-hub-snapshot-results{
+    display:none;
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--cr-border);
+    animation:crHubSnapshotFadeIn .2s ease;
+}
+@keyframes crHubSnapshotFadeIn{
+    from{ opacity:0; transform:translateY(-4px); }
+    to{ opacity:1; transform:translateY(0); }
+}
+
+.cr-hub-snapshot-results-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:8px;
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--cr-text-muted);
+    text-transform:uppercase;
+    letter-spacing:.03em;
+}
+.cr-hub-snapshot-close{
+    border:none;
+    background:none;
+    cursor:pointer;
+    font-size:14px;
+    color:var(--cr-text-muted);
+    padding:2px 6px;
+    line-height:1;
+}
+.cr-hub-snapshot-close:hover{ color:var(--cr-text); }
+
+.cr-hub-snapshot-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 0;
+    font-size:13px;
+    border-bottom:1px solid var(--cr-border);
+}
+.cr-hub-snapshot-row:last-child{ border-bottom:none; }
+.cr-hub-snapshot-dot{
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    flex:0 0 8px;
+    background:#2E9E5B;
+}
+.cr-hub-snapshot-row.fail .cr-hub-snapshot-dot{ background:#C0392B; }
+.cr-hub-snapshot-label{
+    font-weight:700;
+    color:var(--cr-text);
+    flex:0 0 auto;
+    min-width:70px;
+}
+.cr-hub-snapshot-detail{
+    color:var(--cr-text-muted);
+    flex:1;
+    text-align:right;
+}
+.cr-hub-snapshot-row.fail .cr-hub-snapshot-detail{ color:#C0392B; }
+
+/* ===== Hub refresh — side padding, sections, coloured icon tiles,
+   2-up Daily Monitoring grid, compact admin tools ===== */
+.page-container > .cr-hub-admin-toolbar,
+.page-container > .cr-hub-section-title,
+.page-container > .cr-hub-list,
+.page-container > .cr-hub-grid,
+.page-container > .cr-hub-export-row,
+.page-container > .cr-hub-dates,
+.page-container > .cr-hub-tools,
+.page-container > .cr-hub-meeting-card{
+    max-width:760px;
+    margin-left:auto;
+    margin-right:auto;
+    padding-left:16px;
+    padding-right:16px;
+}
+.cr-hub-export-row{ margin-bottom:12px; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:8px; }
+.cr-hub-section-title{
+    margin-top:6px;
+    margin-bottom:8px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--cr-text-muted);
+}
+.cr-hub-list + .cr-hub-section-title,
+.cr-hub-grid + .cr-hub-section-title,
+.cr-hub-admin-toolbar + .cr-hub-section-title{ margin-top:18px; }
+.cr-hub-admin-toolbar .cr-hub-section-title{ padding:0; }
+
+.cr-hub-card{ padding:14px 16px; }
+.cr-hub-card-title{ font-size:15px; }
+.cr-hub-card-sub{ font-size:12px; line-height:1.45; margin-top:3px; }
+
+/* tinted icon tiles, one colour per report */
+.cr-hub-icon{
+    width:46px;
+    height:46px;
+    flex:0 0 46px;
+    border-radius:13px;
+    background:rgba(26,46,87,.08);
+    color:var(--cr-navy);
+}
+.cr-hub-icon svg{ width:26px; height:26px; }
+.cr-tone-navy .cr-hub-icon{ background:rgba(26,46,87,.10); color:#1A2E57; }
+.cr-tone-gold .cr-hub-icon{ background:rgba(212,175,55,.18); color:#A67C00; }
+.cr-tone-teal .cr-hub-icon{ background:rgba(13,148,136,.12); color:#0F766E; }
+.cr-tone-violet .cr-hub-icon{ background:rgba(124,58,237,.11); color:#6D28D9; }
+[data-theme="dark"] .cr-tone-navy .cr-hub-icon,
+[data-theme="darkgray"] .cr-tone-navy .cr-hub-icon{ background:rgba(147,197,253,.12); color:#BFDBFE; }
+[data-theme="dark"] .cr-tone-gold .cr-hub-icon,
+[data-theme="darkgray"] .cr-tone-gold .cr-hub-icon{ background:rgba(255,215,0,.12); color:#FFD700; }
+[data-theme="dark"] .cr-tone-teal .cr-hub-icon,
+[data-theme="darkgray"] .cr-tone-teal .cr-hub-icon{ background:rgba(45,212,191,.12); color:#5EEAD4; }
+[data-theme="dark"] .cr-tone-violet .cr-hub-icon,
+[data-theme="darkgray"] .cr-tone-violet .cr-hub-icon{ background:rgba(196,181,253,.12); color:#C4B5FD; }
+/* the product / location icons punch holes with the card colour */
+.cr-hub-icon svg [style*="--cr-card-bg"]{ stroke:transparent; }
+
+/* Daily Monitoring tiles */
+.cr-hub-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+    gap:12px;
+}
+.cr-hub-tile{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:4px;
+    padding:14px;
+    background:var(--cr-card-bg);
+    border:1px solid var(--cr-border);
+    border-radius:14px;
+    box-shadow:var(--cr-shadow);
+    text-decoration:none;
+    color:var(--cr-text);
+    min-width:0;
+}
+.cr-hub-tile .cr-hub-icon{ margin-bottom:6px; }
+.cr-hub-tile-title{
+    font-size:15px;
+    font-weight:700;
+    color:var(--cr-text);
+}
+.cr-hub-link{ transition:border-color .15s, transform .15s; }
+.cr-hub-link:hover{ border-color:var(--cr-gold); }
+
+/* admin tools: two buttons side by side */
+.cr-hub-admin-buttons{
+    display:grid;
+    /* One equal column per shown button (hidden ones take none). */
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0, 1fr);
+    gap:8px;
+}
+.cr-hub-admin-buttons .cr-hub-snapshot-btn,
+.cr-hub-admin-buttons .cr-hub-refresh-btn{
+    margin:0;
+    padding:11px 6px;
+    font-size:12px;
+    line-height:1.25;
+    gap:5px;
+    text-align:center;
+}
+.cr-hub-admin-buttons .cr-hub-snapshot-btn-icon svg{ width:18px; height:18px; }
+.cr-hub-snapshot-card{ padding:12px; }
+
+/* ===== Credit Report hub: Portfolio Intelligence card + coming soon ===== */
+.cr-hub-pi{ border-left:4px solid #D6AA32; }
+.cr-hub-soon{ opacity:.6; cursor:default; }
+.cr-hub-soon-tag{
+    display:inline-block;
+    margin-top:6px;
+    font-size:11px;
+    font-weight:700;
+    color:var(--cr-text-muted);
+    border:1px solid var(--cr-border);
+    border-radius:999px;
+    padding:1px 8px;
+}
+
+/* ===== Credit Report hub on phones =====
+   The hub fills the space between the topbar and the bottom nav (both
+   publish their heights as --topbar-h / --bottomnav-h) and scrolls inside
+   it. Each grid takes its tiles' natural height: with 13 reports the
+   tiles no longer fit one screen, and squeezing every grid into two rows
+   made them overlap and hide their titles. Tiles stay compact (smaller
+   icon, sub-line clamped to two lines). */
+@media (max-width:760px){
+    .page-container.cr-hub-fit{
+        height:calc(100vh - var(--topbar-h, 78px) - var(--bottomnav-h, 78px));
+        height:calc(100dvh - var(--topbar-h, 78px) - var(--bottomnav-h, 78px));
+        min-height:0;
+        padding:12px 0 16px;
+        display:flex;
+        flex-direction:column;
+        overflow-y:auto;
+        -webkit-overflow-scrolling:touch;
+    }
+    .cr-hub-fit > .cr-hub-admin-toolbar,
+    .cr-hub-fit > .cr-hub-section-title,
+    .cr-hub-fit > .cr-hub-grid{ flex:0 0 auto; width:100%; }
+    .cr-hub-fit > .cr-hub-section-title{ margin-top:0; margin-bottom:8px; }
+    .cr-hub-fit > .cr-hub-grid + .cr-hub-section-title,
+    .cr-hub-fit > .cr-hub-admin-toolbar + .cr-hub-section-title{ margin-top:16px; }
+    .cr-hub-fit > .cr-hub-grid{ gap:10px; }
+    .cr-hub-fit .cr-hub-tile{ padding:12px; gap:2px; }
+    .cr-hub-fit .cr-hub-icon{ width:40px; height:40px; flex-basis:auto; border-radius:11px; }
+    .cr-hub-fit .cr-hub-icon svg{ width:22px; height:22px; }
+    .cr-hub-fit .cr-hub-tile .cr-hub-icon{ margin-bottom:4px; }
+    .cr-hub-fit .cr-hub-tile-title{ font-size:14.5px; line-height:1.3; }
+    .cr-hub-fit .cr-hub-card-sub{
+        font-size:11.5px;
+        line-height:1.4;
+        display:-webkit-box;
+        -webkit-line-clamp:2;
+        -webkit-box-orient:vertical;
+        overflow:hidden;
+    }
+    .cr-hub-fit .cr-hub-admin-buttons .cr-hub-snapshot-btn,
+    .cr-hub-fit .cr-hub-admin-buttons .cr-hub-refresh-btn{ padding:9px 5px; font-size:11px; }
+    .cr-hub-fit .cr-hub-admin-buttons .cr-hub-snapshot-btn-icon svg{ width:15px; height:15px; }
+    .cr-hub-fit .cr-hub-snapshot-card{ padding:10px; }
+}
+
+/* ===== Hub: Credit Portfolio Intelligence (4 groups + meeting report) =====
+   The meeting report spans the row, icon beside its text. */
+.cr-hub-ci .cr-hub-ci-meeting{
+    grid-column:1 / -1;
+    flex-direction:row;
+    align-items:center;
+    gap:12px;
+    border-color:rgba(212,175,55,.55);
+    background:linear-gradient(135deg, rgba(212,175,55,.12), transparent 60%), var(--cr-card-bg);
+}
+.cr-hub-ci .cr-hub-ci-meeting .cr-hub-icon{ margin-bottom:0; }
+.cr-hub-ci-text{ min-width:0; }
+
+/* Export All — latest data or a saved Daily History date */
+.cr-xd-backdrop{
+    position:fixed; inset:0; z-index:9000;
+    background:rgba(10,18,40,.45);
+    display:flex; align-items:flex-end; justify-content:center;
+    padding:16px;
+}
+@media (min-width:600px){ .cr-xd-backdrop{ align-items:center; } }
+.cr-xd{
+    width:100%; max-width:420px;
+    background:var(--cr-card-bg,#fff); color:var(--cr-text,#1a2238);
+    border-radius:18px; padding:18px 16px 14px;
+    box-shadow:0 12px 40px rgba(0,0,0,.25);
+    font-family:'KRASAR',sans-serif;
+}
+.cr-xd-title{ font-weight:700; font-size:16px; margin-bottom:12px; }
+.cr-xd-opt{
+    display:flex; gap:10px; align-items:flex-start;
+    border:1px solid var(--cr-border,#e3e7ef); border-radius:12px;
+    padding:10px 12px; margin-bottom:8px; cursor:pointer;
+}
+.cr-xd-opt:has(input:checked){ border-color:var(--cr-gold,#C9A227); box-shadow:0 0 0 1px var(--cr-gold,#C9A227) inset; }
+.cr-xd-opt input{ margin-top:4px; accent-color:var(--cr-navy,#13254d); }
+.cr-xd-opt span{ display:flex; flex-direction:column; gap:2px; }
+.cr-xd-opt small{ color:var(--cr-text-muted,#6b7385); font-size:12px; line-height:1.5; }
+.cr-xd-date{
+    width:100%; box-sizing:border-box; margin:2px 0 6px;
+    padding:10px 12px; border-radius:10px; font-size:15px;
+    border:1px solid var(--cr-border,#e3e7ef);
+    background:var(--cr-page-bg,#f5f7fb); color:inherit;
+}
+.cr-xd-date:disabled{ opacity:.5; }
+.cr-xd-err{ color:#d64545; font-size:13px; min-height:18px; }
+.cr-xd-actions{ display:flex; gap:8px; margin-top:6px; }
+.cr-xd-actions button{
+    flex:1; padding:12px; border-radius:12px; border:none; cursor:pointer;
+    font-family:'KRASAR',sans-serif; font-weight:700; font-size:14px;
+}
+.cr-xd-cancel{ background:var(--cr-page-bg,#eef1f6); color:var(--cr-text,#1a2238); }
+.cr-xd-ok{ background:linear-gradient(135deg,var(--cr-navy-dark,#0d1b3d),var(--cr-navy,#13254d)); color:#fff; }
+[data-theme="dark"] .cr-xd-ok{ background:linear-gradient(135deg,#D4AF37,#FFD700); color:#0d1b3d; }
+[data-theme="dark"] .cr-xd-date{ color-scheme:dark; }
+[data-theme="dark"] .cr-xd-opt input{ accent-color:#D4AF37; }
+/* Branch Meeting Report button (beside Export All): gold, so it reads as
+   a report to open rather than a file to download. */
+.cr-hub-meeting-btn{ background:linear-gradient(135deg,#B8891A,#D4AF37); color:#1a2238; }
+[data-theme="dark"] .cr-hub-meeting-btn{ background:linear-gradient(135deg,#2a3a63,#1e2c4d); color:#FFD700; box-shadow:inset 0 0 0 1px rgba(212,175,55,.55); }
+
+/* ===== Hub 3a (24/11/2026) ===== */
+.cr-hub-dates{ display:flex; flex-wrap:wrap; gap:4px 14px; padding:9px 12px; margin-bottom:12px; border:1px solid var(--cr-border); border-radius:12px; background:var(--cr-card-bg); font-size:12.5px; color:var(--cr-text-muted); }
+.cr-hub-dates[hidden]{ display:none; }
+.cr-hub-dates b{ color:var(--cr-text); font-weight:600; }
+.cr-hub-tools{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.cr-hub-tool-btn{ display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; border:1px solid var(--cr-border); background:var(--cr-card-bg); color:var(--cr-text); font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; }
+.cr-hub-tool-btn:disabled{ opacity:.6; cursor:default; }
+.cr-hub-tool-ico{ display:inline-flex; }
+.cr-hub-tool-ico svg{ width:16px; height:16px; display:block; }
+.cr-hub-meeting-card{ display:flex; align-items:center; gap:14px; width:100%; padding:14px; margin-bottom:16px; border:1px solid var(--cr-border); border-radius:16px; background:linear-gradient(135deg, rgba(212,175,55,.18), rgba(212,175,55,.06)); color:var(--cr-text); font:inherit; text-align:left; cursor:pointer; }
+.cr-hub-meeting-card .cr-hub-text{ display:flex; flex-direction:column; gap:2px; }
+.cr-hub-meeting-card .cr-hub-icon svg{ width:30px; height:30px; }
+.cr-hub-meeting-card .cr-hub-arrow{ font-size:24px; line-height:1; color:var(--cr-gold, #b8860b); }
+.cr-hub-meeting-card:active{ opacity:.85; transform:scale(.99); }
+/* Same width as the tile grids (the hub is a flex column). */
+.page-container > .cr-hub-dates,
+.page-container > .cr-hub-meeting-card{ flex:0 0 auto; box-sizing:border-box; width:calc(100% - 32px); max-width:728px; margin-left:auto; margin-right:auto; padding-left:12px; padding-right:12px; }
+.page-container > .cr-hub-tools{ flex:0 0 auto; box-sizing:border-box; width:100%; }
+
+/* ===== Data card: table layout "ខ" (owner, 02/12/2026) =====
+   ទិន្នន័យ | ថ្ងៃទិន្នន័យ | Upload ចុងក្រោយ — name bold, data day in
+   gold (the figure people look for), when / who smaller and muted. */
+.cr-hub-dates{ flex-direction:column; flex-wrap:nowrap; gap:0; padding:8px 12px 4px; --cr-hd-day:#9A7300; }
+[data-theme="dark"] .cr-hub-dates{ --cr-hd-day:#FFD700; }
+.cr-hd-title{ font-size:13px; font-weight:700; color:var(--cr-text); margin-bottom:2px; }
+.cr-hd-head, .cr-hd-row{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1.25fr); column-gap:10px; }
+.cr-hd-head{ padding:4px 0; border-bottom:1px solid var(--cr-border); font-size:10.5px; font-weight:600; color:var(--cr-text-muted); }
+.cr-hd-head > :last-child, .cr-hd-up{ text-align:right; }
+.cr-hd-row{ align-items:start; padding:6px 0; border-bottom:1px solid var(--cr-border); }
+.cr-hd-row[hidden]{ display:none; }
+.cr-hd-name{ font-size:12px; font-weight:700; color:var(--cr-text); overflow-wrap:anywhere; }
+.cr-hub-dates .cr-hd-date{ font-size:12.5px; font-weight:700; color:var(--cr-hd-day); font-variant-numeric:tabular-nums; line-height:1.35; }
+.cr-hd-time{ display:block; font-size:10.5px; font-weight:600; opacity:.85; }
+.cr-hd-up{ font-size:11.5px; color:var(--cr-text); font-variant-numeric:tabular-nums; line-height:1.35; }
+.cr-hd-up:empty{ display:none; }
+.cr-hd-by{ display:block; margin-top:1px; font-size:10px; color:var(--cr-text-muted); overflow-wrap:anywhere; }
+.cr-hd-none{ font-size:11px; color:var(--cr-text-muted); }
+.cr-hd-sub .cr-hd-name{ font-weight:500; font-size:12px; }
+.cr-hd-wide{ grid-column:2 / -1; }
+.cr-hd-empty .cr-hd-name, .cr-hd-empty .cr-hd-up{ opacity:.55; }
+.cr-hd-pill{ display:inline-block; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:700; white-space:nowrap; }
+.cr-hd-pill-g{ background:rgba(22,163,74,.12); color:#15803D; }
+.cr-hd-pill-a{ background:rgba(217,119,6,.12); color:#B45309; }
+.cr-hd-pill-o{ background:rgba(100,116,139,.14); color:#64748B; }
+[data-theme="dark"] .cr-hd-pill-g{ background:rgba(74,222,128,.15); color:#4ADE80; }
+[data-theme="dark"] .cr-hd-pill-a{ background:rgba(251,191,36,.15); color:#FBBF24; }
+[data-theme="dark"] .cr-hd-pill-o{ background:rgba(148,163,184,.16); color:#94A3B8; }
+.cr-hd-more{ display:flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:7px 0 4px; border:none; background:none; color:var(--cr-gold, #b8860b); font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.cr-hd-more[hidden]{ display:none; }
+.cr-hd-more span{ transition:transform .2s; }
+.cr-hd-more.open span{ transform:rotate(180deg); }
+.cr-hd-extra[hidden]{ display:none; }
+.cr-hd-extra .cr-hd-row:last-child{ border-bottom:none; }
+
+/* Data being prepared after an upload (owner, 02/12/2026) */
+.cr-hd-pending-note{ display:flex; align-items:center; gap:8px; padding:5px 0; font-size:11.5px; font-weight:600; color:var(--cr-gold, #b8860b); }
+.cr-hd-pending-note[hidden]{ display:none; }
+.cr-hd-spin{ width:12px; height:12px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:crHdSpin .9s linear infinite; flex:0 0 auto; }
+@keyframes crHdSpin{ to{ transform:rotate(360deg); } }
+.cr-hd-pending .cr-hd-date{ opacity:.55; }

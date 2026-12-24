@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NPL Management</title>
+<script>
+  // Recovery Management is now the "NPL Recovery" tab of NPL Management;
+  // old links and bookmarks land there with their filters.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    q.set("view", "recovery");
+    location.replace("NplIntelligence.html?" + q.toString() + location.hash);
+  })();
+</script>
+</head>
+<body></body>
+</html>

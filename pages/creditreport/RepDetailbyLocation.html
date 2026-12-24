@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>Daily Monitoring by Location</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<link rel="stylesheet" href="../../assets/css/multi-select.css">
+<link
+rel="stylesheet"
+href="../../assets/css/creditreport/RepDetailbyLocation.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/growth-dashboard.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-icons.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-export.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-last-month.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-table.css">
+<link rel="stylesheet" href="../../assets/css/ribbon.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-detail-pc.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/global-splash.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/loading.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body>
+
+<div id="offlineBanner" data-i18n="common.offline">
+No Internet Connection
+</div>
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/creditreport.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/ribbon.js"></script>
+<script src="/CM_Pro_Oracle/shared/loading.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/global-splash.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+
+<div id="topbar-container"></div>
+
+<div class="page-container">
+
+<div class="print-only-title" data-i18n="creditreport.byLocation.printTitle">របាយការណ៍ត្រួតពិនិត្យប្រចាំថ្ងៃតាមទីតាំង</div>
+
+<!-- ========================= -->
+<!-- REPORT INFO + FILTERS -->
+<!-- ========================= -->
+
+<div class="filter-card">
+
+<div class="cr-info-block">
+
+<div class="cr-info-row">
+<span class="cr-info-label"><span class="cr-info-icon cr-ico cr-ico-money" aria-hidden="true"></span><span data-i18n="creditreport.detail.loanDisbFrom">Loan Disbursement from</span></span>
+<span class="cr-info-value" id="crDisbPeriod">-</span>
+</div>
+
+<div class="cr-info-row">
+<span class="cr-info-label"><span class="cr-info-icon cr-ico cr-ico-writeoff" aria-hidden="true"></span><span data-i18n="creditreport.detail.writeOffFrom">Write Off from</span></span>
+<span class="cr-info-value" id="crWoPeriod">-</span>
+</div>
+
+<div class="cr-info-row">
+<span class="cr-info-label"><span class="cr-info-icon cr-ico cr-ico-barchart" aria-hidden="true"></span><span data-i18n="creditreport.detail.osGridMerge">NBC Loan Outstanding Grid Merge</span></span>
+<span class="cr-info-value" id="crOsGridMerge">-</span>
+</div>
+
+<div class="cr-info-row">
+<span class="cr-info-label"><span class="cr-info-icon cr-ico cr-ico-warning" aria-hidden="true"></span><span data-i18n="creditreport.detail.overdueGridMerge">NBC Overdue Loan Grid Merge</span></span>
+<span class="cr-info-value" id="crOverdueGridMerge">-</span>
+</div>
+
+<div class="cr-info-row">
+<span class="cr-info-label"><span class="cr-info-icon cr-ico cr-ico-stopwatch-alert" aria-hidden="true"></span><span data-i18n="creditreport.detail.arrearsPenalty">Payment in Arrears with Penalty</span></span>
+<span class="cr-info-value" id="crArrearsPenalty">-</span>
+</div>
+
+<div class="cr-info-row">
+<span class="cr-info-label"><span class="cr-info-icon cr-ico cr-ico-map-pin" aria-hidden="true"></span><span data-i18n="creditreport.byLocation.locationsCount">Locations</span></span>
+<span class="cr-info-value" id="crLocationCount">-</span>
+</div>
+
+</div>
+
+<!-- Branch/Officer/District/Commune narrow the server-side rows before
+     grouping by location; "Showing" below only switches which already-
+     fetched section is displayed (no refetch). -->
+<div class="cr-view-controls">
+
+<div class="cr-mode-row">
+<button type="button" id="crModeCurrentBtn" class="cr-mode-btn active" data-i18n="creditreport.detail.current">Latest &amp; Compare</button>
+<button type="button" id="crModeHistoryBtn" class="cr-mode-btn" data-i18n="creditreport.detail.dailyHistory">Daily History</button>
+</div>
+
+<div class="cr-date-panel" id="crHistoryPanel" style="display:none">
+<div class="filter-grid">
+<div class="filter-group">
+<label for="crHistFromDate" data-i18n="creditreport.detail.from">From</label>
+<input type="date" id="crHistFromDate">
+</div>
+<div class="filter-group">
+<label for="crHistToDate" data-i18n="creditreport.detail.to">To</label>
+<input type="date" id="crHistToDate">
+</div>
+</div>
+</div>
+
+<!-- Daily History only — narrows the already-fetched table down to
+     exactly one location, found via this search box (custom suggestion
+     dropdown, not a native <datalist> — iOS/WebView browsers never
+     render datalist suggestions). Same data already on each row, no
+     refetch. -->
+<div class="cr-select-row" id="crHistLocationRow" style="display:none;">
+<label for="crHistLocationSearch" class="cr-select-label" data-i18n="creditreport.byLocation.locationLabel">Location</label>
+<div class="cr-hist-search-wrap">
+<input type="text" id="crHistLocationSearch" class="cr-select" placeholder="Search location..." autocomplete="off" data-i18n-placeholder="creditreport.byLocation.searchPlaceholder">
+<button type="button" class="cr-hist-search-clear" id="crHistLocationClear" aria-label="Clear location search" hidden data-i18n-aria-label="creditreport.byLocation.clearLocationSearch">✕</button>
+</div>
+</div>
+
+<div class="cr-geo-filter-grid" id="crGeoFilterGrid">
+
+<div class="cr-geo-filter-col">
+<div class="cr-select-row">
+<label for="crDistrict" class="cr-select-label" data-i18n="creditreport.byLocation.district">District</label>
+<select id="crDistrict" class="cr-select">
+<option value="" data-i18n="creditreport.detail.all">All</option>
+</select>
+</div>
+<div class="cr-select-row">
+<label for="crCommune" class="cr-select-label" data-i18n="creditreport.byLocation.commune">Commune</label>
+<select id="crCommune" class="cr-select">
+<option value="" data-i18n="creditreport.detail.all">All</option>
+</select>
+</div>
+</div>
+
+<div class="cr-geo-filter-col">
+<div class="cr-select-row">
+<label for="crBranch" class="cr-select-label" data-i18n="creditreport.detail.branch">Branch</label>
+<select id="crBranch" class="cr-select">
+<option value="" data-i18n="creditreport.detail.all">All</option>
+</select>
+</div>
+<div class="cr-select-row">
+<label for="crOfficer" class="cr-select-label" data-i18n="creditreport.detail.officer">Officer</label>
+<select id="crOfficer" class="cr-select">
+<option value="" data-i18n="creditreport.detail.all">All</option>
+</select>
+</div>
+</div>
+
+</div>
+
+<div class="cr-select-row">
+<label for="crSection" class="cr-select-label" data-i18n="creditreport.detail.showing">Showing</label>
+<select id="crSection" class="cr-select">
+<option value="all" data-ms-all data-i18n="creditreport.detail.allSections">All Sections</option>
+<option value="outstanding" data-i18n="creditreport.detail.sectionOutstanding">Loan Outstanding — សមតុល្យឥណទាន</option>
+<option value="disburse" data-i18n="creditreport.detail.sectionDisburse">Loan Disburse</option>
+<option value="payoff" data-i18n="creditreport.detail.sectionPayoff">Loan Payoff</option>
+<option value="parT24" data-i18n="creditreport.detail.sectionT24">Balance Loan at Risk (T24)</option>
+<option value="nbcOverdue" data-i18n="creditreport.detail.sectionNbcOverdue">Balance Loan at Risk (NBC Overdue)</option>
+<option value="writeOff" data-i18n="creditreport.detail.sectionWriteOff">Write Off</option>
+</select>
+</div>
+
+<!-- Comparison: the report's own figures only, or each figure next to
+     last month's. Current mode only. -->
+<div class="cr-select-row" id="crCompareRow">
+<label for="crCompare" class="cr-select-label" data-i18n="creditreport.plan.compareLabel">Comparison</label>
+<select id="crCompare" class="cr-select">
+<option value="actual" data-i18n="creditreport.plan.compareActual">Actual Only</option>
+<option value="lastMonth" data-i18n="creditreport.plan.compareLastMonth">Last Month</option>
+</select>
+</div>
+
+<!-- Product Type of every section (owner, 24/11/2026): right under
+     Comparison (moved there by the page script); not in Daily History. -->
+<div class="cr-select-row" id="crAllProductRow">
+<label for="crAllProduct" class="cr-select-label" data-i18n="creditreport.detail.productType">Product Type</label>
+<select id="crAllProduct" class="cr-select">
+<option value="" data-ms-all data-i18n="creditreport.detail.all">All</option>
+<option value="Digital Products" data-i18n="creditreport.detail.digitalProducts">Digital Products</option>
+<option value="Non-Digital Products" data-i18n="creditreport.detail.nonDigitalProducts">Non-Digital Products</option>
+</select>
+</div>
+<div class="cr-select-row" id="crClassRow" style="display:none;">
+<label for="crClass" class="cr-select-label" data-i18n="creditreport.detail.loanClass">Loan Class</label>
+<select id="crClass" class="cr-select">
+<option value="total" data-ms-all data-i18n="creditreport.detail.classTotalT24">Total T24 Overdue</option>
+<option value="Normal_to_SpecialMention" data-i18n="creditreport.detail.classNormalToSpecial">Normal → Special Mention</option>
+<option value="SubStandard_to_Loss" data-i18n="creditreport.detail.classSubToLoss">Sub Standard → Loss</option>
+<option value="Normal" data-i18n="creditreport.detail.classNormal">Normal</option>
+<option value="Special Mention" data-i18n="creditreport.detail.classSpecialMention">Special Mention</option>
+<option value="Sub Standard" data-i18n="creditreport.detail.classSubStandard">Sub Standard</option>
+<option value="Doubtful" data-i18n="creditreport.detail.classDoubtful">Doubtful</option>
+<option value="Loss" data-i18n="creditreport.detail.classLoss">Loss</option>
+</select>
+</div>
+
+<div class="cr-select-row" id="crProductRow" style="display:none;">
+<label for="crProduct" class="cr-select-label" data-i18n="creditreport.detail.productType">Product Type</label>
+<select id="crProduct" class="cr-select">
+<option value="" data-i18n="creditreport.detail.all">All</option>
+<option value="Digital Products" data-i18n="creditreport.detail.digitalProducts">Digital Products</option>
+<option value="Non-Digital Products" data-i18n="creditreport.detail.nonDigitalProducts">Non-Digital Products</option>
+</select>
+</div>
+
+<div class="cr-select-row" id="crNbcClassRow" style="display:none;">
+<label for="crNbcClass" class="cr-select-label" data-i18n="creditreport.detail.loanClass">Loan Class</label>
+<select id="crNbcClass" class="cr-select">
+<option value="" data-i18n="creditreport.detail.all">All</option>
+<option value="minor" data-i18n="creditreport.detail.classMinorDefault">Minor Default</option>
+<option value="specialMention" data-i18n="creditreport.detail.classSpecialMention">Special Mention</option>
+<option value="subStandard" data-i18n="creditreport.detail.classSubStandardHyphen">Sub-Standard</option>
+<option value="doubtful" data-i18n="creditreport.detail.classDoubtful">Doubtful</option>
+<option value="loss" data-i18n="creditreport.detail.classLoss">Loss</option>
+<option value="majorDefault" data-i18n="creditreport.detail.classMajorDefault">Major Default</option>
+<option value="nonPerformingLoan" data-i18n="creditreport.detail.classNonPerformingLoan">Non Performing Loan</option>
+<option value="total" data-i18n="creditreport.detail.classTotalNbcOverdue">Total NBC Overdue</option>
+</select>
+</div>
+<div class="cr-select-row" id="crNplItemsRow" style="display:none;">
+<label for="crNplItems" class="cr-select-label" data-i18n="creditreport.detail.nplItems">NPL Items</label>
+<select id="crNplItems" class="cr-select">
+<option value="" data-i18n="creditreport.detail.all">All</option>
+<option value="nplPct" data-i18n="creditreport.detail.nplItemPct">NPL % — ceiling</option>
+<option value="nplYtd" data-i18n="creditreport.mr.k.nplCollected">NPL Collect YTD</option>
+<option value="nplPeriod" data-i18n="creditreport.mr.k.nplPeriod">NPL Collect This Period</option>
+</select>
+</div>
+
+
+<div class="cr-select-row" id="crNbcProductRow" style="display:none;">
+<label for="crNbcProduct" class="cr-select-label" data-i18n="creditreport.detail.productType">Product Type</label>
+<select id="crNbcProduct" class="cr-select">
+<option value="" data-i18n="creditreport.detail.all">All</option>
+<option value="Digital Products" data-i18n="creditreport.detail.digitalProducts">Digital Products</option>
+<option value="Non-Digital Products" data-i18n="creditreport.detail.nonDigitalProducts">Non-Digital Products</option>
+</select>
+</div>
+
+<button id="btnCrHistRun" class="cr-run-btn" disabled style="display:none" data-i18n="creditreport.detail.viewHistory">View History</button>
+
+<button type="button" id="btnCrHistChart" class="cr-run-btn cr-chart-btn" style="display:none"><span class="cr-ico cr-ico-barchart" aria-hidden="true"></span> <span data-i18n="creditreport.detail.chart">Chart</span></button>
+
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- MENU (relocated into topbar by the loader) -->
+<!-- ========================= -->
+<div id="crMenuWrap" class="arrears-menu-wrap">
+<button id="btnCrMenu" class="arrears-menu-toggle" aria-label="More actions" data-i18n-aria-label="creditreport.menu.moreActions">⋮</button>
+<div id="crMenuDropdown" class="arrears-menu-dropdown">
+<!-- Admin only — shown via JS (crIsAdmin), per explicit request
+     2026-10-08, mirroring the Credit Report hub's own "Snapshot All". -->
+<button id="btnCrSnapshot" style="display:none"><span class="menu-icon cr-ico cr-ico-camera" aria-hidden="true"></span><span data-i18n="creditreport.menu.snapshot">Snapshot</span></button>
+<button id="btnCrExport"><img src="/CM_Pro_Oracle/assets/icons/arrear/export_excel.png" alt="" class="menu-icon"><span data-i18n="creditreport.menu.exportExcel">Export Excel</span></button>
+<button id="btnCrExportPdf"><img src="/CM_Pro_Oracle/assets/icons/arrear/export_pdf.png" alt="" class="menu-icon"><span data-i18n="creditreport.menu.exportPdf">Export PDF</span></button>
+<button id="btnCrPrint"><img src="/CM_Pro_Oracle/assets/icons/arrear/print.png" alt="" class="menu-icon"><span data-i18n="creditreport.menu.print">Print</span></button>
+<button id="btnCrFullscreen"><img src="/CM_Pro_Oracle/assets/icons/arrear/fullscreen.svg" alt="" class="menu-icon"><span data-i18n="creditreport.menu.fullscreen">Fullscreen</span></button>
+<button id="btnCrRefreshData"><img src="/CM_Pro_Oracle/assets/icons/arrear/refresh.png" alt="" class="menu-icon"><span data-i18n="creditreport.menu.refreshData">Refresh Data</span></button>
+</div>
+</div>
+
+<!-- ========================= -->
+<!-- TABLE -->
+<!-- ========================= -->
+
+<div class="table-card" id="crTableCard">
+
+<!-- Title over the table: report, section, comparison and its dates
+     (crRenderTableHead), and the Screenshot button (cr-shot.js). -->
+<div class="cr-tbl-head" id="crTblHead" hidden>
+<div class="cr-tbl-titles">
+<div class="cr-tbl-title" data-i18n="creditreport.hub.byLocation">Daily Monitoring by Location</div>
+<div class="cr-tbl-sub" id="crTblSub"></div>
+<div class="cr-tbl-meta" id="crTblMeta"></div>
+</div>
+<button type="button" id="btnCrShot" class="cr-shot-btn" hidden><span class="cr-ico cr-ico-camera" aria-hidden="true"></span><span data-i18n="creditreport.shot.button">Screenshot</span></button>
+</div>
+
+<div id="crSkeleton" class="cr-skeleton">
+<div class="cr-skel-row cr-skel-head"></div>
+<div class="cr-skel-row"></div>
+<div class="cr-skel-row"></div>
+<div class="cr-skel-row"></div>
+<div class="cr-skel-row"></div>
+</div>
+
+<!-- Filters the already-loaded table rows client-side by name — see
+     crApplySearchFilter() in RepDetailbyLocation.js. Shown/hidden
+     alongside #crTableScroll below. -->
+<div class="cr-search-wrap" id="crSearchWrap" style="display:none">
+<span class="cr-search-icon cr-ico cr-ico-search" aria-hidden="true"></span>
+<input
+type="text"
+class="cr-search-input"
+id="crSearchInput"
+placeholder="Search location..."
+autocomplete="off"
+data-i18n-placeholder="creditreport.byLocation.searchPlaceholder">
+<button type="button" class="cr-search-clear" id="crSearchClear" aria-label="Clear search" hidden data-i18n-aria-label="creditreport.detail.clearSearchAria">✕</button>
+</div>
+
+<div class="table-scroll" id="crTableScroll" style="display:none">
+<table id="crTable">
+<thead id="crThead"></thead>
+<tbody id="crTbody"></tbody>
+</table>
+</div>
+
+<!-- Comparison "Last Month": which saved day it is (cr-last-month.js). -->
+<div class="cr-lm-note" id="crLmNote" style="display:none"></div>
+<div class="cr-table-note cr-t24-hist-note" id="crT24HistNote" style="display:none"></div>
+
+<div class="cr-empty" id="crEmptyMsg" style="display:none"></div>
+
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- DAILY HISTORY CHART -->
+<!-- Opened by the "📊 Chart" button — a line chart of the searched
+     location, for whichever fields the active "Showing" section
+     carries, over the fetched Daily History date range. -->
+<!-- ========================= -->
+<div class="cr-chart-overlay" id="crChartOverlay" hidden>
+<div class="cr-chart-panel">
+<div class="cr-chart-header">
+<div class="cr-chart-title" id="crChartTitle"></div>
+<button type="button" id="btnCrChartClose" class="cr-chart-close" aria-label="Close chart" data-i18n-aria-label="creditreport.detail.closeChartAria">✕</button>
+</div>
+<div class="cr-chart-metric-row" id="crChartMetricRow"></div>
+<!-- Drawn by cr-chart-view.js: latest figure / plan, the chart card,
+     the other figures and Key insights. -->
+<div class="crv-hero" id="crChartHero" hidden></div>
+<section class="crv-card crv-chart-card">
+<div id="crChartCardHead"></div>
+<div class="cr-chart-canvas-wrap">
+<canvas id="crChartCanvas"></canvas>
+</div>
+</section>
+<div class="cr-growth-dashboard" id="crGrowthDashboard" aria-live="polite" hidden></div>
+</div>
+</div>
+
+<div id="bottomnav-container"></div>
+
+<script src="/CM_Pro_Oracle/assets/js/notification-badge.js"></script>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" integrity="sha512-Y51n9mtKTVBh3Jbx5pZSJNDDMyY+yGe77DGtBPzRlgsf/YLCh13kSZ3JmfHGzYFCmOndraf0sQgfM654b7dJ3w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script src="../../assets/js/creditreport/growth-dashboard.js"></script>
+<script src="../../assets/js/creditreport/cr-chart-kit.js"></script>
+<script src="../../assets/js/creditreport/cr-chart-view.js"></script>
+<script src="../../assets/js/multi-select.js"></script>
+<script src="../../assets/js/creditreport/cr-multi.js"></script>
+<script src="../../assets/js/arrears-export.js"></script>
+<script src="../../assets/js/creditreport/cr-export-all.js"></script>
+<script src="../../assets/js/creditreport/cr-export.js"></script>
+<script src="../../assets/js/creditreport/cr-table.js"></script>
+<script src="../../assets/js/creditreport/cr-colfilter.js"></script>
+<script src="../../assets/js/creditreport/cr-shot.js"></script>
+<script src="../../assets/js/creditreport/cr-last-month.js"></script>
+<script src="../../assets/js/creditreport/RepDetailbyLocation.js"></script>
+<script src="/CM_Pro_Oracle/shared/ribbon.js"></script>
+<script src="../../assets/js/creditreport/cr-detail-pc.js"></script>
+<script src="../../assets/js/creditreport/RepDetailbyLocation-loader.js"></script>
+
+</body>
+
+</html>

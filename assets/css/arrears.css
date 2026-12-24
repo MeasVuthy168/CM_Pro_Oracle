@@ -1,0 +1,5444 @@
+:root{
+    --arr-page-bg:#F5F7FA;
+    --arr-card-bg:#FFFFFF;
+    --arr-border:#E2E6ED;
+    --arr-text:#1C2333;
+    --arr-text-muted:#6B7280;
+    --arr-text-muted2:#9AA5B8;
+    --arr-shadow:0 4px 14px rgba(0,0,0,.08);
+    --arr-shadow-modal:0 8px 28px rgba(0,0,0,.25);
+    --arr-navy:#1A2E57;
+    --arr-navy-dark:#0E1B3C;
+    --arr-gold:#D4AF37;
+    --arr-gold-light:#FFD700;
+    --arr-outline-btn-border:#1A2E57;
+    --arr-outline-btn-text:#1A2E57;
+}
+
+[data-theme="dark"]{
+    --arr-page-bg:#0B1220;
+    --arr-card-bg:#131C2E;
+    --arr-border:#223055;
+    --arr-text:#EAF0FF;
+    --arr-text-muted:#8FA0C7;
+    --arr-text-muted2:#8FA0C7;
+    --arr-shadow:0 2px 14px rgba(0,0,0,.4);
+    --arr-shadow-modal:0 8px 28px rgba(0,0,0,.5);
+    --arr-navy-dark:#FFD700;
+    --arr-outline-btn-border:#D4AF37;
+    --arr-outline-btn-text:#EAF0FF;
+}
+
+/* ==========================================
+   GOLD THEME
+   Its own warm page/card background, not just a border/accent swap.
+========================================== */
+[data-theme="gold"]{
+    --arr-page-bg:#FFF8E7;
+    --arr-card-bg:#FFFDF6;
+    --arr-navy:#8A5A00;
+    --arr-navy-dark:#6B4500;
+    --arr-border:#C9971F;
+    --arr-outline-btn-border:#8A5A00;
+    --arr-outline-btn-text:#8A5A00;
+}
+
+/* DARK GRAY THEME — flat neutral dark with a subtle neutral border
+   instead of the accent-colored one other themes use. */
+[data-theme="darkgray"]{
+    --arr-page-bg:#2B2E33;
+    --arr-card-bg:#363A41;
+    --arr-border:#474C55;
+    --arr-text:#F0F1F3;
+    --arr-text-muted:#A9AEB6;
+    --arr-text-muted2:#82868F;
+    --arr-shadow:0 4px 14px rgba(0,0,0,.35);
+    --arr-shadow-modal:0 8px 28px rgba(0,0,0,.5);
+    --arr-navy:#D8DAE0;
+    --arr-navy-dark:#D8DAE0;
+    --arr-gold:#D8DAE0;
+    --arr-gold-light:#E8EAED;
+    --arr-outline-btn-border:#D8DAE0;
+    --arr-outline-btn-text:#D8DAE0;
+}
+
+/* ==========================================
+   PAGE
+========================================== */
+
+.page-container{
+
+width:100%;
+
+box-sizing:border-box;
+
+padding:16px 0;
+
+padding-bottom:90px;
+
+background:var(--arr-page-bg);
+
+min-height:100vh;
+
+}
+
+/* ==========================================
+   FILTER CARD
+   12 filter boxes mirroring the VBA sheet's D2:D4 / F2:F4 /
+   I2:I4 / M2:M4 grid. Grouped visually into the same 4 "columns"
+   the sheet uses (each column = 3 stacked boxes), but laid out
+   as a responsive CSS grid instead of fixed spreadsheet cells.
+========================================== */
+
+.filter-card{
+
+width:100%;
+
+box-sizing:border-box;
+
+overflow:hidden;
+
+background:var(--arr-card-bg);
+
+border:1px solid var(--arr-border);
+
+border-radius:16px;
+
+padding:20px;
+
+box-shadow:var(--arr-shadow);
+
+margin-bottom:14px;
+
+}
+
+.filter-grid{
+
+display:grid;
+
+grid-template-columns:repeat(3,1fr);
+
+gap:12px 14px;
+
+}
+
+@media(min-width:640px){
+
+.filter-grid{
+
+grid-template-columns:repeat(4,1fr);
+
+}
+
+}
+
+/* ==========================================
+   PRIMARY / ADVANCED FILTER SPLIT
+   Keyword/Branch/Officer/Promise Status stay visible at all times;
+   the other 8 boxes are collapsed by default behind a toggle so a
+   phone screen isn't showing all 12 filter boxes before you've even
+   looked at the table. The search box spans the full row on its own
+   line (filter-group-wide) since it's the one most people reach for
+   first and typing is easier in a wider box.
+========================================== */
+
+.filter-grid-primary{
+
+margin-bottom:12px;
+
+}
+
+.filter-group-wide{
+
+grid-column:1 / -1;
+
+}
+
+.filter-advanced-toggle{
+
+width:100%;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+gap:8px;
+
+height:38px;
+
+border:1px dashed var(--arr-border);
+
+border-radius:10px;
+
+background:transparent;
+
+color:var(--arr-text-muted);
+
+font-family:'KRASAR',sans-serif;
+
+font-size:12.5px;
+
+font-weight:700;
+
+cursor:pointer;
+
+}
+
+.filter-advanced-toggle:active{
+
+transform:scale(.98);
+
+}
+
+.filter-advanced-badge{
+
+min-width:18px;
+
+height:18px;
+
+padding:0 5px;
+
+border-radius:999px;
+
+background:var(--arr-gold);
+
+color:#0E1B3C;
+
+font-size:11px;
+
+font-weight:800;
+
+line-height:18px;
+
+text-align:center;
+
+}
+
+.filter-advanced-badge[hidden]{
+
+display:none;
+
+}
+
+.filter-advanced-caret{
+
+transition:transform .2s ease;
+
+font-size:11px;
+
+}
+
+.filter-advanced-toggle[aria-expanded="true"] .filter-advanced-caret{
+
+transform:rotate(180deg);
+
+}
+
+.filter-grid-advanced{
+
+overflow:hidden;
+
+max-height:0;
+
+opacity:0;
+
+margin-top:0;
+
+transition:max-height .25s ease, opacity .2s ease, margin-top .25s ease;
+
+}
+
+.filter-grid-advanced.show{
+
+/* Generously large so 8 boxes across any viewport width always fit —
+   only acts as a transition target, never actually clips real content. */
+max-height:600px;
+
+opacity:1;
+
+margin-top:12px;
+
+}
+
+.filter-group{
+
+display:flex;
+
+flex-direction:column;
+
+gap:6px;
+
+min-width:0;
+
+}
+
+.filter-group label{
+
+font-size:12px;
+
+font-weight:700;
+
+color:var(--arr-text-muted);
+
+white-space:nowrap;
+
+overflow:hidden;
+
+text-overflow:ellipsis;
+
+-webkit-text-size-adjust:none;
+
+text-size-adjust:none;
+
+}
+
+.filter-group input,
+.filter-group select{
+
+width:100%;
+
+box-sizing:border-box;
+
+height:42px;
+
+padding:0 10px;
+
+border:1px solid var(--arr-border);
+
+border-radius:10px;
+
+font-size:14px;
+
+outline:none;
+
+transition:.2s;
+
+background:var(--arr-card-bg);
+
+color:var(--arr-text);
+
+-webkit-text-size-adjust:none;
+
+text-size-adjust:none;
+
+}
+
+.filter-group input:focus,
+.filter-group select:focus{
+
+border-color:#1A2E57;
+
+box-shadow:0 0 0 3px rgba(26, 46, 87,.12);
+
+}
+
+[data-theme="dark"] .filter-group input:focus,
+[data-theme="dark"] .filter-group select:focus{
+
+border-color:var(--arr-gold-light);
+
+box-shadow:0 0 0 3px rgba(255,215,0,.18);
+
+}
+
+/* Secondary buttons (Clear / Cancel All / Reason Cancel) are outline
+   in light mode, filled navy in dark mode — a structural difference,
+   not just a color swap, so these are separate override rules rather
+   than variables. */
+[data-theme="dark"] #btnClear,
+[data-theme="dark"] #btnCancelAllPending,
+[data-theme="dark"] #btnReasonCancel{
+
+background:#16223F;
+
+}
+
+[data-theme="dark"] .summary-row{
+
+border-top:1px solid rgba(212,175,55,.25);
+
+}
+
+[data-theme="dark"] .reason-group input:focus,
+[data-theme="dark"] .reason-group textarea:focus{
+
+border-color:var(--arr-gold-light);
+
+box-shadow:0 0 0 3px rgba(255,215,0,.18);
+
+}
+
+[data-theme="dark"] .suggestion-list li:hover,
+[data-theme="dark"] .suggestion-list li:active{
+
+background:rgba(255,215,0,.15);
+
+}
+
+[data-theme="dark"]{
+
+--arr-pending-text:#FFD700;
+
+}
+
+/* ==========================================
+   TOPBAR MENU (Refresh / Export / Print)
+   Lives here in the page's own CSS on purpose, NOT in topbar.css —
+   this is Arrears-specific and gets relocated into .topbar-right by
+   arrears-loader.js at runtime. Styled to match topbar-action-btn's
+   look (semi-transparent white on the navy topbar) since that's
+   where it visually ends up living.
+
+   NOTE: this menu is deliberately left DARK in both themes — it
+   visually lives inside the still-navy shared topbar component, not
+   in this page's own light content area, same as the "⋮" menu on
+   every other page.
+========================================== */
+
+.arrears-menu-wrap{
+
+position:relative;
+
+}
+
+.arrears-menu-toggle{
+
+width:40px;
+
+height:40px;
+
+border:none;
+
+border-radius:12px;
+
+background:rgba(255,255,255,.15);
+
+color:#fff;
+
+font-size:20px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+line-height:1;
+
+}
+
+.arrears-menu-toggle:active{
+
+transform:scale(.95);
+
+}
+
+.arrears-menu-dropdown{
+
+display:none;
+
+position:absolute;
+
+top:48px;
+
+right:0;
+
+background:var(--arr-card-bg);
+
+border:1px solid var(--arr-border);
+
+border-radius:12px;
+
+padding:6px;
+
+min-width:190px;
+
+width:max-content;
+
+box-shadow:0 8px 20px rgba(0,0,0,.4);
+
+z-index:200;
+
+flex-direction:column;
+
+gap:4px;
+
+}
+
+.arrears-menu-dropdown.show{
+
+display:flex;
+
+}
+
+.arrears-menu-dropdown button{
+
+height:38px;
+
+border:none;
+
+border-radius:8px;
+
+background:transparent;
+
+color:var(--arr-text);
+
+font-size:14px;
+
+font-weight:600;
+
+font-family:'KRASAR',sans-serif;
+
+text-align:left;
+
+padding:0 10px;
+
+cursor:pointer;
+
+white-space:nowrap;
+
+display:flex;
+
+align-items:center;
+
+gap:10px;
+
+}
+
+.arrears-menu-dropdown button .menu-icon{
+
+width:20px;
+
+height:20px;
+
+flex:0 0 20px;
+
+object-fit:contain;
+
+}
+
+/* Icon PNGs are solid black-on-transparent — brightness(0) flattens
+   them to pure black, then invert(1) flips that to pure white, so
+   they stay legible on the dark dropdown background (same treatment
+   as .setting-icon on the Settings page). */
+[data-theme="dark"] .arrears-menu-dropdown button .menu-icon{
+
+filter:brightness(0) invert(1);
+
+}
+
+.arrears-menu-dropdown button:active,
+.arrears-menu-dropdown button:hover{
+
+background:rgba(212,175,55,.25);
+
+}
+
+/* Clear button, now inline on the "last uploaded by" summary line */
+.summary-row.upload-meta{
+
+align-items:center;
+
+}
+
+.button-row{
+
+align-items:center;
+
+margin-top:6px;
+
+}
+
+#btnClear{
+
+font-family:'KRASAR',sans-serif;
+
+height:34px;
+
+padding:0 16px;
+
+border:1.5px solid var(--arr-outline-btn-border);
+
+border-radius:10px;
+
+background:transparent;
+
+color:var(--arr-outline-btn-text);
+
+font-size:13px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.2s;
+
+}
+
+#btnRefresh{
+
+font-family:'KRASAR',sans-serif;
+
+margin-left:auto;
+
+height:34px;
+
+padding:0 16px;
+
+border:none;
+
+border-radius:10px;
+
+background:linear-gradient(180deg,#FFD700,#D4AF37);
+
+color:#0E1B3C;
+
+font-size:13px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transition:.2s;
+
+}
+
+#btnRefresh:active{
+
+transform:scale(.97);
+
+}
+
+#btnClear:active{
+
+transform:scale(.97);
+
+}
+
+/* ==========================================
+   SUMMARY ROW
+   Mirrors RefreshSummary's P3 (LD count) / P4 (OS total)
+========================================== */
+
+.summary-row{
+
+display:flex;
+
+flex-wrap:wrap;
+
+gap:10px 20px;
+
+margin-top:16px;
+
+padding-top:14px;
+
+border-top:1px solid var(--arr-border);
+
+font-size:13px;
+
+color:var(--arr-text-muted);
+
+}
+
+.summary-row .num{
+
+color:var(--arr-navy-dark);
+
+font-weight:700;
+
+}
+
+.summary-row.upload-meta{
+
+margin-top:6px;
+
+padding-top:0;
+
+border-top:none;
+
+font-size:12px;
+
+color:var(--arr-text-muted2);
+
+}
+
+/* ==========================================
+   RESULTS TABLE
+   Same clip/scroll split as customers.css — see that file's
+   comment for why .table-card and .table-scroll are separate.
+========================================== */
+
+.rendered-count-note{
+
+font-size:12px;
+
+color:var(--arr-text-muted);
+
+margin-bottom:6px;
+
+text-align:center;
+
+}
+
+.table-card{
+
+position:relative;
+
+width:100%;
+
+box-sizing:border-box;
+
+overflow:hidden;
+
+background:var(--arr-card-bg);
+
+border:1px solid var(--arr-border);
+
+border-radius:16px;
+
+padding:10px;
+
+box-shadow:var(--arr-shadow);
+
+}
+
+/* ==========================================
+   HORIZONTAL SCROLL HINT
+   A 26-column table has far more columns than fit on a phone screen,
+   with no visual cue that there's more to the right until you
+   accidentally swipe into it. This fades the table's right edge —
+   a standard "there's more this way" affordance — without needing to
+   track actual scroll position in JS. Purely decorative, so it's
+   removed for print/landscape where it would just add clutter.
+========================================== */
+
+.table-card::after{
+
+content:"";
+
+position:absolute;
+
+top:10px;
+
+right:10px;
+
+bottom:10px;
+
+width:22px;
+
+background:linear-gradient(90deg, transparent, rgba(0,0,0,.10));
+
+pointer-events:none;
+
+border-radius:0 16px 16px 0;
+
+}
+
+[data-theme="dark"] .table-card::after{
+
+background:linear-gradient(90deg, transparent, rgba(0,0,0,.35));
+
+}
+
+.table-scroll{
+
+position:relative;
+
+/* iOS Safari sometimes leaves offscreen content in a scrollable
+   container unpainted until something forces a repaint (matches the
+   symptom: far-right columns blank on load/Clear, fine after other
+   interactions). This forces the container onto its own compositing
+   layer immediately instead of lazily, which is the standard fix. */
+transform:translateZ(0);
+
+-webkit-transform:translateZ(0);
+
+overflow-x:auto;
+
+-webkit-overflow-scrolling:touch;
+
+max-height:60vh;
+
+overflow-y:auto;
+
+}
+
+.table-scroll::-webkit-scrollbar{
+
+height:6px;
+
+width:6px;
+
+}
+
+.table-scroll::-webkit-scrollbar-track{
+
+background:transparent;
+
+}
+
+.table-scroll::-webkit-scrollbar-thumb{
+
+background:rgba(212,175,55,.5);
+
+border-radius:999px;
+
+}
+
+.table-card table{
+
+width:100%;
+
+/* border-collapse:collapse breaks position:sticky on table cells in
+   most mobile WebViews (a well-known cross-browser quirk) — that was
+   the actual reason the frozen header/column weren't sticking at all.
+   border-spacing:0 keeps the grid looking the same as collapse did. */
+border-collapse:separate;
+
+border-spacing:0;
+
+font-size:12px;
+
+white-space:nowrap;
+
+color:#222;
+
+background:#fff;
+
+/* NOTE: this table used to also have border-radius:10px + overflow:hidden
+   to round its own corners. That overflow:hidden sits directly between
+   the sticky <th>/<td> cells and .table-scroll (the real scroll
+   container) — any non-"visible" overflow on an ancestor in that chain
+   is a known, separate way to break position:sticky, independent of
+   the transform/filter/contain checks. Confirmed via screen recording
+   that the header was genuinely scrolling away, not just a rendering
+   glitch — removing this was the actual fix. The card's outer rounded
+   corners (on .table-card) still give the whole thing a rounded look;
+   only the table's own inner corners are square now. */
+
+}
+
+.table-card thead th{
+
+position:sticky;
+
+top:0;
+
+background:#1A2E57;
+
+color:#FFD700;
+
+padding:10px 8px;
+
+border:1px solid #2f4670;
+
+font-size:12px;
+
+line-height:1.3;
+
+-webkit-text-size-adjust:none;
+
+text-size-adjust:none;
+
+font-weight:bold;
+
+text-align:left;
+
+z-index:1;
+
+}
+
+/* Sortable column headers on #arrearsTable — same "neutral ↕ hint,
+   directional ▲/▼ once active" convention as the Productivity pages'
+   client tables (see OfficerProductivity.css's .op-client-table
+   th[data-sort-key]). */
+#arrearsTable thead th[data-sort-key]{
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none;
+    padding-right:18px;
+    position:sticky;
+}
+#arrearsTable thead th[data-sort-key]::after{
+    content:"↕";
+    position:absolute;
+    right:6px;
+    opacity:.6;
+    font-size:10px;
+}
+#arrearsTable thead th.arrears-sort-asc::after{ content:"▲"; opacity:1; color:#fff; }
+#arrearsTable thead th.arrears-sort-desc::after{ content:"▼"; opacity:1; color:#fff; }
+
+.table-card td{
+
+padding:7px 8px;
+
+border:1px solid #e0e0e0;
+
+text-align:left;
+
+color:#222;
+
+font-size:12px;
+
+line-height:1.3;
+
+-webkit-text-size-adjust:none;
+
+text-size-adjust:none;
+
+}
+
+/* Freeze both "No" AND "Customer" while scrolling horizontally.
+   No needs a fixed width (not just auto-sized) so Customer's left
+   offset is a reliable, known value rather than something that could
+   shift if the row-number digit count changes. The header's corner
+   cells need a higher z-index since they're pinned on BOTH axes (top
+   from thead th, left here) and must stay above the frozen body
+   columns when they overlap.
+
+   NOTE: position/left/z-index apply to both th and td here, but
+   background is deliberately split into separate rules below —
+   an earlier version set background:#fff on both, which incorrectly
+   turned the frozen HEADER cells white instead of navy. */
+.table-card th:first-child,
+.table-card td:first-child{
+
+position:sticky;
+
+left:0;
+
+width:44px;
+
+min-width:44px;
+
+max-width:44px;
+
+z-index:2;
+
+}
+
+.table-card th:nth-child(2),
+.table-card td:nth-child(2){
+
+position:sticky;
+
+left:44px;
+
+z-index:2;
+
+/* Marks where the frozen columns end and the horizontally-scrollable
+   ones begin — without this the two areas look identical and the
+   freeze isn't obvious until you're mid-scroll. */
+box-shadow:2px 0 4px rgba(0,0,0,.12);
+
+}
+
+.table-card thead th:first-child,
+.table-card thead th:nth-child(2){
+
+z-index:3;
+
+background:#1A2E57;
+
+}
+
+.table-card tbody td:first-child,
+.table-card tbody td:nth-child(2){
+
+background:#fff;
+
+/* row-class-loss/doubtful set color:#fff on every td in the row for
+   contrast against their dark red backgrounds — but these two columns
+   keep their own white/grey background regardless of row color (by
+   design), so that white text was rendering invisible: white text on
+   a white background. Forcing dark text here specifically overrides
+   that, independent of whatever row classification color is active. */
+color:#222 !important;
+
+}
+
+.table-card tbody tr.arr-zebra td:first-child,
+.table-card tbody tr.arr-zebra td:nth-child(2){
+
+background:#f5f7fb;
+
+}
+
+.table-card tbody tr:active td:first-child,
+.table-card tbody tr.row-selected td:first-child,
+.table-card tbody tr:active td:nth-child(2),
+.table-card tbody tr.row-selected td:nth-child(2){
+
+/* gold over white: opaque, so the columns scrolled under the frozen
+   No / Customer cells don't show through */
+background:linear-gradient(rgba(212,175,55,.4),rgba(212,175,55,.4)),#fff;
+
+}
+
+.table-card tbody tr.arr-zebra{
+
+background:#f5f7fb;
+
+}
+
+.table-card tbody tr{
+
+cursor:pointer;
+
+transition:background .12s;
+
+}
+
+.table-card tbody tr:active,
+.table-card tbody tr.row-selected{
+
+background:rgba(212,175,55,.25) !important;
+
+}
+
+.table-card .row-empty td,
+.table-card .row-loading td{
+
+text-align:center;
+
+padding:24px 8px;
+
+color:#666;
+
+font-weight:600;
+
+cursor:default;
+
+}
+
+/* Arrears cells past due read in red, matching the VBA sheet's
+   conditional formatting on the Arrea/Balance columns */
+/* Fixed-width columns: មុខរបរ, មូលហេតុ/ដំណោះស្រាយ, ថ្ងៃសន្យាសង all
+   share the same column width (matched to what a short dd/mm/yyyy
+   date needs) instead of auto-sizing to their content. Truncated to
+   a single line with an ellipsis rather than wrapping — wrapping
+   kept row heights inconsistent whenever មូលហេតុ/ដំណោះស្រាយ held
+   long text, so this trades "see the full text inline" for "every
+   row is the same height" (the full text is still available by
+   tapping the row to open the Reason Arrear panel). If you add/
+   remove/reorder table columns, these nth-child indexes need to be
+   updated to match. Layout v2 (+ Product Type 24, GPS 25), + Class 13
+   (01/12/2026): 27..31 the five reason fields (មុខរបរពេលខ្ចី,
+   មុខរបរបច្ចុប្បន្ន, គោលបំណង, មូលហេតុ, ដំណោះស្រាយ), 32 ថ្ងៃសន្យាសង. */
+.table-card th:nth-child(27),
+.table-card td:nth-child(27),
+.table-card th:nth-child(28),
+.table-card td:nth-child(28),
+.table-card th:nth-child(29),
+.table-card td:nth-child(29),
+.table-card th:nth-child(30),
+.table-card td:nth-child(30),
+.table-card th:nth-child(31),
+.table-card td:nth-child(31),
+.table-card th:nth-child(32),
+.table-card td:nth-child(32){
+
+width:110px;
+
+min-width:110px;
+
+max-width:110px;
+
+white-space:nowrap;
+
+overflow:hidden;
+
+text-overflow:ellipsis;
+
+}
+
+/* DateBackUpReasonArrear (column 34) — sized to fit its full
+   "yyyy-mm-dd hh:mm AM/PM" value without truncating, rather than
+   sharing the narrower 110px width above. */
+.table-card th:nth-child(34),
+.table-card td:nth-child(34){
+
+width:160px;
+
+min-width:160px;
+
+max-width:160px;
+
+white-space:nowrap;
+
+}
+
+.cell-negative{
+
+color:#c0392b;
+
+font-weight:700;
+
+}
+
+/* ==========================================
+   CONDITIONAL FORMATTING
+   Mirrors the Excel Conditional Formatting Rules Manager rules.
+
+   Class (Normal/Special Mention/Sub Standard/Doubtful/Loss) used to
+   color the ENTIRE row. Now scoped to ONLY the No and Day columns
+   (nth-child(1) and nth-child(12)) — every other cell in a
+   classified row stays its normal default color regardless of Class.
+   Normal itself has no color treatment (classRowCssClass() returns
+   no class for it in JS), same as before.
+
+   No is also one of the two frozen/sticky columns, so its background
+   here layers on top of the general sticky-column white-background
+   rule further up this file — same !important + matching selector
+   prefix approach used there, so this reliably wins regardless of
+   source order.
+
+   NOTE: these business-data colors (Loss/Doubtful/Promise Status/
+   etc.) are intentionally the SAME in both light and dark theme —
+   they convey real information about loan classification, not
+   decorative theming, same as Excel's own conditional formatting
+   would look identical regardless of the workbook's color scheme.
+========================================== */
+
+.table-card tbody tr.row-class-loss td:first-child,
+.table-card tbody tr.row-class-loss td:nth-child(12){
+    background:#8B0000 !important;
+    color:#fff !important;
+}
+
+.table-card tbody tr.row-class-doubtful td:first-child,
+.table-card tbody tr.row-class-doubtful td:nth-child(12){
+    background:#FF0000 !important;
+    color:#fff !important;
+}
+
+.table-card tbody tr.row-class-substandard td:first-child,
+.table-card tbody tr.row-class-substandard td:nth-child(12){
+    background:#FFA500 !important;
+}
+
+.table-card tbody tr.row-class-specialmention td:first-child,
+.table-card tbody tr.row-class-specialmention td:nth-child(12){
+    background:#FFFF00 !important;
+}
+
+/* Cell-level: Promise Status (AI) + the AJ/AK/AL follow-up cells */
+.cell-promise-today{ background:#FFFF00 !important; }
+.cell-promise-upcoming{ background:#92D050 !important; }
+.cell-promise-expired{ background:#FF0000 !important; color:#fff; }
+
+/* Default light-blue fill for the follow-up cells when no Promise
+   Status keyword matched (lowest-priority rule, same as the Excel
+   "$B6<>''" fallback rule) */
+.cell-followup-default{ background:#DCE6F1 !important; }
+
+/* Cell-level: duplicate Customer names (column D) */
+.cell-duplicate-customer{ background:#FAC090 !important; }
+
+/* Cell-level: Balance column when PD = Balanced_PD */
+.cell-balance-pd{ background:#C6EFCE !important; color:#FF0000 !important; font-weight:700; }
+
+/* ==========================================
+   REASON ARREAR PANEL
+   Opens on row click — mirrors the AJ/AK/AL follow-up columns,
+   backed by the existing /api/reasonarrear endpoints (keyed by
+   the row's Concate value — see arrears.js for why).
+========================================== */
+
+.reason-backdrop{
+
+display:none;
+
+position:fixed;
+
+inset:0;
+
+background:rgba(0,0,0,.6);
+
+z-index:1000;
+
+align-items:center;
+
+justify-content:center;
+
+/* Was 20px all round — on a phone that's 40px of the width gone before
+   the card even starts. Tighter sides, small top/bottom so the card can
+   still breathe against the status bar. */
+padding:12px 8px;
+
+box-sizing:border-box;
+
+}
+
+.reason-backdrop.show{
+
+display:flex;
+
+}
+
+.reason-card{
+
+width:100%;
+
+max-width:480px;
+
+max-height:85vh;
+
+overflow-y:auto;
+
+box-sizing:border-box;
+
+background:var(--arr-card-bg);
+
+border:1px solid var(--arr-border);
+
+border-radius:16px;
+
+padding:18px 20px;
+
+box-shadow:var(--arr-shadow-modal);
+
+}
+
+.noreason-card{
+
+max-width:520px;
+
+}
+
+.noreason-last-upload{
+
+margin-top:2px;
+
+font-size:12px;
+
+opacity:.75;
+
+}
+
+.noreason-branch-filter{
+
+margin:12px 0 6px;
+
+}
+
+.noreason-team-filter{
+
+margin:8px 0 6px;
+
+}
+
+.noreason-table{
+
+width:100%;
+
+border-collapse:collapse;
+
+margin-top:10px;
+
+font-size:13px;
+
+}
+
+.noreason-table th,
+.noreason-table td{
+
+padding:6px 8px;
+
+border-bottom:1px solid var(--arr-border);
+
+text-align:left;
+
+color:var(--arr-text);
+
+}
+
+.noreason-table th{
+
+background:rgba(212,175,55,.15);
+
+font-weight:700;
+
+}
+
+/* Officer rows (list screen) and client rows (drill-down screen) are
+   both clickable — this table doesn't otherwise look interactive. */
+.noreason-table tbody tr{
+
+cursor:pointer;
+
+}
+
+.noreason-table tbody tr:hover,
+.noreason-table tbody tr:active{
+
+background:rgba(212,175,55,.15);
+
+}
+
+.reason-title{
+
+font-size:14px;
+
+font-weight:700;
+
+color:var(--arr-navy-dark);
+
+text-transform:uppercase;
+
+letter-spacing:.4px;
+
+margin-bottom:4px;
+
+}
+
+.reason-subtitle{
+
+font-size:13px;
+
+color:var(--arr-text-muted);
+
+margin-bottom:14px;
+
+word-break:break-word;
+
+}
+
+.reason-group{
+
+position:relative;
+
+display:flex;
+
+flex-direction:column;
+
+gap:6px;
+
+margin-bottom:12px;
+
+}
+
+.reason-group label{
+
+font-size:13px;
+
+font-weight:600;
+
+color:var(--arr-text-muted);
+
+}
+
+.reason-group input,
+.reason-group textarea{
+
+width:100%;
+
+box-sizing:border-box;
+
+padding:10px 12px;
+
+border:1px solid var(--arr-border);
+
+border-radius:10px;
+
+font-size:14px;
+
+outline:none;
+
+background:var(--arr-card-bg);
+
+color:var(--arr-text);
+
+font-family:inherit;
+
+}
+
+.reason-group textarea{
+
+min-height:70px;
+
+resize:vertical;
+
+}
+
+/* Predictive suggestions for the AJ/AK fields — pulled from other
+   rows' values in the same column, not a native <datalist> since
+   AK is a <textarea> and datalist only works with <input>. */
+.suggestion-list{
+
+display:none;
+
+position:absolute;
+
+left:0;
+
+right:0;
+
+top:100%;
+
+margin-top:4px;
+
+background:var(--arr-card-bg);
+
+border:1px solid var(--arr-border);
+
+border-radius:8px;
+
+max-height:180px;
+
+overflow-y:auto;
+
+z-index:10;
+
+box-shadow:0 4px 12px rgba(0,0,0,.15);
+
+list-style:none;
+
+padding:4px 0;
+
+}
+
+.suggestion-list.show{
+
+display:block;
+
+}
+
+.suggestion-list li{
+
+padding:8px 12px;
+
+color:var(--arr-text);
+
+font-size:13px;
+
+cursor:pointer;
+
+word-break:break-word;
+
+}
+
+.suggestion-list li:hover,
+.suggestion-list li:active{
+
+background:rgba(212,175,55,.25);
+
+}
+
+.reason-meta{
+
+font-size:12px;
+
+color:var(--arr-text-muted2);
+
+margin:4px 0 14px;
+
+}
+
+.reason-pending-note{
+
+font-size:12px;
+
+color:#8A6D1D;
+
+margin:-8px 0 14px;
+
+display:none;
+
+}
+
+.reason-pending-note.show{
+
+display:block;
+
+}
+
+.reason-pending-cancel-link{
+
+background:none;
+
+border:none;
+
+color:#C0392B;
+
+text-decoration:underline;
+
+font-size:12px;
+
+cursor:pointer;
+
+padding:0;
+
+}
+
+#btnReasonSubmit{
+
+background:linear-gradient(180deg,#FFD700,#D4AF37);
+
+color:#0E1B3C;
+
+}
+
+.pending-row{
+
+color:var(--arr-pending-text,#8A6D1D);
+
+}
+
+.pending-row .num{
+
+color:var(--arr-navy-dark);
+
+font-weight:700;
+
+}
+
+#btnCancelAllPending{
+
+font-family:'KRASAR',sans-serif;
+
+height:34px;
+
+padding:0 16px;
+
+border:1.5px solid var(--arr-outline-btn-border);
+
+border-radius:10px;
+
+background:transparent;
+
+color:var(--arr-outline-btn-text);
+
+font-size:13px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+#btnCancelAllPending:active{
+
+transform:scale(.97);
+
+}
+
+#btnSubmitAllPending{
+
+font-family:'KRASAR',sans-serif;
+
+height:34px;
+
+padding:0 16px;
+
+border:none;
+
+border-radius:10px;
+
+background:linear-gradient(180deg,#FFD700,#D4AF37);
+
+color:#0E1B3C;
+
+font-size:13px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+#btnSubmitAllPending:active{
+
+transform:scale(.97);
+
+}
+
+/* Marks cells with a locally-saved-but-not-yet-submitted change —
+   layers on top of (doesn't replace) the normal Promise Status
+   coloring on those same cells, via a dashed gold outline. */
+.cell-pending-local{
+
+outline:2px dashed #FFD700;
+
+outline-offset:-2px;
+
+}
+
+.reason-actions{
+
+display:flex;
+
+flex-wrap:wrap;
+
+gap:10px;
+
+}
+
+.reason-actions button{
+
+flex:1;
+
+height:44px;
+
+border:none;
+
+border-radius:10px;
+
+font-family:'KRASAR',sans-serif;
+
+font-size:14px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+}
+
+#btnReasonSubmit{
+
+flex-basis:100%;
+
+}
+
+#btnReasonSave{
+
+background:linear-gradient(180deg,#FFD700,#D4AF37);
+
+color:#0E1B3C;
+
+}
+
+#btnReasonCancel{
+
+background:transparent;
+
+border:1.5px solid var(--arr-outline-btn-border);
+
+color:var(--arr-outline-btn-text);
+
+}
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media(max-width:480px){
+
+.page-container{
+
+padding:12px 0;
+
+padding-bottom:90px;
+
+}
+
+.filter-card{
+
+padding:15px;
+
+}
+
+.filter-grid{
+
+gap:8px 8px;
+
+}
+
+.filter-group label{
+
+font-size:10.5px;
+
+}
+
+.filter-group input,
+.filter-group select{
+
+height:38px;
+
+padding:0 6px;
+
+font-size:12.5px;
+
+}
+
+.table-card table{
+
+font-size:11px;
+
+}
+
+.table-card thead th{
+
+padding:8px 6px;
+
+font-size:11px;
+
+}
+
+.table-card td{
+
+padding:6px 6px;
+
+font-size:11px;
+
+}
+
+}
+
+/* ==========================================
+   PRINT
+   Triggered by the existing window.print() call on the Print button
+   — no JS changes needed, browsers apply @media print automatically.
+   Only the table prints (No through Promise Status, columns 1-20),
+   forced to landscape paper orientation. Sticky positioning is
+   switched off for print since it's meaningless on paper and can
+   otherwise cause odd repeated-header artifacts across page breaks.
+
+   Print is intentionally NOT theme-aware — it already forces its own
+   ink-saving white/black colors below regardless of what theme the
+   screen was showing when Print was clicked.
+========================================== */
+
+.print-only-title{
+
+display:none;
+
+}
+
+@media print{
+
+@page{
+
+size:297mm 210mm;
+
+margin:10mm 10mm 16mm 10mm;
+
+@bottom-right{
+
+content:"Page " counter(page) " of " counter(pages);
+
+font-size:9px;
+
+color:#666;
+
+}
+
+}
+
+/* Forces conditional-formatting colors (Loss/Doubtful, Promise
+   Status, duplicate-customer, etc.) to always print, regardless of
+   whether the browser's own "print backgrounds" toggle is on —
+   without this, browsers strip background colors by default to save
+   ink, which is why the colors were inconsistent depending on
+   whatever the device's print settings happened to be. */
+*{
+
+-webkit-print-color-adjust:exact !important;
+
+print-color-adjust:exact !important;
+
+color-adjust:exact !important;
+
+}
+
+.print-only-title{
+
+display:block;
+
+text-align:center;
+
+font-size:22px;
+
+font-weight:700;
+
+color:#000;
+
+margin-bottom:12px;
+
+}
+
+/* This app is normally a fixed-viewport mobile PWA — html/body (and
+   likely other ancestors from main.css/base.css that aren't visible
+   in this file) constrain height and hide overflow so the page
+   behaves like a native app screen, not a scrolling document. Print
+   inherits that same layout unless explicitly reset, which clipped
+   the printed output to roughly one phone-screen's worth of content
+   (the reported "only 6 columns, 12 rows out of 19/200" bug) instead
+   of flowing naturally across full A4 pages. */
+html,
+body{
+
+height:auto !important;
+
+overflow:visible !important;
+
+width:auto !important;
+
+}
+
+/* Page chrome that's meaningless on paper */
+#offlineBanner,
+#topbar-container,
+#bottomnav-container,
+.reason-backdrop,
+.arrears-menu-wrap,
+.rendered-count-note{
+
+display:none !important;
+
+}
+
+/* Buttons/actions inside the filter card aren't useful on paper —
+   but the filter SELECTIONS and summary totals are, per request, so
+   .filter-card itself stays visible (it used to be hidden entirely). */
+.filter-actions,
+.button-row,
+.pending-row{
+
+display:none !important;
+
+}
+
+html,
+body{
+
+background:#fff !important;
+
+}
+
+.page-container{
+
+padding:0;
+
+height:auto !important;
+
+overflow:visible !important;
+
+}
+
+/* ==========================================
+   INK-SAVING COLOR OVERRIDES
+   The navy/gold theme looks good on screen but is expensive to print
+   (large solid-color fills). Everything below forces white
+   backgrounds with black/dark text for print specifically — this
+   does NOT touch the conditional-formatting colors (Loss/Doubtful/
+   Promise Status/etc.), which stay as-is since those convey real
+   information on a printed report, same as Excel's own conditional
+   formatting would.
+========================================== */
+
+.filter-card{
+
+background:#fff !important;
+
+border:1px solid #999 !important;
+
+box-shadow:none !important;
+
+color:#000 !important;
+
+}
+
+.filter-group label{
+
+color:#000 !important;
+
+}
+
+.filter-group input,
+.filter-group select{
+
+background:#fff !important;
+
+border:1px solid #999 !important;
+
+color:#000 !important;
+
+}
+
+.summary-row{
+
+color:#000 !important;
+
+border-top:1px solid #ccc !important;
+
+}
+
+.summary-row .num{
+
+color:#000 !important;
+
+font-weight:700;
+
+}
+
+.table-card{
+
+background:#fff !important;
+
+overflow:visible;
+
+box-shadow:none;
+
+border:1px solid #999;
+
+}
+
+.table-scroll{
+
+overflow:visible !important;
+
+max-height:none !important;
+
+height:auto !important;
+
+}
+
+.table-card th,
+.table-card td{
+
+position:static !important;
+
+}
+
+/* Repeats the header row on every printed page (not just page 1).
+   Browsers only reliably do this with an EXPLICIT display value here
+   — thead/tbody's default table-header-group/table-row-group display
+   can get lost once other rules (like the position:static override
+   above, or the table's own layout mode) are in play. */
+.table-card thead{
+
+display:table-header-group;
+
+}
+
+.table-card tbody{
+
+display:table-row-group;
+
+}
+
+.table-card thead th{
+
+background:#fff !important;
+
+color:#000 !important;
+
+border:1px solid #999 !important;
+
+}
+
+/* Hide columns 21 (CO_ID) through 27 (DateBackUpReasonArrear) —
+   keep only No through Promise Status (columns 1-20). */
+.table-card th:nth-child(n+21),
+.table-card td:nth-child(n+21){
+
+display:none !important;
+
+}
+
+}
+
+/* ==========================================
+   REASON ARREAR — fields and GPS (Work to complete's editor)
+========================================== */
+
+/* ---- Taller reason/solution box ----
+   The old height showed ~2 lines, so longer entries were cut
+   mid-sentence. This fits ~6 and can still be dragged taller. */
+.reason-group textarea#reasonAK,
+.reason-group textarea.reason-text{
+    /* Sized so the whole modal fits a phone screen without scrolling.
+       Still drag-resizable when a longer note is needed. */
+    min-height:84px;
+    max-height:120px;
+    resize:vertical;
+    line-height:1.5;
+}
+
+/* Reason / Solution are two boxes now (layout v2): a little shorter each. */
+.reason-group textarea.reason-text{
+    min-height:64px;
+}
+
+/* ---- GPS ---- */
+/* Buttons sit below the input on their own row so each can carry a
+   text label — icon-only buttons left people guessing which was which. */
+.reason-gps-row{
+    display:flex;
+    gap:6px;
+    margin-top:6px;
+}
+.reason-gps-btn{
+    flex:1 1 0;
+    min-width:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    padding:8px 6px;
+    border-radius:10px;
+    border:1px solid var(--arr-border, #e2e6ed);
+    background:var(--arr-card-bg, #fff);
+    color:var(--arr-text, #1c2333);
+    font-family:'KRASAR',sans-serif;
+    font-size:11.5px;
+    font-weight:600;
+    line-height:1.3;
+    cursor:pointer;
+}
+.reason-gps-btn span{ font-size:14px; line-height:1; }
+.reason-gps-btn:active{ transform:scale(.98); }
+
+.reason-gps-hint{
+    margin-top:4px;
+    font-size:10.5px;
+    line-height:1.4;
+    /* reserved so the layout doesn't jump when a hint appears/clears */
+    min-height:14px;
+    color:var(--arr-text-muted, #6b7280);
+}
+.reason-gps-hint.ok{ color:#1a7f37; }
+.reason-gps-hint.bad{ color:var(--arr-danger, #b3261e); }
+
+/* The card is taller now (info block + GPS + nav), so cap it to the
+   viewport and scroll internally rather than letting the action
+   buttons fall off the bottom of the screen. */
+/* Fills the available screen rather than sitting in a narrow column:
+   the modal now carries the identity block, address, reason, GPS and
+   nav, so the extra width and height stop it feeling cramped. */
+.reason-card{
+    max-width:560px;
+    max-height:94vh;
+    padding:16px 16px 14px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+}
+
+/* Subtitle is now empty — its content moved into the info block. Hidden
+   when blank so it doesn't leave a gap under the title. */
+.reason-subtitle:empty{ display:none; }
+
+/* ==========================================
+   MAP PICKER (Leaflet)
+========================================== */
+.map-backdrop{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    /* above .reason-backdrop (1000) — it opens on top of that modal */
+    z-index:1100;
+    align-items:center;
+    justify-content:center;
+    padding:12px 8px;
+    box-sizing:border-box;
+}
+.map-backdrop.show{ display:flex; }
+
+.map-card{
+    width:100%;
+    max-width:560px;
+    height:82vh;
+    display:flex;
+    flex-direction:column;
+    background:var(--arr-card-bg, #fff);
+    border:1px solid var(--arr-border, #e2e6ed);
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:var(--arr-shadow-modal, 0 10px 40px rgba(0,0,0,.4));
+}
+
+.map-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--arr-border, #e2e6ed);
+}
+.map-title{
+    font-family:'KRASAR',sans-serif;
+    font-weight:800;
+    font-size:14px;
+    color:var(--arr-text, #1c2333);
+}
+.map-close{
+    width:32px;
+    height:32px;
+    border:none;
+    border-radius:9px;
+    background:transparent;
+    color:var(--arr-text-muted, #6b7280);
+    font-size:16px;
+    cursor:pointer;
+}
+
+/* Leaflet needs a real height on its container or it renders nothing. */
+.map-canvas{
+    flex:1 1 auto;
+    min-height:0;
+    width:100%;
+}
+
+.map-foot{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:10px 14px;
+    border-top:1px solid var(--arr-border, #e2e6ed);
+}
+.map-coords{
+    font-size:12px;
+    font-weight:700;
+    color:var(--arr-text, #1c2333);
+    white-space:nowrap;
+}
+.map-foot-actions{
+    display:flex;
+    gap:8px;
+    margin-left:auto;
+}
+.map-btn{
+    padding:9px 14px;
+    border-radius:10px;
+    border:1px solid var(--arr-border, #e2e6ed);
+    background:var(--arr-card-bg, #fff);
+    color:var(--arr-text, #1c2333);
+    font-family:'KRASAR',sans-serif;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+.map-btn-primary{
+    background:var(--arr-gold, #d4af37);
+    border-color:var(--arr-gold, #d4af37);
+    color:#1c2333;
+}
+.map-btn:active{ transform:scale(.97); }
+
+/* Three buttons now, so let them wrap rather than squeezing the labels
+   down to an unreadable size on narrow phones. */
+.reason-gps-row{ flex-wrap:wrap; }
+.reason-gps-btn{ flex:1 1 140px; }
+
+/* ---- Street / satellite toggle ---- */
+.map-modes{
+    display:flex;
+    gap:3px;
+    padding:3px;
+    border-radius:9px;
+    background:var(--arr-row-alt, rgba(0,0,0,.06));
+    /* sits between the title and the close button, and shouldn't be
+       squeezed by a long title */
+    margin-left:auto;
+    margin-right:8px;
+}
+.map-mode-btn{
+    padding:5px 11px;
+    border:none;
+    border-radius:7px;
+    background:transparent;
+    color:var(--arr-text-muted, #6b7280);
+    font-family:'KRASAR',sans-serif;
+    font-size:11.5px;
+    font-weight:700;
+    line-height:1.3;
+    white-space:nowrap;
+    cursor:pointer;
+}
+.map-mode-btn.active{
+    background:var(--arr-navy, #1a2e57);
+    color:#fff;
+}
+[data-theme="dark"] .map-mode-btn.active{
+    background:var(--arr-gold, #d4af37);
+    color:#1c2333;
+}
+[data-theme="darkgray"] .map-mode-btn.active{
+    color:#1c2333;
+}
+
+/* The title can shrink; the toggle and close button can't. */
+.map-title{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+/* ==========================================
+   REASON ARREAR — field text
+   Values in the four editable fields match the info block above:
+   same 11.5px, same navy. Keeps the whole card reading as one
+   consistent block instead of the inputs shouting at 14px.
+========================================== */
+.reason-group input,
+.reason-group textarea,
+.reason-group select,
+#reasonGPS{
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--arr-navy, #1a2e57);
+}
+[data-theme="dark"] .reason-group input,
+[data-theme="dark"] .reason-group textarea,
+[data-theme="dark"] .reason-group select,
+[data-theme="dark"] #reasonGPS{
+    color:var(--arr-gold-light, #ffd700);
+}
+
+/* Placeholders stay muted — they're prompts, not entered values, and
+   navy would make an empty field look filled. */
+.reason-group input::placeholder,
+.reason-group textarea::placeholder{
+    color:var(--arr-text-muted, #6b7280);
+    font-weight:600;
+}
+
+/* The date input renders its own text node on iOS, so it needs the
+   colour set explicitly rather than inheriting. */
+.reason-group input[type="date"]{
+    color:var(--arr-navy, #1a2e57);
+}
+/* iOS Safari sizes a date input to its own content and ignores
+   width:100% (it ran past the card's right edge) until the native look is
+   turned off; keep it inside its box. */
+.reason-group input[type="date"]{
+    -webkit-appearance:none;
+    appearance:none;
+    display:block;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+}
+.reason-group input[type="date"]::-webkit-date-and-time-value{
+    text-align:center;
+    margin:0;
+}
+[data-theme="dark"] .reason-group input[type="date"]{
+    color:var(--arr-gold-light, #ffd700);
+}
+
+/* Smaller text needs a little more line spacing to stay readable in
+   Khmer, where the glyphs stack. */
+.reason-group textarea#reasonAK,
+.reason-group textarea.reason-text{
+    line-height:1.65;
+    /* ~3 lines at the 11.5px field size. Still drag-resizable when a
+       longer note is needed, and scrolls internally past that. */
+    min-height:58px;
+    max-height:92px;
+}
+
+/* Suggestions feed straight into the AJ/AK fields, so they match those
+   fields' size — otherwise the text visibly shrinks on selection. */
+.suggestion-list li{
+    font-size:11.5px;
+}
+
+/* ==========================================
+   MAP PIN
+   Drawn in CSS rather than using Leaflet's default marker, whose
+   marker-icon.png is resolved relative to leaflet.css and 404s from the
+   CDN — the marker existed but rendered as nothing.
+========================================== */
+.map-pin-wrap{
+    /* Leaflet puts its own background/border on .leaflet-div-icon */
+    background:transparent;
+    border:none;
+}
+
+.map-pin{
+    width:26px;
+    height:26px;
+    border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg);
+    background:var(--arr-danger, #b3261e);
+    border:2.5px solid #fff;
+    box-sizing:border-box;
+    box-shadow:0 2px 6px rgba(0,0,0,.45);
+}
+
+/* Inner dot, so the pin reads as a marker rather than a plain blob */
+.map-pin::after{
+    content:"";
+    position:absolute;
+    top:7px;
+    left:7px;
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#fff;
+}
+
+/* Nudges the pin while it's being dragged so the tip stays visible
+   under the finger. */
+.leaflet-marker-draggable{ cursor:grab; }
+.leaflet-marker-draggable:active{ cursor:grabbing; }
+
+/* Hint that the map itself is tappable */
+.map-canvas{ cursor:crosshair; }
+
+/* Tap-to-place isn't discoverable on its own, so it's stated once
+   between the map and the confirm row. */
+.map-hint{
+    padding:7px 14px 0;
+    font-family:'KRASAR',sans-serif;
+    font-size:11px;
+    font-weight:600;
+    color:var(--arr-text-muted, #6b7280);
+    text-align:center;
+}
+
+/* ---- Out-of-Area modal: roomier info block + bigger dropdowns ---- */
+.outarea-info-row{
+    padding:6px 0;
+    line-height:1.8;
+    font-size:14px;
+    border-bottom:1px dashed var(--arr-border, #e2e6ed);
+}
+.outarea-info-row:last-child{
+    border-bottom:none;
+}
+
+#outAreaNewBranch,
+#outAreaNewCO{
+    min-height:48px;
+    padding:12px 14px;
+    font-size:15px;
+}
+
+.outarea-toggle-view-btn{
+    display:block;
+    width:100%;
+    margin:4px 0 12px;
+    padding:9px 10px;
+    border-radius:10px;
+    border:1px solid var(--arr-border, #e2e6ed);
+    background:var(--arr-card-bg, #fff);
+    color:var(--arr-navy-dark, #0e1b3c);
+    font-family:'KRASAR',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+}
+.outarea-toggle-view-btn:active{ transform:scale(.98); }
+.outarea-toggle-view-btn[hidden]{ display:none; }
+
+.outarea-delete-btn{
+    display:block;
+    width:100%;
+    margin:10px 0 0;
+    padding:10px;
+    border-radius:10px;
+    border:1.5px solid #d64545;
+    background:#fdecec;
+    color:#b02a2a;
+    font-family:'KRASAR',sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+}
+.outarea-delete-btn:active{ transform:scale(.98); }
+[data-theme="dark"] .outarea-delete-btn{
+    background:#3a1f1f;
+    border-color:#a83a3a;
+    color:#ff8f8f;
+}
+
+.outarea-row-actions{
+    white-space:nowrap;
+    text-align:center !important;
+}
+.outarea-row-btn{
+    color:var(--arr-text, #1c2333);
+    width:30px;
+    height:30px;
+    border-radius:8px;
+    border:1px solid var(--arr-border, #e2e6ed);
+    background:var(--arr-card-bg, #fff);
+    font-size:14px;
+    cursor:pointer;
+    margin:0 2px;
+}
+.outarea-row-btn:active{ transform:scale(.95); }
+.outarea-row-btn-danger{
+    border-color:#e08a8a;
+    color:#c0392b;
+}
+[data-theme="dark"] .outarea-row-btn{
+    color:#eaf0ff;
+    background:#1c2333;
+    border-color:#3a4258;
+}
+[data-theme="dark"] .outarea-row-btn-danger{
+    color:#ff8f8f;
+}
+
+/* Rows whose LD-CIF isn't in the currently-loaded arrears data AND is still
+   an active loan in OS — genuinely worth a look, kept red/attention-grabbing. */
+.outarea-row-stale td{
+    color:#c0392b;
+    background:rgba(192,57,43,.06);
+}
+[data-theme="dark"] .outarea-row-stale td{
+    color:#ff6b6b;
+    background:rgba(255,107,107,.10);
+}
+
+/* Rows for a loan that's no longer in OS at all — inferred "Paid off",
+   same logic as the VBA's own VLOOKUP-against-OS fallback. This is a GOOD
+   outcome, not a problem, so it's deliberately calm/muted, not red. */
+.outarea-row-paidoff td{
+    color:#5b7a63;
+    background:rgba(91,122,99,.07);
+}
+[data-theme="dark"] .outarea-row-paidoff td{
+    color:#8fbf9a;
+    background:rgba(143,191,154,.10);
+}
+
+/* ---- Sticky header: title + always-reachable close button, so an
+   800-row list doesn't force scrolling all the way down just to close ---- */
+.outarea-sticky-header{
+    position:sticky;
+    top:-18px;
+    margin:-18px -20px 10px;
+    padding:16px 16px 12px 20px;
+    background:var(--arr-card-bg, #fff);
+    z-index:5;
+    border-bottom:1px solid var(--arr-border, #e2e6ed);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+}
+.outarea-close-x{
+    flex-shrink:0;
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    border:1px solid var(--arr-border, #e2e6ed);
+    background:var(--arr-card-bg, #fff);
+    color:var(--arr-text, #1c2333);
+    font-size:15px;
+    line-height:1;
+    cursor:pointer;
+}
+.outarea-close-x:active{ transform:scale(.93); }
+
+/* ---- Checkbox column + bulk delete bar ---- */
+.outarea-row-check,
+#outAreaColCheck{
+    width:34px;
+    text-align:center !important;
+}
+.outarea-row-checkbox,
+#outAreaSelectAll{
+    width:18px;
+    height:18px;
+}
+
+.outarea-bulk-bar{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:10px;
+    padding:10px 12px;
+    border-radius:10px;
+    background:rgba(212,175,55,.15);
+    border:1px solid var(--arr-border, #e2e6ed);
+    font-size:13px;
+    font-weight:600;
+}
+.outarea-bulk-bar[hidden]{ display:none; }
+.outarea-bulk-delete-btn{
+    flex-shrink:0;
+    padding:8px 12px;
+    border-radius:8px;
+    border:1px solid #e08a8a;
+    background:#fff;
+    color:#c0392b;
+    font-family:'KRASAR',sans-serif;
+    font-size:12.5px;
+    font-weight:700;
+    cursor:pointer;
+}
+.outarea-bulk-delete-btn:active{ transform:scale(.97); }
+[data-theme="dark"] .outarea-bulk-delete-btn{
+    background:#1c2333;
+}
+/* To edit: edit the picked loans together */
+.outarea-bulk-edit-btn{
+    flex-shrink:0;
+    padding:8px 14px;
+    border-radius:8px;
+    border:1px solid #D4AF37;
+    background:#D4AF37;
+    color:#0E1B3C;
+    font-family:'KRASAR',sans-serif;
+    font-size:12.5px;
+    font-weight:800;
+    cursor:pointer;
+}
+.outarea-bulk-edit-btn[hidden]{ display:none; }
+/* Edited: «បានជ្រើស N · បោះបង់» on top, «កែសម្រួល · លុប» side by side below */
+.outarea-bulk-bar.oa-bulk-two #outAreaBulkCount{ flex:1 1 55%; }
+.outarea-bulk-bar.oa-bulk-two .outarea-bulk-edit-btn{ order:3; flex:1 1 40%; }
+.outarea-bulk-bar.oa-bulk-two .outarea-bulk-delete-btn{ order:4; flex:1 1 40%; }
+/* One by one: ‹ › in the loan's sticky footer (like Work to complete) */
+.oa-actions .oa-q-nav{
+    flex:0 0 46px; width:46px; height:46px; padding:0; margin:0; border-radius:12px;
+    border:1px solid var(--arr-border, #e2e6ed); background:transparent; color:var(--arr-text, inherit);
+    font-size:22px; font-weight:800; line-height:1; cursor:pointer;
+}
+.oa-actions .oa-q-nav[hidden]{ display:none; }
+.oa-actions .oa-q-nav:disabled{ opacity:.35; cursor:default; }
+.oa-actions .oa-q-nav:not(:disabled):active{ transform:scale(.95); }
+.oa-q-pos{
+    display:inline-block; padding:1px 9px; border-radius:999px; border:1px solid #D4AF37;
+    color:#B8860B; font-weight:800; font-size:.92em;
+}
+[data-theme="dark"] .oa-q-pos{ color:#FFD700; }
+.outarea-bulk-edit-btn:active{ transform:scale(.97); }
+
+/* ==========================================
+   COLUMN VISIBILITY PICKER
+   Reuses .reason-card/.noreason-card for the modal shell (same sticky
+   header pattern as the Out-of-Area list). Column labels are read
+   straight from the live table headers by JS, so this list can never
+   drift out of sync with the actual columns.
+========================================== */
+.columns-list{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    max-height:50vh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    margin-bottom:12px;
+}
+
+.columns-list-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 6px;
+    border-bottom:1px solid var(--arr-border, #e2e6ed);
+    font-size:13.5px;
+    color:var(--arr-text, #1c2333);
+}
+.columns-list-item:last-child{ border-bottom:none; }
+
+.columns-list-item input{
+    width:18px;
+    height:18px;
+    flex-shrink:0;
+}
+
+.columns-list-item label{
+    flex:1;
+    min-width:0;
+    word-break:break-word;
+    cursor:pointer;
+}
+
+.columns-list-locked{
+    opacity:.55;
+}
+
+/* =========================
+   SCOPE CHOICE DIALOG (All / My Own)
+   Same shape/class names as the confirm dialog in notification.css/
+   settings.css, kept as its own local copy here since this page
+   doesn't load either of those files.
+========================= */
+
+.dialog{
+    position:fixed;
+    inset:0;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    background:rgba(0,0,0,.55);
+    z-index:99999;
+}
+
+.dialog.show{
+    display:flex;
+}
+
+.dialog-box{
+    width:90%;
+    max-width:380px;
+    background:var(--arr-card-bg, #fff);
+    border:1px solid var(--arr-border, #e2e6ed);
+    border-radius:18px;
+    padding:24px;
+    box-shadow:0 10px 25px rgba(0,0,0,.3);
+}
+
+.dialog-title{
+    font-size:16px;
+    color:var(--arr-text, #1c2333);
+    text-align:center;
+    line-height:1.5;
+    margin-bottom:22px;
+}
+
+.dialog-buttons{
+    display:flex;
+    gap:12px;
+}
+
+.dialog-buttons button{
+    flex:1;
+    height:48px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:700;
+    font-family:'KRASAR',sans-serif;
+    transition:transform .15s;
+    color:#fff;
+}
+
+.dialog-buttons button:active{
+    transform:scale(.97);
+}
+
+#btnArrScopeAll{
+    background:var(--arr-navy, #1A2E57);
+}
+
+#btnArrScopeOwn{
+    background:var(--arr-gold, #D4AF37);
+    color:#1C2333;
+}
+
+/* ==========================================
+   UX REFRESH — search box, summary tiles, results bar, card view
+========================================== */
+
+/* Search box: icon on the left, x (clear) on the right */
+.arr-search-field{
+    position:relative;
+}
+.arr-search-field input{
+    padding-left:36px !important;
+    padding-right:38px !important;
+    -webkit-appearance:none;
+    appearance:none;
+}
+.arr-search-field input::-webkit-search-cancel-button{ -webkit-appearance:none; display:none; }
+.arr-search-ico{
+    position:absolute;
+    left:11px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:16px;
+    color:var(--arr-text-muted);
+    pointer-events:none;
+}
+.arr-clear-btn{
+    position:absolute;
+    right:4px;
+    top:50%;
+    transform:translateY(-50%);
+    width:32px;
+    height:32px;
+    border:none;
+    border-radius:50%;
+    background:transparent;
+    color:var(--arr-text-muted);
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+}
+.arr-clear-btn[hidden]{ display:none; }
+
+/* Summary tiles */
+.arr-summary{
+    margin-top:14px;
+    padding-top:14px;
+    border-top:1px solid var(--arr-border);
+}
+.arr-kpis{
+    display:grid;
+    grid-template-columns:1fr 1fr 1.4fr;
+    gap:8px;
+}
+.arr-kpi{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:9px 12px;
+    border-radius:12px;
+    background:rgba(26,46,87,.05);
+    min-width:0;
+}
+[data-theme="dark"] .arr-kpi{ background:rgba(255,255,255,.05); }
+.arr-kpi-os{ background:rgba(212,175,55,.13); }
+[data-theme="dark"] .arr-kpi-os{ background:rgba(255,215,0,.1); }
+.arr-kpi-label{
+    font-size:11px;
+    font-weight:700;
+    color:var(--arr-text-muted);
+    letter-spacing:.03em;
+}
+.arr-kpi-value{
+    font-size:19px;
+    font-weight:800;
+    color:var(--arr-navy-dark);
+    font-variant-numeric:tabular-nums;
+    line-height:1.2;
+}
+.arr-split{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    margin-top:8px;
+}
+.arr-split-item{
+    display:flex;
+    flex-direction:column;
+    padding:6px 10px;
+    border:1px solid var(--arr-border);
+    border-radius:10px;
+    min-width:0;
+}
+.arr-split-label{
+    font-size:11px;
+    color:var(--arr-text-muted);
+}
+.arr-split-value{
+    font-size:14px;
+    font-weight:700;
+    color:var(--arr-text);
+    font-variant-numeric:tabular-nums;
+}
+.arr-split-os{
+    font-size:12px;
+    color:var(--arr-text-muted);
+    font-variant-numeric:tabular-nums;
+}
+
+/* Last-update line + Refresh / Clear */
+.arr-meta-row{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px 12px;
+    margin-top:12px;
+}
+.arr-meta{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px 6px;
+    font-size:12px;
+    color:var(--arr-text-muted);
+}
+.arr-meta .num{
+    color:var(--arr-navy-dark);
+    font-weight:700;
+}
+.arr-meta-sep{ opacity:.6; }
+.arr-actions{
+    margin-top:0 !important;
+    margin-left:auto;
+    gap:8px;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    align-items:center;
+}
+.arr-actions #btnRefresh{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+}
+/* Work to complete — opens the ការងារត្រូវបំពេញ modal (was in the
+   "..." menu); first in the Refresh / Clear row, so it takes the
+   row's auto left margin. */
+.arr-actions .arr-work-btn{
+    font-family:'KRASAR',sans-serif;
+    margin-left:auto;
+    height:34px;
+    padding:0 12px;
+    border:none;
+    border-radius:10px;
+    background:#1A2E57;
+    color:#fff;
+    font-size:13px;
+    font-weight:bold;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    white-space:nowrap;
+    transition:.2s;
+}
+.arr-actions .arr-work-btn .ui-ico{ color:#FFD700; }
+.arr-actions .arr-work-btn:active{ transform:scale(.97); }
+[data-theme="dark"] .arr-actions .arr-work-btn{ background:#2A3F6E; }
+.arr-actions .arr-work-btn ~ #btnRefresh{ margin-left:0; }
+
+/* Results bar: count note + card/table toggle */
+.arr-results-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin:4px 2px 10px;
+}
+.arr-results-bar .rendered-count-note{
+    margin:0;
+    text-align:left;
+}
+
+/* A CIF row with a change waiting to save */
+.arr-card-pending{ outline:2px dashed #FFD700; outline-offset:-2px; }
+
+/* Days-in-arrears badge (Reason panel, Work, Out-of-area) */
+.arr-day-badge{
+    flex:0 0 auto;
+    padding:3px 9px;
+    border-radius:999px;
+    background:rgba(220,38,38,.12);
+    color:#B91C1C;
+    font-size:13px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    white-space:nowrap;
+}
+.arr-day-badge small{ font-size:11px; font-weight:600; }
+[data-theme="dark"] .arr-day-badge{ background:rgba(248,113,113,.16); color:#FCA5A5; }
+.arr-amount-bad strong{ color:#C0392B; }
+[data-theme="dark"] .arr-amount-bad strong{ color:#FF8A8A; }
+
+/* ==========================================
+   OUT-OF-AREA ARREARS — UX refresh
+   Tabs (To edit / Edited), search with icon, card list, detail
+   header + info grid, themed selects, gold Save button.
+========================================== */
+
+.outarea-close-x .ui-ico{ font-size:16px; }
+.oa-back-arrow{ font-size:18px; line-height:1; }
+.oa-detail-header{ justify-content:flex-start; }
+.oa-detail-title{ flex:1; min-width:0; }
+
+/* Tabs */
+.oa-tabs{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:4px;
+    padding:4px;
+    margin-bottom:10px;
+    border-radius:12px;
+    background:rgba(26,46,87,.07);
+}
+[data-theme="dark"] .oa-tabs{ background:rgba(255,255,255,.06); }
+.oa-tab{
+    height:38px;
+    border:none;
+    border-radius:9px;
+    background:transparent;
+    color:var(--arr-text-muted);
+    font-family:'KRASAR',sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    cursor:pointer;
+}
+.oa-tab.active{
+    background:linear-gradient(180deg,#FFD700,#D4AF37);
+    color:#0E1B3C;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+}
+
+/* Search */
+.oa-search{
+    position:relative;
+    margin-bottom:8px;
+}
+.oa-search input{
+    width:100%;
+    box-sizing:border-box;
+    height:42px;
+    padding:0 12px 0 36px;
+    border:1px solid var(--arr-border);
+    border-radius:11px;
+    background:var(--arr-card-bg);
+    color:var(--arr-text);
+    font-size:14px;
+    outline:none;
+    -webkit-appearance:none;
+    appearance:none;
+}
+.oa-search input:focus{ border-color:#D4AF37; }
+.oa-search-ico{
+    position:absolute;
+    left:11px;
+    top:50%;
+    transform:translateY(-50%);
+    color:var(--arr-text-muted);
+    font-size:16px;
+    pointer-events:none;
+}
+.oa-count{ margin:2px 2px 8px !important; }
+
+/* Select bar (Edited tab) */
+.oa-select-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    margin-bottom:8px;
+}
+.oa-select-bar[hidden]{ display:none; }
+.oa-check-all{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    color:var(--arr-text);
+    cursor:pointer;
+}
+.oa-check-all input,
+.oa-item-check input{
+    width:20px;
+    height:20px;
+    accent-color:#D4AF37;
+}
+.oa-chip-btn{
+    height:32px;
+    padding:0 12px;
+    border-radius:999px;
+    border:1px solid var(--arr-border);
+    background:transparent;
+    color:var(--arr-text);
+    font-family:'KRASAR',sans-serif;
+    font-size:12px;
+    cursor:pointer;
+}
+
+/* Card list */
+.oa-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+.oa-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 12px;
+    border:1px solid var(--arr-border);
+    border-radius:12px;
+    background:var(--arr-card-bg);
+    cursor:pointer;
+    transition:border-color .15s, transform .15s;
+}
+.oa-item:active{ transform:scale(.99); }
+.oa-item:hover{ border-color:#D4AF37; }
+.oa-item-check{ display:flex; align-items:center; }
+.oa-item-main{ flex:1; min-width:0; }
+.oa-item-name{
+    font-size:14.5px;
+    font-weight:700;
+    color:var(--arr-text);
+    overflow-wrap:anywhere;
+}
+.oa-item-sub{
+    margin-top:1px;
+    font-size:12px;
+    color:var(--arr-text-muted);
+    font-variant-numeric:tabular-nums;
+    overflow-wrap:anywhere;
+}
+.oa-item-side{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+}
+.oa-branch-chip{
+    padding:3px 9px;
+    border-radius:999px;
+    background:rgba(26,46,87,.07);
+    color:var(--arr-text);
+    font-size:11.5px;
+    font-weight:600;
+    white-space:nowrap;
+}
+[data-theme="dark"] .oa-branch-chip{ background:rgba(255,255,255,.08); }
+.oa-item-chevron{
+    font-size:22px;
+    line-height:1;
+    color:#D4AF37;
+}
+.oa-item-paidoff{
+    border-style:dashed;
+    background:rgba(22,163,74,.06);
+}
+.oa-item-paidoff .oa-item-name{ color:#15803D; }
+[data-theme="dark"] .oa-item-paidoff .oa-item-name{ color:#86EFAC; }
+.oa-item .outarea-row-actions{ display:flex; gap:4px; }
+.oa-empty{
+    padding:28px 10px;
+    text-align:center;
+    color:var(--arr-text-muted);
+    font-size:13px;
+}
+
+/* Detail: customer header + info grid */
+.oa-hero{
+    padding:4px 2px 12px;
+}
+.oa-hero-name{
+    font-size:19px;
+    font-weight:800;
+    color:var(--arr-text);
+    line-height:1.3;
+    overflow-wrap:anywhere;
+}
+.oa-hero-sub{
+    margin-top:2px;
+    font-size:13px;
+    color:var(--arr-text-muted);
+    font-variant-numeric:tabular-nums;
+}
+.oa-info{
+    border:1px solid var(--arr-border);
+    border-radius:14px;
+    padding:2px 12px;
+    margin-bottom:14px;
+}
+.oa-info-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 0;
+    border-bottom:1px solid var(--arr-border);
+}
+.oa-info-row:last-child{ border-bottom:none; }
+.oa-info-ico{
+    flex:0 0 auto;
+    width:32px;
+    height:32px;
+    border-radius:9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    color:var(--arr-navy, #1A2E57);
+    background:rgba(26,46,87,.07);
+}
+[data-theme="dark"] .oa-info-ico{ color:#FFD700; background:rgba(255,215,0,.1); }
+.oa-info-text{ flex:1; min-width:0; }
+.oa-info-label{
+    font-size:11.5px;
+    color:var(--arr-text-muted);
+}
+.oa-info-value{
+    font-size:14px;
+    font-weight:600;
+    color:var(--arr-text);
+    overflow-wrap:anywhere;
+}
+
+/* Form: themed selects (were white with yellow text in dark mode) */
+#outAreaCard .oa-form select{
+    width:100%;
+    box-sizing:border-box;
+    height:46px;
+    padding:0 12px;
+    border:1px solid var(--arr-border);
+    border-radius:11px;
+    background-color:var(--arr-card-bg);
+    color:var(--arr-text);
+    font-size:14px;
+    font-weight:600;
+}
+[data-theme="dark"] #outAreaCard .oa-form select{
+    background-color:#16223F;
+    color:#EAF0FF;
+}
+#outAreaCard .oa-form select:focus{ border-color:#D4AF37; outline:none; }
+
+/* Actions: Save is the primary (gold) action, Back is outlined */
+#outAreaCard .oa-actions button{ height:46px; border-radius:12px; }
+#btnOutAreaSave{
+    background:linear-gradient(180deg,#FFD700,#D4AF37);
+    color:#0E1B3C;
+}
+#btnOutAreaBack{
+    background:transparent;
+    border:1.5px solid var(--arr-outline-btn-border);
+    color:var(--arr-outline-btn-text);
+}
+
+/* ==========================================
+   LD / CIF grouping (card view)
+========================================== */
+
+.arr-results-tools{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex:0 0 auto;
+}
+.arr-group-switch{
+    display:flex;
+    padding:3px;
+    gap:2px;
+    border-radius:10px;
+    background:rgba(26,46,87,.07);
+}
+[data-theme="dark"] .arr-group-switch{ background:rgba(255,255,255,.07); }
+.arr-group-btn{
+    min-width:40px;
+    height:28px;
+    padding:0 8px;
+    border:none;
+    border-radius:8px;
+    background:transparent;
+    color:var(--arr-text-muted);
+    font-size:12.5px;
+    font-weight:800;
+    cursor:pointer;
+}
+.arr-group-btn.active{
+    background:var(--arr-card-bg);
+    color:var(--arr-text);
+    box-shadow:0 1px 4px rgba(0,0,0,.12);
+}
+[data-theme="dark"] .arr-group-btn.active{ background:#FFD700; color:#0E1B3C; }
+
+/* A CIF customer (tbody of the CIF table) */
+.arr-group{
+    border-radius:14px;
+    min-width:0;
+}
+
+.arr-ld-count{
+    padding:1px 8px;
+    border-radius:999px;
+    background:rgba(212,175,55,.18);
+    color:var(--arr-text);
+    font-weight:700;
+}
+
+.arr-progress{
+    display:block;
+    height:5px;
+    margin-top:4px;
+    border-radius:999px;
+    background:rgba(26,46,87,.1);
+    overflow:hidden;
+}
+[data-theme="dark"] .arr-progress{ background:rgba(255,255,255,.1); }
+.arr-progress span{
+    display:block;
+    height:100%;
+    border-radius:inherit;
+    background:linear-gradient(90deg,#16A34A,#22C55E);
+}
+.arr-group-chevron{
+    display:inline-block;
+    font-size:18px;
+    line-height:1;
+    transition:transform .2s;
+}
+.arr-group.is-open .arr-group-chevron{ transform:rotate(90deg); }
+
+/* ==========================================
+   CIF table (table view + CIF switch)
+========================================== */
+
+/* LD | CIF switch */
+body:not(.arr-view-card) .arr-group-switch{ display:flex; }
+
+/* Which list is on screen */
+.arr-cif-table-wrap{ display:none; }
+body.arr-group-cif:not(.arr-view-card) .arr-cif-table-wrap{ display:block; }
+body.arr-group-cif:not(.arr-view-card) .table-card{ display:none; }
+
+.arr-cif-table-wrap{
+    background:var(--arr-card-bg);
+    border:1px solid var(--arr-border);
+    border-radius:16px;
+    box-shadow:var(--arr-shadow);
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+}
+.arr-cif-table{
+    width:100%;
+    /* separate (not collapse) so the frozen columns keep their borders */
+    border-collapse:separate;
+    border-spacing:0;
+    font-size:12px;
+    white-space:nowrap;
+    color:var(--arr-text);
+}
+.arr-cif-table thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:#1A2E57;
+    color:#FFD700;
+    padding:10px 8px;
+    border-right:1px solid #2f4670;
+    text-align:left;
+    font-weight:700;
+}
+.arr-cif-table td{
+    padding:8px;
+    border-right:1px solid var(--arr-border);
+    border-bottom:1px solid var(--arr-border);
+    vertical-align:middle;
+}
+.arr-cif-table .arr-num{ text-align:right; font-variant-numeric:tabular-nums; }
+
+/* Customer summary row */
+.arr-cif-row{ cursor:pointer; background:var(--arr-card-bg); }
+.arr-cif-row:hover td{ box-shadow:inset 0 0 0 9999px rgba(212,175,55,.08); }
+.arr-cif-name{ font-weight:700; }
+.arr-cif-name .arr-group-chevron{ color:#D4AF37; margin-right:2px; }
+.arr-cif-no{ width:36px; text-align:center; font-weight:700; }
+.arr-cif-reason{ min-width:96px; }
+.arr-cif-reason .arr-progress{ width:80px; }
+.arr-cif-reason-count{ margin-top:2px; font-size:11px; opacity:.7; }
+
+/* Freeze No + Customer while scrolling sideways (same as the LD table) */
+.arr-cif-table th:first-child,
+.arr-cif-table td:first-child{
+    position:sticky;
+    left:0;
+    z-index:1;
+    background-color:var(--arr-card-bg);
+}
+.arr-cif-table th:nth-child(2),
+.arr-cif-table td:nth-child(2){
+    position:sticky;
+    left:36px;
+    z-index:1;
+    background-color:var(--arr-card-bg);
+    box-shadow:2px 0 4px rgba(0,0,0,.12);
+}
+.arr-cif-table thead th:first-child,
+.arr-cif-table thead th:nth-child(2){
+    z-index:3;
+    background-color:#1A2E57;
+}
+.arr-cif-ld td:first-child,
+.arr-cif-ld td:nth-child(2){ background-color:#EEF1F6; }
+[data-theme="dark"] .arr-cif-ld td:first-child,
+[data-theme="dark"] .arr-cif-ld td:nth-child(2){ background-color:#18223A; }
+.arr-cif-no{ min-width:36px; max-width:36px; box-sizing:border-box; }
+
+/* Class colours on the No / Class cells — same as the LD table */
+.arr-cif-table td.row-class-loss{ background:#8B0000; color:#fff; }
+.arr-cif-table td.row-class-doubtful{ background:#FF0000; color:#fff; }
+.arr-cif-table td.row-class-substandard{ background:#FFA500; color:#1C2333; }
+.arr-cif-table td.row-class-specialmention{ background:#FFFF00; color:#1C2333; }
+.arr-cif-table td.cell-promise-today,
+.arr-cif-table td.cell-promise-upcoming,
+.arr-cif-table td.cell-followup-default{ color:#1C2333; }
+
+/* The customer's LD rows (expanded) */
+.arr-cif-ld{ cursor:pointer; background:rgba(26,46,87,.035); }
+[data-theme="dark"] .arr-cif-ld{ background:rgba(255,255,255,.03); }
+.arr-cif-ld:hover td{ box-shadow:inset 0 0 0 9999px rgba(212,175,55,.08); }
+.arr-cif-ld.row-selected td{ box-shadow:inset 0 0 0 9999px rgba(212,175,55,.18); }
+.arr-cif-ld-no{ padding-left:22px !important; font-weight:600; font-variant-numeric:tabular-nums; }
+.arr-cif-ld td[colspan="3"]{ white-space:normal; min-width:220px; }
+.arr-cif-table td:nth-child(2){ min-width:120px; }
+.arr-cif-noreason{ color:var(--arr-text-muted); font-style:italic; }
+.arr-cif-arrears{ margin-top:2px; font-size:11px; color:inherit; opacity:.85; }
+.arr-cif-arrears .arr-amount-bad{ color:#C0392B; }
+
+/* ========================================
+   CIF TABLE — all LD columns + sort, Reason for every LD of a CIF
+   ======================================== */
+#arrCifHeadRow th[data-sort-key]{
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none;
+    padding-right:20px;
+}
+#arrCifHeadRow th[data-sort-key]::after{
+    content:"↕";
+    position:absolute;
+    right:6px;
+    opacity:.6;
+    font-size:10px;
+}
+#arrCifHeadRow th.arrears-sort-asc::after{ content:"▲"; opacity:1; color:#fff; }
+#arrCifHeadRow th.arrears-sort-desc::after{ content:"▼"; opacity:1; color:#fff; }
+.arr-cif-table td small{ font-size:10px; opacity:.7; }
+.arr-cif-table td.arr-num > div + div{ margin-top:2px; }
+.arr-cif-table td.cell-negative{ color:#C0392B; font-weight:600; }
+.arr-cif-ld-mark{ color:var(--arr-text-muted); text-align:right; }
+.arr-cif-table td.row-class-loss.arr-num,
+.arr-cif-table td.row-class-doubtful.arr-num{ color:#fff; }
+
+.reason-apply-all{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:-4px 0 14px;
+    padding:10px 12px;
+    border:1px solid rgba(212,175,55,.45);
+    border-radius:12px;
+    background:rgba(212,175,55,.10);
+    font-size:13px;
+    font-weight:600;
+    cursor:pointer;
+}
+.reason-apply-all[hidden]{ display:none; }
+.reason-apply-all input{ width:18px; height:18px; margin:0; accent-color:#1A2E57; flex:none; }
+[data-theme="dark"] .reason-apply-all input{ accent-color:#D4AF37; }
+
+/* ========================================
+   NO REASON ARREAR SUMMARY — refresh
+   Header with close, three totals, branch + team tabs, search, sort,
+   officer cards (count + filled bar) and client cards (days late,
+   arrears, phone). Reuses the out-of-area .oa-* building blocks.
+   ======================================== */
+.noreason-card{ max-width:560px; }
+.nr-updated{
+    margin-top:2px;
+    font-size:12px;
+    color:var(--arr-text-muted);
+    overflow-wrap:anywhere;
+}
+
+.nr-stats{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:8px;
+    margin:4px 0 12px;
+}
+.nr-stat{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:10px 12px;
+    border:1px solid var(--arr-border);
+    border-radius:12px;
+    background:var(--arr-card-bg);
+    min-width:0;
+}
+.nr-stat-label{ font-size:11.5px; color:var(--arr-text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nr-stat strong{ font-size:20px; line-height:1.2; color:var(--arr-text); font-variant-numeric:tabular-nums; }
+.nr-stat-unit{ font-size:11px; color:var(--arr-text-muted); }
+.nr-stat-bad{ background:rgba(220,38,38,.07); border-color:rgba(220,38,38,.25); }
+.nr-stat-bad strong{ color:#B91C1C; }
+[data-theme="dark"] .nr-stat-bad strong{ color:#FCA5A5; }
+.nr-stat-good strong{ color:#15803D; }
+[data-theme="dark"] .nr-stat-good strong{ color:#86EFAC; }
+.nr-stat .arr-progress{ width:100%; margin-top:4px; }
+
+.nr-filters{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr);
+    gap:8px;
+    align-items:center;
+    margin-bottom:8px;
+}
+.nr-branch{
+    height:44px;
+    width:100%;
+    min-width:0;
+    padding:0 10px;
+    border:1px solid var(--arr-border);
+    border-radius:12px;
+    background:var(--arr-card-bg);
+    color:var(--arr-text);
+    font-family:'KRASAR',sans-serif;
+    font-size:13.5px;
+}
+.nr-team-tabs{ grid-template-columns:repeat(3, 1fr); margin-bottom:0; }
+.nr-team-tabs .oa-tab{ height:36px; font-size:13px; }
+
+.nr-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:8px;
+}
+.nr-toolbar .oa-count{ margin:0 !important; }
+.nr-sort{ display:flex; gap:6px; }
+.nr-sort .oa-chip-btn.active{
+    background:#1A2E57;
+    border-color:#1A2E57;
+    color:#FFD700;
+}
+[data-theme="dark"] .nr-sort .oa-chip-btn.active{ background:#D4AF37; border-color:#D4AF37; color:#0E1B3C; }
+
+.nr-list{ margin-bottom:4px; }
+.nr-list .oa-item{
+    width:100%;
+    font-family:inherit;
+    text-align:left;
+    color:inherit;
+}
+.nr-avatar{
+    flex:0 0 auto;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#1A2E57;
+    color:#FFD700;
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:.5px;
+}
+.nr-list .oa-item-name,
+.nr-list .oa-item-sub{ display:block; }
+.nr-item .oa-item-sub{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-top:3px; }
+.nr-item-bar{ display:block; width:100%; max-width:220px; margin-top:6px; }
+.nr-count{
+    flex:0 0 auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    min-width:48px;
+    padding:5px 8px;
+    border-radius:10px;
+    background:rgba(220,38,38,.10);
+    color:#B91C1C;
+    line-height:1.1;
+}
+.nr-count strong{ font-size:17px; font-variant-numeric:tabular-nums; }
+.nr-count small{ font-size:10.5px; font-weight:600; }
+[data-theme="dark"] .nr-count{ background:rgba(248,113,113,.16); color:#FCA5A5; }
+
+/* client cards: class colour as a left stripe */
+.nr-client{ border-left-width:5px; }
+.nr-client.row-class-loss{ border-left-color:#8B0000; }
+.nr-client.row-class-doubtful{ border-left-color:#FF0000; }
+.nr-client.row-class-substandard{ border-left-color:#FFA500; }
+.nr-client.row-class-specialmention{ border-left-color:#E6C200; }
+.nr-client-meta{ display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:4px; }
+.nr-client-meta .ui-ico{ font-size:12px; vertical-align:-2px; }
+.nr-client-meta .arr-amount-bad{ color:#C0392B; font-weight:700; }
+.nr-client-draft{ font-style:italic; }
+.nr-hint{ margin:0 2px 8px !important; font-size:12px; }
+
+/* sticky footer; the negative margin covers the card's bottom padding
+   so list items don't show through underneath */
+.nr-actions{ position:sticky; bottom:-14px; margin-bottom:-14px; padding:10px 0 14px; background:var(--arr-card-bg); z-index:2; }
+.nr-actions button .ui-ico{ font-size:15px; vertical-align:-3px; }
+
+@media (max-width:420px){
+    .nr-filters{ grid-template-columns:1fr; }
+    .nr-stat strong{ font-size:18px; }
+}
+
+/* ========================================
+   OUT-OF-AREA — polish
+   Tab counts, branch quick filter, richer cards (address / days late,
+   new officer + who saved it), branch chips, From -> To preview and a
+   sticky Delete / Save footer.
+   ======================================== */
+.oa-tab-count{
+    display:inline-block;
+    min-width:20px;
+    padding:1px 7px;
+    margin-left:4px;
+    border-radius:999px;
+    background:rgba(26,46,87,.10);
+    font-size:11.5px;
+    font-variant-numeric:tabular-nums;
+}
+.oa-tab-count:empty{ display:none; }
+.oa-tab.active .oa-tab-count{ background:rgba(14,27,60,.16); }
+[data-theme="dark"] .oa-tab-count{ background:rgba(255,255,255,.10); }
+
+.oa-branch-filter{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding:2px 0 8px;
+    scrollbar-width:none;
+}
+.oa-branch-filter::-webkit-scrollbar{ display:none; }
+.oa-branch-filter:empty{ display:none; }
+.oa-filter-chip{
+    flex:0 0 auto;
+    height:32px;
+    padding:0 11px;
+    border:1px solid var(--arr-border);
+    border-radius:999px;
+    background:var(--arr-card-bg);
+    color:var(--arr-text);
+    font-family:'KRASAR',sans-serif;
+    font-size:12.5px;
+    white-space:nowrap;
+    cursor:pointer;
+}
+.oa-filter-chip span{ margin-left:3px; opacity:.6; font-variant-numeric:tabular-nums; }
+.oa-filter-chip.active{ background:#1A2E57; border-color:#1A2E57; color:#FFD700; }
+.oa-filter-chip.active span{ opacity:.85; }
+[data-theme="dark"] .oa-filter-chip.active{ background:#D4AF37; border-color:#D4AF37; color:#0E1B3C; }
+
+/* cards */
+#outAreaTbody .oa-item{ align-items:flex-start; border-left-width:4px; }
+#outAreaTbody .oa-item-side{ align-self:center; flex-direction:column; align-items:flex-end; gap:6px; }
+#outAreaTbody .oa-item-chevron{ position:absolute; right:10px; top:50%; transform:translateY(-50%); }
+#outAreaTbody .oa-item{ position:relative; padding-right:28px; }
+#outAreaTbody .oa-item-check{ align-self:center; }
+.oa-item-row-class-loss{ border-left-color:#8B0000; }
+.oa-item-row-class-doubtful{ border-left-color:#FF0000; }
+.oa-item-row-class-substandard{ border-left-color:#FFA500; }
+.oa-item-row-class-specialmention{ border-left-color:#E6C200; }
+.oa-item-addr,
+.oa-item-move,
+.oa-item-by{
+    margin-top:4px;
+    font-size:12px;
+    color:var(--arr-text-muted);
+    line-height:1.45;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+}
+.oa-item-move{ color:var(--arr-text); font-weight:600; }
+.oa-item-addr .ui-ico,
+.oa-item-move .ui-ico{ font-size:12px; vertical-align:-2px; color:#D4AF37; }
+.oa-item-by{ margin-top:2px; font-size:11.5px; }
+.oa-paidoff-chip{
+    display:inline-block;
+    padding:1px 7px;
+    border-radius:999px;
+    background:rgba(22,163,74,.14);
+    color:#15803D;
+    font-size:11px;
+    font-weight:700;
+    vertical-align:2px;
+}
+[data-theme="dark"] .oa-paidoff-chip{ color:#86EFAC; }
+
+/* detail */
+#outAreaDetailSubtitle{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:6px; }
+.oa-hero-arrears{ color:#C0392B; font-weight:700; }
+.oa-move{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:4px 0 10px;
+    padding:10px 12px;
+    border:1px dashed rgba(212,175,55,.6);
+    border-radius:12px;
+    background:rgba(212,175,55,.07);
+}
+.oa-move[hidden]{ display:none; }
+.oa-move-side{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; font-size:12px; color:var(--arr-text-muted); overflow-wrap:anywhere; }
+.oa-move-side strong{ font-size:14px; color:var(--arr-text); }
+.oa-move-to strong{ color:#B8860B; }
+[data-theme="dark"] .oa-move-to strong{ color:#FFD700; }
+.oa-move-label{ font-size:11.5px; white-space:nowrap; overflow-wrap:normal; }
+.oa-move-arrow{ font-size:20px; color:#D4AF37; flex:0 0 auto; }
+.oa-meta:empty{ display:none; }
+
+/* sticky footer: [Delete] [Save] */
+#outAreaCard .oa-actions{
+    position:sticky;
+    bottom:-14px;
+    margin:6px 0 -14px;
+    padding:10px 0 14px;
+    background:var(--arr-card-bg);
+    z-index:2;
+    flex-wrap:nowrap;
+}
+#outAreaCard .oa-actions .outarea-delete-btn{
+    flex:0 0 auto;
+    width:auto;
+    margin:0;
+    padding:0 16px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+#outAreaCard .oa-actions .outarea-delete-btn[style*="none"]{ display:none !important; }
+
+.arr-results-tools{ gap:6px; }
+
+/* Opened from an Officer Reminder: which clients are shown, x clears */
+.arr-focus-bar{
+    display:flex; align-items:center; gap:10px;
+    margin:0 0 12px; padding:10px 12px; border-radius:14px;
+    background:#0E1B3C; color:#fff; box-shadow:0 4px 14px rgba(0,0,0,.12);
+}
+.arr-focus-ico{
+    width:34px; height:34px; border-radius:10px; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; font-size:17px;
+    background:rgba(255,215,0,.16);
+}
+.arr-focus-text{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.arr-focus-text b{ font-size:14px; color:#FFD700; }
+.arr-focus-text small{ font-size:12px; color:#C9D3EE; overflow-wrap:anywhere; }
+.arr-focus-clear{
+    width:32px; height:32px; border-radius:50%; border:none; flex:0 0 auto;
+    background:rgba(255,255,255,.12); color:#fff; font-size:14px; cursor:pointer;
+}
+[data-theme="dark"] .arr-focus-bar,[data-theme="darkgray"] .arr-focus-bar{ background:#16223F; border:1px solid #223055; }
+.arr-focus-ico .ui-ico{ font-size:18px; color:#FFD700; }
+
+/* "ការងារត្រូវបំពេញ": kind tabs (unfilled / expired / NoCoRespone) */
+.nr-kind-tabs{ margin:0 0 10px; }
+.nr-kind-tabs .oa-tab{ display:inline-flex; align-items:center; justify-content:center; gap:5px; flex-wrap:wrap; }
+.nr-kind-tabs .oa-tab .ui-ico{ font-size:14px; }
+.nr-kind-tabs .oa-tab b{ font-size:11px; font-weight:800; padding:0 6px; border-radius:999px; background:rgba(14,27,60,.08); }
+.nr-kind-tabs .oa-tab.active b{ background:rgba(14,27,60,.16); }
+.nr-stat[hidden]{ display:none; }
+.nr-client-expired{ color:#8A5A00; font-weight:600; }
+[data-theme="dark"] .nr-client-expired,[data-theme="darkgray"] .nr-client-expired{ color:#F4D27A; }
+.nr-stats:has(#nrStatGood[hidden]){ grid-template-columns:repeat(2, 1fr); }
+/* three equal tabs on one row: icon + count, label under */
+.nr-kind-tabs{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:4px; }
+.nr-kind-tabs .oa-tab{ display:grid; grid-template-columns:auto auto; justify-content:center; align-items:center; column-gap:5px; row-gap:1px; padding:7px 4px; white-space:nowrap; min-width:0; }
+.nr-kind-tabs .oa-tab > span:not(.ui-ico){ grid-column:1 / -1; grid-row:2; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; text-align:center; }
+.nr-kind-tabs .oa-tab .ui-ico{ grid-row:1; }
+.nr-kind-tabs .oa-tab b{ grid-row:1; font-size:12.5px; }
+.nr-kind-tabs .oa-tab{ height:auto; min-height:54px; line-height:1.3; row-gap:3px; padding:8px 4px; }
+.nr-kind-tabs .oa-tab > span:not(.ui-ico){ line-height:1.35; padding-bottom:1px; }
+.nr-kind-tabs .oa-tab .ui-ico{ justify-self:end; }
+.nr-kind-tabs .oa-tab b{ justify-self:start; }
+
+/* Edit Out-of-Area Arrears, read-only (roles without upload permission,
+   see outAreaCanEdit in arrears.js): the loan details stay visible, but
+   the new branch / officer form, save / delete and the Edited tab's
+   select / bulk-delete controls are hidden. */
+.oa-readonly-note{
+    display:none;
+}
+#outAreaCard.oa-readonly .oa-readonly-note{
+    display:block;
+    margin:12px 0 4px;
+    padding:10px 12px;
+    border-radius:10px;
+    background:var(--arr-card-bg, #f3f4f7);
+    border:1px dashed var(--arr-border, #d9dde5);
+    color:var(--arr-text-muted, #5b6474);
+    font-size:13px;
+    text-align:center;
+}
+#outAreaCard.oa-readonly .oa-form,
+#outAreaCard.oa-readonly #outAreaMove,
+#outAreaCard.oa-readonly .oa-actions,
+#outAreaCard.oa-readonly #outAreaSelectBar,
+#outAreaCard.oa-readonly #outAreaBulkBar,
+#outAreaCard.oa-readonly .oa-item-check{
+    display:none !important;
+}
+
+/* Edit Out-of-Area Arrears — "To edit" card: current officer + arrears
+   amount under the address; friendlier empty state. */
+.oa-item-meta{
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px 10px;
+    margin-top:3px;
+    font-size:12px;
+    color:var(--arr-text-muted);
+}
+.oa-item-meta:empty{ display:none; }
+.oa-item-meta .ui-ico{ font-size:12px; color:#D4AF37; }
+.oa-item-amt{
+    color:#B91C1C;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+}
+[data-theme="dark"] .oa-item-amt{ color:#FCA5A5; }
+.oa-empty-art{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:10px;
+    padding:34px 10px;
+}
+.oa-empty-art strong{ font-size:14px; color:var(--arr-text); }
+.oa-empty-ico{
+    width:52px;
+    height:52px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(212,175,55,.14);
+    color:#B8860B;
+    font-size:24px;
+}
+[data-theme="dark"] .oa-empty-ico{ color:#FFD700; }
+
+/* Edit Out-of-Area Arrears — Edited tab clean-up: explained up front,
+   checkboxes only once the user chooses to select. */
+.oa-clean{
+    margin:0 0 10px;
+    padding:10px 12px;
+    border:1px dashed var(--arr-border, #e2e6ed);
+    border-radius:12px;
+    background:rgba(26,46,87,.03);
+}
+.oa-clean[hidden]{ display:none; }
+[data-theme="dark"] .oa-clean{ background:rgba(255,255,255,.03); }
+.oa-clean-info{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+}
+.oa-clean-ico{
+    width:32px;
+    height:32px;
+    flex:0 0 auto;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(220,38,38,.10);
+    color:#DC2626;
+    font-size:15px;
+}
+[data-theme="dark"] .oa-clean-ico{ color:#FCA5A5; background:rgba(248,113,113,.12); }
+.oa-clean-text{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.oa-clean-text b{ font-size:13.5px; color:var(--arr-text); }
+.oa-clean-text small{ font-size:12px; line-height:1.45; color:var(--arr-text-muted); }
+.oa-clean-actions,
+.oa-select-tools{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-top:10px;
+}
+.oa-clean-actions[hidden],
+.oa-select-tools[hidden]{ display:none; }
+.oa-select-tools{ justify-content:space-between; }
+.oa-clean-actions .oa-chip-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+}
+.oa-chip-btn[hidden]{ display:none; }
+.oa-chip-paid{
+    border-color:rgba(22,163,74,.45) !important;
+    color:#15803D !important;
+}
+[data-theme="dark"] .oa-chip-paid{ color:#86EFAC !important; }
+.oa-item-selected{
+    border-color:#DC2626 !important;
+    background:rgba(220,38,38,.05);
+}
+
+/* Selected-for-delete bar stays in reach at the bottom while selecting. */
+#outAreaCard .outarea-bulk-bar{
+    position:sticky;
+    bottom:0;
+    z-index:6;
+    margin:10px 0 0;
+    background:var(--arr-card-bg, #fff);
+    border-color:rgba(220,38,38,.35);
+    box-shadow:0 -6px 18px rgba(14,27,60,.12);
+}
+
+/* ==========================================
+   ROW ACTIONS (arrears-row-actions.js)
+   Tap a loan: Reason Arrear or Account Blocking. Long press: select
+   several, then the bar at the bottom.
+========================================== */
+#tbodyArrears tr[data-index],
+tr.arr-cif-ld[data-index]{
+    -webkit-touch-callout:none; -webkit-user-select:none; user-select:none;
+}
+/* A tint over the cell's own background: the frozen No / Customer cells
+   stay opaque, so the columns scrolled under them don't show through. */
+#tbodyArrears tr.arx-sel > td, tr.arr-cif-ld.arx-sel > td{ background-image:linear-gradient(rgba(212,175,55,.32),rgba(212,175,55,.32)) !important; }
+
+.arx-dim{ position:fixed; inset:0; z-index:1200; background:rgba(8,14,30,.45); display:flex; align-items:flex-end; justify-content:center; }
+.arx-dim[hidden]{ display:none; }
+.arx-sheet{ width:100%; max-width:560px; background:var(--arr-card-bg); color:var(--arr-text); border-radius:22px 22px 0 0; padding:18px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow:var(--arr-shadow-modal); animation:arxUp .18s ease-out; }
+@keyframes arxUp{ from{ transform:translateY(24px); opacity:.6; } to{ transform:none; opacity:1; } }
+.arx-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.arx-title{ font-size:18px; font-weight:800; }
+.arx-sub{ font-size:13px; color:var(--arr-text-muted); margin-top:3px; }
+.arx-x{ flex:0 0 auto; width:38px; height:38px; border-radius:50%; border:1px solid var(--arr-border); background:transparent; color:var(--arr-text); font-size:22px; line-height:1; cursor:pointer; }
+#arxPick .arx-sheet{ max-height:92vh; max-height:92dvh; overflow-y:auto; overscroll-behavior:contain; }
+#arxPick .arx-head{ margin-bottom:0; }
+.arx-pick-who{ min-width:0; }
+/* The loan sheet (18/12/2026): details, then its Reason Arrear form,
+   Cancel / Save stuck to the bottom. */
+.arx-form{ margin:0 0 6px; }
+.arx-form .reason-group{ margin-bottom:10px; }
+.arx-form .reason-group input[type="date"]{ min-height:42px; }
+.arx-apply-all[hidden]{ display:none; }
+.arx-apply-all{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font-size:13px; font-weight:600; }
+.arx-apply-all input{ width:18px; height:18px; accent-color:#1E8E3E; }
+#arxPick .arx-foot{ position:sticky; z-index:2; bottom:calc(-18px - env(safe-area-inset-bottom)); margin:0 -16px calc(-18px - env(safe-area-inset-bottom)); padding:10px 16px calc(18px + env(safe-area-inset-bottom)); display:flex; gap:8px; background:var(--arr-card-bg); box-shadow:0 -8px 14px -10px rgba(8,14,30,.35); }
+.arx-foot button{ height:46px; border-radius:12px; font:inherit; font-size:14.5px; font-weight:800; cursor:pointer; white-space:nowrap; }
+.arx-foot button:disabled{ opacity:.45; cursor:not-allowed; }
+/* ‹  Save  Submit / Next client ›  › (Work to complete) */
+.arx-foot-nav{ flex:0 0 46px; border:1px solid var(--arr-border); background:transparent; color:var(--arr-text); font-size:22px !important; }
+.arx-foot-save{ flex:1; border:1.5px solid var(--arr-outline-btn-border, #1A2E57); background:transparent; color:var(--arr-outline-btn-text, #1A2E57); }
+.arx-foot-submit{ flex:1.3; border:0; background:linear-gradient(180deg,#FFD700,#D4AF37); color:#0E1B3C; }
+.arx-foot-submit[data-mode="next"]{ background:linear-gradient(180deg,#2E9E5B,#1F7A44); color:#fff; }
+.arx-foot .arx-done{ opacity:.8; }
+[data-theme="dark"] .arx-foot-save, [data-theme="darkgray"] .arx-foot-save{ border-color:#D4AF37; color:#D4AF37; }
+/* the loan's header and details, as on Work to complete */
+.arx-wk{ display:block; margin-bottom:12px; }
+.arx-wk-back{ display:inline-flex; align-items:center; gap:6px; margin:0 0 12px; padding:8px 16px; border-radius:999px; border:1px solid var(--arr-border); background:transparent; color:var(--arr-text); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+.arx-wk-arrow{ font-size:18px; line-height:1; }
+#arxNavPos{ font-variant-numeric:tabular-nums; }
+.arx-wk-name{ font-size:19px; font-weight:800; line-height:1.3; overflow-wrap:anywhere; }
+.arx-wk-sub{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:4px; font-size:13px; color:var(--arr-text-muted); font-variant-numeric:tabular-nums; }
+.arx-wk-sub .arr-day-badge{ padding:1px 8px; font-size:12px; }
+.arx-wk-sub .oa-hero-arrears{ flex-basis:100%; }
+.arx-class{ display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; background:rgba(127,127,127,.14); color:var(--arr-text); }
+.arx-class-normal{ background:rgba(22,163,74,.14); color:#15803D; }
+[data-theme="dark"] .arx-class-normal, [data-theme="darkgray"] .arx-class-normal{ color:#86EFAC; }
+.arx-class-sm{ background:#E6D200; color:#1C2333; }
+.arx-class-ss{ background:#FFA500; color:#1C2333; }
+.arx-class-doubtful{ background:#FF0000; color:#fff; }
+.arx-class-loss{ background:#8B0000; color:#fff; }
+#arxStatus[hidden]{ display:none; }
+#arxPick .wk-status-chip{ display:inline-block; margin-top:8px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; line-height:1.5; }
+#arxPick .wk-st-unsaved{ background:#FFF1D6; color:#9A6200; }
+#arxPick .wk-st-draft{ background:#E3EEFF; color:#1F4E9E; }
+#arxPick .wk-st-review{ background:#F0E6FF; color:#6A3DB8; }
+#arxPick .wk-st-done{ background:#E2F5E9; color:#0A7A35; }
+#arxPick .wk-st-empty{ background:#EEF0F4; color:#5B6475; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #arxPick .wk-st-unsaved{ background:rgba(255,193,7,.16); color:#FFCF66; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #arxPick .wk-st-draft{ background:rgba(90,150,255,.16); color:#9DC1FF; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #arxPick .wk-st-review{ background:rgba(170,120,255,.18); color:#CDB1FF; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #arxPick .wk-st-done{ background:rgba(46,158,91,.18); color:#7FD9A2; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #arxPick .wk-st-empty{ background:rgba(255,255,255,.08); color:#AEB6C6; }
+.arx-card{ border:1px solid var(--arr-border); border-radius:16px; padding:14px; background:rgba(127,127,127,.03); }
+.arx-card-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.arx-card-who{ min-width:0; }
+.arx-card-amt{ text-align:right; flex:0 0 auto; max-width:45%; }
+.arx-card-amt:empty{ display:none; }
+.arx-card-amt b{ display:block; font-size:18px; font-weight:800; line-height:1.25; color:#C0392B; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.arx-card-amt b.arx-card-amt-text{ font-size:14px; }
+[data-theme="dark"] .arx-card-amt b, [data-theme="darkgray"] .arx-card-amt b{ color:#F87171; }
+.arx-card-amt small{ font-size:11px; color:var(--arr-text-muted); }
+.arx-card-tags{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin-top:8px; }
+.arx-card-tags > span:first-child{ display:contents; }
+.arx-card-tags .arr-day-badge{ padding:1px 8px; font-size:12px; }
+#arxPick .arx-card-tags .wk-status-chip{ margin-top:0; }
+.arx-kv{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:7px 14px; margin:12px -14px 0; padding:12px 14px 0; border-top:1px solid var(--arr-border); font-size:14px; }
+.arx-kv:empty, .arx-kv.arx-kv-closed{ display:none; }
+.arx-fold{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px -14px 0; padding:10px 14px 0; border-top:1px solid var(--arr-border); font-size:14px; }
+.arx-fold-sum{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--arr-text-muted); }
+.arx-fold-tel .arx-wk-tel{ color:#2563EB; font-weight:700; }
+[data-theme="dark"] .arx-fold-tel .arx-wk-tel, [data-theme="darkgray"] .arx-fold-tel .arx-wk-tel{ color:#93C5FD; }
+.arx-fold[hidden]{ display:none; }
+.arx-fold-title{ display:none; font-weight:700; color:var(--arr-text); }
+.arx-fold-open .arx-fold-sum{ display:none; }
+.arx-fold-open .arx-fold-title{ display:inline; }
+.arx-fold-btn{ flex:0 0 auto; margin-left:auto; padding:4px 0 4px 8px; border:0; background:transparent; color:#2563EB; font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; }
+[data-theme="dark"] .arx-fold-btn, [data-theme="darkgray"] .arx-fold-btn{ color:#93C5FD; }
+.arx-fold + .arx-kv{ margin-top:8px; border-top:0; padding-top:4px; }
+.arx-kv dt{ color:var(--arr-text-muted); font-size:12.5px; white-space:nowrap; padding-top:1px; }
+.arx-kv dd{ margin:0; font-weight:600; text-align:right; overflow-wrap:anywhere; }
+.arx-kv .arx-wk-tel{ color:#2563EB; }
+[data-theme="dark"] .arx-kv .arx-wk-tel, [data-theme="darkgray"] .arx-kv .arx-wk-tel{ color:#93C5FD; }
+.arx-wk-tel{ color:inherit; text-decoration:none; }
+/* × inside a field that empties it */
+.arx-clear-wrap{ position:relative; min-width:0; max-width:100%; }
+.arx-clear-wrap > input, .arx-clear-wrap > textarea{ padding-right:44px !important; }
+.arx-clear{ position:absolute; top:6px; right:6px; width:32px; height:32px; border:0; border-radius:50%; background:rgba(127,127,127,.16); color:var(--arr-text-muted); font-size:20px; line-height:1; display:grid; place-items:center; cursor:pointer; padding:0 0 2px; }
+.arx-clear:hover, .arx-clear:active{ background:rgba(220,38,38,.14); color:#dc2626; }
+.arx-clear-wrap > input:placeholder-shown ~ .arx-clear, .arx-clear-wrap > textarea:placeholder-shown ~ .arx-clear, .arx-clear-wrap.arx-empty > .arx-clear{ display:none; }
+/* the GPS map picker opens over the sheet */
+body > #mapBackdrop{ z-index:1270; }
+
+/* Multi-select bar (19/12/2026): docked full width at the bottom, above
+   the status bar (PC) or the tabs (phone); arrears-row-actions.js sets
+   left / bottom. */
+.arx-selbar{ position:fixed; left:0; right:0; z-index:1100; display:flex; align-items:center; gap:12px; padding:10px 16px; background:var(--arr-card-bg); border-top:2px solid #D4AF37; box-shadow:0 -10px 24px -12px rgba(8,14,30,.4); }
+.arx-selbar[hidden]{ display:none; }
+.arx-seln{ flex:1 1 auto; min-width:0; font-weight:800; font-size:16px; color:var(--arr-text); white-space:nowrap; }
+.arx-seln::before{ content:"✓ "; color:#1E8E3E; }
+.arx-selbar-tools{ display:flex; gap:8px; align-items:center; }
+.arx-selbtn{ min-height:42px; padding:6px 14px; border-radius:12px; border:1px solid var(--arr-border); background:transparent; color:var(--arr-text); font:inherit; font-size:13.5px; font-weight:700; white-space:nowrap; cursor:pointer; }
+.arx-selbtn:disabled{ opacity:.5; cursor:not-allowed; }
+.arx-selbtn-all.on{ background:rgba(26,46,87,.08); }
+.arx-selbtn-main{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:6px 18px; border:0; border-bottom:3px solid #15803d; background:linear-gradient(180deg,#2FAE5B,#1E8E3E); color:#fff; font-size:14.5px; font-weight:800; box-shadow:0 4px 10px -4px rgba(22,163,74,.55); }
+.arx-selbtn-main:active{ transform:translateY(2px); border-bottom-width:1px; }
+html:not(.cm-shell) .arx-selbar{ flex-wrap:wrap; gap:8px; padding:10px 12px; }
+html:not(.cm-shell) .arx-seln{ flex:1 1 100%; }
+html:not(.cm-shell) .arx-selbar-tools{ flex:1 1 100%; display:grid; grid-template-columns:1fr 1fr; }
+html:not(.cm-shell) .arx-selbtn-main{ grid-column:1 / -1; min-height:46px; }
+/* Room below the list so the last loans can scroll above the selection bar. */
+body.arx-selecting::after{ content:""; display:block; height:120px; }
+#tbodyArrears tr.arx-sel > td:first-child, tr.arr-cif-ld.arx-sel > td:first-child{ background:#D4AF37 !important; color:#0E1B3C !important; font-weight:800; }
+#tbodyArrears tr.arx-sel > td:first-child::before, tr.arr-cif-ld.arx-sel > td:first-child::before{ content:"✓ "; }
+
+/* Tags: Reason Arrear done / waiting, CIF on today's blocking list. */
+.arx-tags{ display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px; }
+span.arx-tags{ display:inline-flex; flex-wrap:nowrap; gap:2px; margin-left:6px; vertical-align:middle; }
+span.arx-tags.arx-tags-corner{ position:absolute; top:50%; right:2px; transform:translateY(-50%); flex-direction:column; gap:1px; margin:0; }
+span.arx-tags.arx-tags-corner .arx-tag{ width:12px; height:12px; padding:0; justify-content:center; border-radius:50%; border-width:0; font-size:7.5px; line-height:1; }
+.arx-tag{ display:inline-flex; align-items:center; gap:4px; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:800; line-height:1.3; border:1px solid transparent; white-space:nowrap; }
+span.arx-tags .arx-tag{ padding:0 3px; font-size:10.5px; border-radius:5px; line-height:1.45; }
+.arx-tag-reason{ background:rgba(22,163,74,.13); color:#15803d; border-color:rgba(22,163,74,.35); }
+.arx-tag-pending{ background:rgba(234,179,8,.16); color:#a16207; border-color:rgba(234,179,8,.45); }
+.arx-tag-block{ background:rgba(220,38,38,.12); color:#b91c1c; border-color:rgba(220,38,38,.35); }
+.arx-tag-unblock{ background:rgba(22,163,74,.13); color:#15803d; border-color:rgba(22,163,74,.35); }
+.arx-tag-update{ background:rgba(234,179,8,.16); color:#a16207; border-color:rgba(234,179,8,.45); }
+.arx-tag-updunblock{ background:rgba(37,99,235,.12); color:#1d4ed8; border-color:rgba(37,99,235,.35); }
+[data-theme="dark"] .arx-tag-reason, [data-theme="darkgray"] .arx-tag-reason, [data-theme="dark"] .arx-tag-unblock, [data-theme="darkgray"] .arx-tag-unblock{ color:#86efac; }
+[data-theme="dark"] .arx-tag-pending, [data-theme="darkgray"] .arx-tag-pending, [data-theme="dark"] .arx-tag-update, [data-theme="darkgray"] .arx-tag-update{ color:#fde047; }
+[data-theme="dark"] .arx-tag-block, [data-theme="darkgray"] .arx-tag-block{ color:#fca5a5; }
+[data-theme="dark"] .arx-tag-updunblock, [data-theme="darkgray"] .arx-tag-updunblock{ color:#93c5fd; }
+
+/* After "Add to list": open the blocking list or stay here. */
+
+/* Account Blocking: left of Work to complete (same look). */
+.arr-actions a.arr-blocking-btn{ text-decoration:none; }
+.arr-actions .arr-blocking-btn ~ .arr-work-btn{ margin-left:0; }
+.arr-actions .arr-blocking-btn .arx-btn-ico{ display:inline-flex; color:#FFD700; }
+/* Non-admin: stays visible, dimmed; tap shows why instead of navigating. */
+.arr-actions .arr-blocking-btn.arx-role-blocked{ opacity:.55; cursor:not-allowed; }
+.arr-actions .arr-blocking-btn.arx-role-blocked .arx-btn-ico{ color:var(--arr-text-muted); }
+
+/* Account Blocking · Work to complete · Refresh · Clear on one line:
+   equal columns, icon above a short label (phones). */
+@media (max-width:640px){
+    .arr-meta-row .arr-actions{
+        display:grid;
+        grid-auto-flow:column;
+        grid-auto-columns:1fr;
+        width:100%;
+        margin-left:0;
+        gap:6px;
+    }
+    .arr-actions .arr-work-btn,
+    .arr-actions #btnRefresh,
+    .arr-actions #btnClear{
+        height:auto;
+        min-height:52px;
+        margin:0;
+        padding:7px 4px;
+        flex-direction:column;
+        justify-content:center;
+        gap:3px;
+        display:flex;
+        align-items:center;
+        font-size:11.5px;
+        line-height:1.2;
+        text-align:center;
+        white-space:normal;
+        border-radius:12px;
+    }
+    .arr-actions .ui-ico, .arr-actions .arx-btn-ico{ width:18px; height:18px; flex:0 0 auto; }
+    .arr-actions .arx-btn-ico svg{ width:18px; height:18px; }
+    .arr-actions #btnClear .ui-ico{ color:currentColor; }
+}
+
+/* ==========================================
+   EASIER SCROLLING (arrears-scroll.js)
+   Results bar sticks under the topbar; each table is a scroll box the
+   height of the screen left under it (header row stays in view); a
+   horizontal scrollbar sits fixed just above the bottom bar.
+========================================== */
+body .arr-results-bar{
+    position:sticky;
+    top:var(--arr-top, 72px);
+    z-index:40;
+    margin:4px 0 10px;
+    padding:8px 2px;
+    background:var(--arr-page-bg);
+    /* paint the page colour edge to edge without covering what's below */
+    box-shadow:0 0 0 100vmax var(--arr-page-bg);
+    clip-path:inset(0 -100vmax);
+}
+/* CIF sits in the same 10px card inset as the LD table (.table-card
+   padding). A card-coloured border, not padding, so the scroll box and
+   its sticky header / totals row are untouched; the ring is the edge. */
+@media screen{
+    body .arr-cif-table-wrap{
+        border:10px solid var(--arr-card-bg);
+        box-shadow:0 0 0 1px var(--arr-border), var(--arr-shadow);
+    }
+}
+body .table-scroll,
+body .arr-cif-table-wrap{
+    max-height:var(--arr-box-h, 60vh);
+    overflow:auto;
+    overscroll-behavior-x:contain;
+}
+/* No native scrollbars on the table boxes: the page keeps the one
+   vertical bar and the fixed gold bar below is the horizontal one. */
+body .table-scroll,
+body .arr-cif-table-wrap{ scrollbar-width:none; -ms-overflow-style:none; }
+body .table-scroll::-webkit-scrollbar,
+body .arr-cif-table-wrap::-webkit-scrollbar{ display:none; width:0; height:0; }
+
+.arr-sbar{
+    position:fixed;
+    z-index:45;
+    box-sizing:border-box;
+    display:flex;
+    pointer-events:none;
+}
+.arr-sbar[hidden]{ display:none; }
+.arr-sbar-x{ bottom:calc(var(--arr-bottom, 0px) + 4px); height:18px; padding:0 10px; align-items:center; }
+.arr-sbar-y{ width:12px; justify-content:center; }
+.arr-sbar-track{
+    position:relative;
+    flex:1;
+    border-radius:999px;
+    background:rgba(26,46,87,.14);
+    box-shadow:inset 0 0 0 1px rgba(26,46,87,.12);
+    pointer-events:auto;
+    touch-action:none;
+}
+.arr-sbar-x .arr-sbar-track{ height:10px; }
+.arr-sbar-y .arr-sbar-track{ width:10px; flex:0 0 10px; }
+.arr-sbar-thumb{
+    position:absolute;
+    top:0; left:0;
+    border-radius:999px;
+    background:linear-gradient(180deg,#FFD700,#D4AF37);
+    box-shadow:0 1px 3px rgba(0,0,0,.25);
+    touch-action:none;
+    cursor:grab;
+}
+.arr-sbar-x .arr-sbar-thumb{ height:100%; }
+.arr-sbar-y .arr-sbar-thumb{ width:100%; background:linear-gradient(90deg,#FFD700,#D4AF37); }
+.arr-sbar.dragging .arr-sbar-thumb{ cursor:grabbing; filter:brightness(1.05); }
+[data-theme="dark"] .arr-sbar-track, [data-theme="darkgray"] .arr-sbar-track{ background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1); }
+/* Bigger grab area than it looks */
+.arr-sbar-x .arr-sbar-thumb::before{ content:""; position:absolute; inset:-10px 0; }
+.arr-sbar-y .arr-sbar-thumb::before{ content:""; position:absolute; inset:0 -8px; }
+/* While the gold bars show, the page's own scrollbar is hidden (one bar per direction). */
+html:has(body.arr-sbars-on), body.arr-sbars-on{ scrollbar-width:none; }
+html:has(body.arr-sbars-on)::-webkit-scrollbar, body.arr-sbars-on::-webkit-scrollbar{ display:none; width:0; height:0; }
+/* Excel's scrollbars (owner 16/12/2026): a grey track with ▲ ▼ / ◀ ▶ at its
+   ends and a grey thumb, light or dark with the theme (were gold pills). */
+.arr-sbar-x{ height:17px; padding:0; align-items:stretch; }
+.arr-sbar-y{ width:17px; flex-direction:column; align-items:stretch; }
+.arr-sbar .arr-sbar-track, .arr-sbar-x .arr-sbar-track, .arr-sbar-y .arr-sbar-track{ height:auto; width:auto; flex:1 1 auto; border-radius:0; background:#F1F1F1; box-shadow:none; }
+.arr-sbar .arr-sbar-thumb, .arr-sbar-y .arr-sbar-thumb{ border-radius:0; background:#C1C1C1; box-shadow:none; }
+.arr-sbar-x .arr-sbar-thumb{ top:3px; height:calc(100% - 6px); }
+.arr-sbar-y .arr-sbar-thumb{ left:3px; width:calc(100% - 6px); }
+.arr-sbar-thumb:hover{ background:#A8A8A8; }
+.arr-sbar.dragging .arr-sbar-thumb{ background:#787878; filter:none; }
+.arr-sbar-btn{ flex:0 0 17px; width:17px; height:17px; padding:0; border:0; border-radius:0; margin:0; pointer-events:auto; cursor:default; background-color:#F1F1F1; background-repeat:no-repeat; background-position:center; background-size:9px 9px; }
+.arr-sbar-btn:hover{ background-color:#DADADA; }
+.arr-sbar-btn:active{ background-color:#A8A8A8; }
+.arr-sbar-y .arr-sbar-btn[data-d="-1"]{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.5 9 7.5H1z' fill='%23606060'/%3E%3C/svg%3E"); }
+.arr-sbar-y .arr-sbar-btn[data-d="1"]{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5 1 2.5h8z' fill='%23606060'/%3E%3C/svg%3E"); }
+.arr-sbar-x .arr-sbar-btn[data-d="-1"]{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 5 7.5 1v8z' fill='%23606060'/%3E%3C/svg%3E"); }
+.arr-sbar-x .arr-sbar-btn[data-d="1"]{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.5 5 2.5 9V1z' fill='%23606060'/%3E%3C/svg%3E"); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar .arr-sbar-track{ background:#33363B; box-shadow:none; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar .arr-sbar-thumb{ background:#6B6F76; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar .arr-sbar-thumb:hover{ background:#868A92; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar.dragging .arr-sbar-thumb{ background:#A3A7AE; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar-btn{ background-color:#33363B; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar-btn:hover{ background-color:#45494F; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar-btn:active{ background-color:#5A5E65; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar-y .arr-sbar-btn[data-d="-1"]{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.5 9 7.5H1z' fill='%23C9CDD3'/%3E%3C/svg%3E"); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar-y .arr-sbar-btn[data-d="1"]{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5 1 2.5h8z' fill='%23C9CDD3'/%3E%3C/svg%3E"); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar-x .arr-sbar-btn[data-d="-1"]{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 5 7.5 1v8z' fill='%23C9CDD3'/%3E%3C/svg%3E"); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-sbar-x .arr-sbar-btn[data-d="1"]{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.5 5 2.5 9V1z' fill='%23C9CDD3'/%3E%3C/svg%3E"); }
+@media print{ .arr-sbar{ display:none !important; } }
+/* Room under the table so the page can scroll far enough to pin the bar. */
+body:not(.arr-view-card) .page-container{ padding-bottom:var(--arr-pad-bottom, calc(var(--arr-bottom, 78px) + 60px)); }
+.arr-pin-sentinel{ height:0; }
+/* Fixed column widths (arrears-scroll.js): a later row with longer text
+   than the first rows had is cut with … instead of re-laying the table. */
+table.arr-locked td{ overflow:hidden; text-overflow:ellipsis; }
+/* The row number is never cut short. */
+table.arr-locked td:first-child{ overflow:visible; text-overflow:clip; }
+@media print{
+    table.arr-locked{ table-layout:auto !important; width:auto !important; }
+    table.arr-locked th{ width:auto !important; }
+}
+
+/* Virtual tables (arrears-virtual.js): spacer rows stand in for the
+   rows that aren't in the page. No scroll anchoring — the spacers keep
+   the height exact, and the browser's adjustments would fight them. */
+.table-scroll, .arr-cif-table-wrap{ overflow-anchor:none; }
+tr.arr-vspace td, tbody.arr-vspace td{
+    padding:0 !important; border:0 !important; background:transparent !important;
+    position:static !important; box-shadow:none !important;
+    width:auto !important; min-width:0 !important; max-width:none !important;
+}
+.arr-vspace td{ height:0; line-height:0; font-size:0; }
+
+/* ==========================================
+   FULLSCREEN (⋮ menu, arrears.js setArrFullscreen)
+   Topbar, filters and bottom bar hidden: the results bar sits at the
+   top and the table box takes the rest (arrears-scroll.js measures the
+   hidden bars as 0). The ✕ in the results bar comes back.
+========================================== */
+body.arr-fullscreen #topbar-container,
+body.arr-fullscreen .filter-card,
+body.arr-fullscreen #bottomnav-container,
+body.arr-fullscreen #offlineBanner{ display:none !important; }
+body.arr-fullscreen{ padding-top:0 !important; padding-bottom:0 !important; }
+body.arr-fullscreen .page-container{ padding-top:0; }
+.arr-fs-exit{ display:none; }
+body.arr-fullscreen .arr-fs-exit{ display:inline-flex; }
+.arr-fs-exit{
+    align-items:center; gap:4px;
+    height:34px; padding:0 12px;
+    border:none; border-radius:10px;
+    background:#1A2E57; color:#FFD700;
+    font-size:13px; font-weight:700; cursor:pointer;
+}
+[data-theme="dark"] .arr-fs-exit{ background:#FFD700; color:#1A2E57; }
+.arr-fs-exit:active{ transform:scale(.96); }
+
+/* ==========================================
+   COMPACT HEADER — search + Filters button, active-filter chips,
+   one-line summary, refresh icon, two slim action buttons. The 11
+   filter boxes live in a bottom sheet (#arrFilterSheet).
+========================================== */
+.filter-card{ padding:10px; margin-bottom:10px; border-radius:16px; }
+
+.arr-toolbar{ display:flex; gap:8px; align-items:center; }
+.arr-toolbar .arr-search-field{ flex:1 1 auto; min-width:0; }
+.arr-toolbar .arr-search-field input{
+    width:100%; box-sizing:border-box; height:40px;
+    border:1px solid var(--arr-border); border-radius:12px;
+    font:inherit; font-size:14px; outline:none;
+    background:var(--arr-card-bg); color:var(--arr-text);
+}
+.arr-toolbar .arr-search-field input:focus{ border-color:var(--arr-navy); }
+[data-theme="dark"] .arr-toolbar .arr-search-field input:focus{ border-color:var(--arr-gold-light); }
+.arr-filter-btn{
+    flex:0 0 auto; height:40px; padding:0 12px;
+    display:inline-flex; align-items:center; gap:6px;
+    border:none; border-radius:12px;
+    background:var(--arr-navy-dark); color:#fff;
+    font-family:'KRASAR',sans-serif; font-size:13.5px; font-weight:700; cursor:pointer;
+}
+[data-theme="dark"] .arr-filter-btn{ background:#2A3F6E; }
+.arr-filter-btn svg{ color:#FFD700; }
+.arr-filter-btn:active{ transform:scale(.97); }
+.arr-filter-count{
+    min-width:18px; height:18px; padding:0 5px; border-radius:9px;
+    background:#FFD700; color:#0E1B3C;
+    font-size:11px; font-weight:800; line-height:18px; text-align:center;
+}
+.arr-filter-count[hidden]{ display:none; }
+
+/* Active filters as removable chips */
+.arr-chips{ display:flex; align-items:center; gap:6px; margin-top:8px; }
+.arr-chips[hidden]{ display:none; }
+.arr-chip-list{
+    display:flex; gap:6px; overflow-x:auto; min-width:0; flex:0 1 auto;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.arr-chip-list::-webkit-scrollbar{ display:none; }
+.arr-chip{
+    flex:0 0 auto; max-width:220px;
+    display:inline-flex; align-items:center; gap:3px;
+    height:28px; padding:0 9px;
+    border:1px solid var(--arr-border); border-radius:999px;
+    background:rgba(26,46,87,.06); color:var(--arr-text);
+    font-family:'KRASAR',sans-serif; font-size:12px; cursor:pointer; white-space:nowrap;
+}
+[data-theme="dark"] .arr-chip{ background:rgba(255,255,255,.06); }
+.arr-chip-k{ color:var(--arr-text-muted); }
+.arr-chip-v{ font-weight:700; overflow:hidden; text-overflow:ellipsis; }
+.arr-chip-x{ margin-left:3px; color:var(--arr-text-muted); font-size:11px; }
+.arr-chip-clear, #btnClear.arr-chip-clear{
+    flex:0 0 auto; height:auto; border-radius:0; border:none; background:none; padding:4px 2px;
+    color:#c0392b; font-family:'KRASAR',sans-serif; font-size:12.5px;
+    text-decoration:underline; cursor:pointer; white-space:nowrap;
+}
+[data-theme="dark"] .arr-chip-clear, [data-theme="dark"] #btnClear.arr-chip-clear{ color:#ff8a7a; }
+
+/* Summary: LD · CIF · OS on one line */
+.arr-summary{ margin-top:10px; padding-top:10px; }
+.arr-kpis{ grid-template-columns:1fr 1fr 1.25fr; gap:0; }
+.arr-kpi, [data-theme="dark"] .arr-kpi, .arr-kpi-os, [data-theme="dark"] .arr-kpi-os{
+    background:none; border-radius:0; padding:0 10px; gap:0;
+}
+.arr-kpi + .arr-kpi{ border-left:1px solid var(--arr-border); }
+.arr-kpi-label{ font-size:11px; }
+.arr-kpi-value{ font-size:19px; }
+.arr-kpi-os .arr-kpi-value{ color:#A07800; }
+[data-theme="dark"] .arr-kpi-os .arr-kpi-value{ color:#FFD700; }
+
+/* Gov / Worker / Other: one bar + legend */
+.arr-split{ display:block; margin-top:9px; }
+.arr-split-bar{
+    display:flex; height:8px; border-radius:6px; overflow:hidden;
+    background:var(--arr-border); margin:0 2px;
+}
+.arr-split-seg{ display:block; flex:1 1 0; min-width:3px; }
+.arr-split-gov{ background:#7C3AED; }
+.arr-split-worker{ background:#0E7C86; }
+.arr-split-other{ background:#D4AF37; }
+.arr-split-legend{
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 6px;
+    margin-top:6px; padding:0 2px;
+}
+.arr-split-item{
+    display:flex; flex-direction:column; align-items:flex-start; gap:0;
+    padding:0; border:none; border-radius:0; min-width:0;
+}
+.arr-split-item:nth-child(2){ align-items:center; }
+.arr-split-item:nth-child(3){ align-items:flex-end; }
+.arr-split-top{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.arr-split-dot{ width:8px; height:8px; border-radius:50%; flex:0 0 auto; }
+.arr-split-label{ font-size:11.5px; }
+.arr-split-value{ font-size:12px; }
+.arr-split-os{ font-size:11px; line-height:1.2; }
+
+/* Last update + refresh icon */
+.arr-meta-row{ flex-wrap:nowrap; margin-top:8px; gap:8px; }
+.arr-meta{ font-size:11.5px; min-width:0; }
+.arr-icon-btn, #btnRefresh.arr-icon-btn{
+    flex:0 0 auto; padding:0; margin-left:auto;
+    width:32px; height:32px; border-radius:9px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border:1px solid var(--arr-border); background:var(--arr-card-bg);
+    color:var(--arr-navy-dark); cursor:pointer; font-size:15px;
+}
+[data-theme="dark"] .arr-icon-btn, [data-theme="dark"] #btnRefresh.arr-icon-btn{ color:#FFD700; }
+.arr-icon-btn:active{ transform:scale(.94); }
+
+/* Account Blocking + Work to complete: two slim equal buttons */
+.button-row.arr-actions,
+.arr-meta-row .arr-actions{
+    display:flex; flex-wrap:nowrap; gap:8px;
+    width:100%; margin:10px 0 0 !important;
+}
+.arr-actions .arr-work-btn,
+.arr-actions a.arr-blocking-btn{
+    flex:1 1 0; min-width:0; margin:0;
+    height:36px; min-height:0; padding:0 10px;
+    flex-direction:row; justify-content:center; gap:6px;
+    font-size:12.5px; line-height:1.2; white-space:nowrap;
+    border-radius:10px;
+}
+.arr-actions #btnNoReasonSummary{
+    background:#FFF4C2; color:#0E1B3C; border:1px solid #F1D46A;
+}
+.arr-actions #btnNoReasonSummary .ui-ico{ color:#A07800; }
+[data-theme="dark"] .arr-actions #btnNoReasonSummary{ background:rgba(255,215,0,.14); color:#FFE680; border-color:rgba(255,215,0,.35); }
+[data-theme="dark"] .arr-actions #btnNoReasonSummary .ui-ico{ color:#FFD700; }
+.arr-actions .ui-ico, .arr-actions .arx-btn-ico{ width:16px; height:16px; flex:0 0 auto; }
+.arr-actions .arx-btn-ico svg{ width:16px; height:16px; }
+.arr-actions .arr-work-btn > span:last-child{ overflow:hidden; text-overflow:ellipsis; }
+
+/* Filter bottom sheet */
+.arr-fsheet-dim{ position:fixed; inset:0; z-index:1200; background:rgba(8,14,30,.45); }
+.arr-fsheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:1201;
+    max-width:620px; margin:0 auto;
+    max-height:88vh; max-height:88dvh;
+    display:flex; flex-direction:column;
+    background:var(--arr-card-bg); color:var(--arr-text);
+    border-radius:20px 20px 0 0;
+    box-shadow:0 -8px 28px rgba(0,0,0,.25);
+    padding-bottom:env(safe-area-inset-bottom);
+    animation:arrSheetUp .2s ease-out;
+}
+.arr-fsheet[hidden], .arr-fsheet-dim[hidden]{ display:none; }
+@keyframes arrSheetUp{ from{ transform:translateY(24px); opacity:.6; } to{ transform:none; opacity:1; } }
+body.arr-fsheet-open{ overflow:hidden; }
+.arr-fsheet-grab{ width:40px; height:5px; border-radius:3px; background:var(--arr-border); margin:8px auto 2px; flex:0 0 auto; }
+.arr-fsheet-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:4px 16px 8px; flex:0 0 auto;
+}
+.arr-fsheet-head > span{ font-size:17px; font-weight:800; }
+.arr-fsheet-body{ overflow-y:auto; padding:0 16px 8px; flex:1 1 auto; -webkit-overflow-scrolling:touch; }
+.arr-fgroup-title{ font-size:12px; font-weight:700; color:var(--arr-text-muted); margin:10px 0 6px; }
+.arr-fgroup-title:first-child{ margin-top:2px; }
+.arr-fgrid{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px !important; }
+.arr-fgrid .filter-group{ gap:3px; }
+.arr-fgrid .filter-group label{ font-size:11px; }
+.arr-fchip-host .ms-btn{ display:none !important; }
+.arr-fchips{ display:flex; flex-wrap:wrap; gap:6px; }
+.arr-fchip{
+    height:32px; padding:0 12px; border-radius:999px;
+    border:1px solid var(--arr-border); background:var(--arr-card-bg); color:var(--arr-text);
+    font-family:'KRASAR',sans-serif; font-size:12.5px; cursor:pointer;
+}
+.arr-fchip.on{ background:var(--arr-navy-dark); border-color:var(--arr-navy-dark); color:#fff; font-weight:700; }
+[data-theme="dark"] .arr-fchip.on{ background:#FFD700; border-color:#FFD700; color:#0E1B3C; }
+.arr-fsheet-foot{ padding:10px 16px 14px; border-top:1px solid var(--arr-border); flex:0 0 auto; }
+.arr-fsheet-apply{
+    width:100%; height:44px; border:none; border-radius:12px;
+    background:#FFD700; color:#0E1B3C;
+    font-family:'KRASAR',sans-serif; font-size:15px; font-weight:800; cursor:pointer;
+}
+.arr-fsheet-apply:active{ transform:scale(.98); }
+
+@media print{
+    .arr-fsheet, .arr-fsheet-dim, .arr-filter-btn, .arr-chip-clear,
+    .arr-chip-x, .arr-icon-btn{ display:none !important; }
+}
+
+/* ========================================
+   EXCEL-STYLE COLUMN FILTERS (arrears-colfilter.js)
+   A funnel button in each sortable header, left of the ↕ / ▲ / ▼.
+   ======================================== */
+#arrearsTable thead th[data-sort-key],
+#arrCifHeadRow th[data-sort-key]{ padding-right:40px; }
+.arr-colf-btn{
+    position:absolute; right:18px; top:50%; transform:translateY(-50%);
+    width:20px; height:20px; padding:0; border:0; border-radius:5px;
+    background:rgba(255,255,255,.14); cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+}
+.arr-colf-btn svg{ width:12px; height:12px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linejoin:round; opacity:.85; }
+.arr-colf-btn.on{ background:#FFD700; }
+.arr-colf-btn.on svg{ fill:#1A2E57; stroke:#1A2E57; opacity:1; }
+th.arr-colf-active{ box-shadow:inset 0 -3px 0 #FFD700; }
+
+.arr-colf-wrap[hidden]{ display:none; }
+.arr-colf-dim{ position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:2000; }
+.arr-colf-sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:2001;
+    max-height:82vh; display:flex; flex-direction:column; gap:8px;
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+    background:var(--arr-card-bg, #fff); color:var(--arr-text, #1a2e57);
+    border-radius:18px 18px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.25);
+}
+@media (min-width:700px){
+    .arr-colf-sheet{ left:50%; right:auto; bottom:auto; top:50%; transform:translate(-50%,-50%); width:420px; border-radius:16px; max-height:80vh; }
+}
+.arr-colf-head{ display:flex; align-items:center; gap:8px; }
+.arr-colf-title{ flex:1; font-size:16px; }
+.arr-colf-x{ border:0; background:transparent; color:inherit; font-size:18px; cursor:pointer; padding:4px 8px; }
+.arr-colf-sort{ display:flex; gap:8px; }
+.arr-colf-sort button,
+.arr-colf-actions button{
+    flex:1; padding:9px 10px; border-radius:10px; font:inherit; font-size:14px; cursor:pointer;
+    border:1px solid var(--arr-border, #d7dce6); background:transparent; color:inherit;
+}
+.arr-colf-search{
+    width:100%; box-sizing:border-box; padding:9px 12px; border-radius:10px; font:inherit; font-size:15px;
+    border:1px solid var(--arr-border, #d7dce6); background:var(--arr-card-bg, #fff); color:inherit;
+}
+.arr-colf-all{ display:flex; align-items:center; gap:10px; font-weight:700; padding:4px 2px; }
+.arr-colf-list{ overflow-y:auto; flex:1; min-height:120px; border-top:1px solid var(--arr-border, #e3e7ef); }
+.arr-colf-item{ display:flex; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px solid var(--arr-border, #eef1f6); }
+.arr-colf-item input, .arr-colf-all input{ width:18px; height:18px; flex:0 0 auto; accent-color:#1A2E57; }
+.arr-colf-v{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.arr-colf-v.blank{ font-style:italic; opacity:.7; }
+.arr-colf-item small{ opacity:.6; font-variant-numeric:tabular-nums; }
+.arr-colf-none, .arr-colf-more{ font-size:13px; opacity:.7; padding:6px 2px; }
+.arr-colf-more:empty{ display:none; }
+.arr-colf-actions{ display:flex; gap:10px; }
+.arr-colf-ok{ background:#1A2E57 !important; color:#FFD700 !important; border-color:#1A2E57 !important; font-weight:700; }
+.arr-colf-actions button:disabled{ opacity:.45; cursor:default; }
+[data-theme="dark"] .arr-colf-ok, [data-theme="darkgray"] .arr-colf-ok{ background:#FFD700 !important; color:#1A2E57 !important; border-color:#FFD700 !important; }
+body.arr-colf-open{ overflow:hidden; }
+
+/* GPS column: "lat, lng" opens the map. */
+.arr-gps-link{ color:#1F6FD1; text-decoration:underline; white-space:nowrap; }
+[data-theme="dark"] .arr-gps-link, [data-theme="darkgray"] .arr-gps-link{ color:#8AB8FF; }
+
+/* ========================================
+   ⋮ › CHART (arrears-chart.js) — the rows shown now, compared by a
+   filter field; the filter sheet's look (arr-fsheet / arr-fchip)
+   ======================================== */
+.arr-chart-sheet{ max-height:92vh; max-height:92dvh; }
+.arr-chart-head-btns{ display:flex; align-items:center; gap:8px; }
+.arr-chart-shot{
+    height:34px; padding:0 12px; border-radius:10px; cursor:pointer;
+    border:1px solid var(--arr-gold); background:transparent; color:var(--arr-text);
+    font-family:'KRASAR',sans-serif; font-size:13px; font-weight:700;
+}
+.arr-chart-shot:disabled{ opacity:.5; }
+.arr-chart-area{ background:var(--arr-card-bg); color:var(--arr-text); padding-bottom:6px; }
+.arr-chart-shot-title{ display:none; font-size:14px; margin-bottom:6px; }
+.cr-capturing .arr-chart-shot-title{ display:block; }
+.cr-capturing{ padding:12px 14px; }
+.arr-chart-basis{ margin:2px 0 6px; }
+.arr-chart-total{ font-size:13px; color:var(--arr-text-muted); }
+.arr-chart-total b{ color:var(--arr-text); }
+.arr-chart-fchips{ display:flex; flex-wrap:wrap; gap:5px; margin-top:6px; }
+.arr-chart-fchip{
+    font-size:11.5px; padding:3px 9px; border-radius:999px;
+    background:rgba(57,135,229,.12); color:var(--arr-text); border:1px solid rgba(57,135,229,.35);
+}
+.arr-chart-fchip b{ font-weight:700; }
+.arr-chart-other{ margin-top:6px; padding-top:6px; border-top:1px dashed var(--arr-border); }
+.arr-chart-more{ font-weight:700; }
+.arr-chart-tabs{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:12px 0 2px;
+    padding:4px; border-radius:12px; background:var(--arr-page-bg); border:1px solid var(--arr-border);
+}
+.arr-chart-tab{
+    height:36px; border:none; border-radius:9px; background:transparent; cursor:pointer;
+    color:var(--arr-text-muted); font-family:'KRASAR',sans-serif; font-size:14px; font-weight:700;
+}
+.arr-chart-tab.on{ background:var(--arr-navy-dark); color:#fff; box-shadow:0 1px 4px rgba(0,0,0,.2); }
+[data-theme="dark"] .arr-chart-tab.on{ background:#FFD700; color:#0E1B3C; }
+.arr-chart-legend{ display:flex; flex-wrap:wrap; gap:4px 12px; margin:10px 0 0; font-size:11.5px; color:var(--arr-text-muted); }
+.arr-chart-legend span{ display:inline-flex; align-items:center; gap:5px; }
+.arr-chart-legend i, .arr-chart-split i{ width:10px; height:10px; border-radius:3px; display:inline-block; flex:0 0 auto; }
+.arr-chart-bars{ list-style:none; margin:10px 0 0; padding:0; }
+.arr-chart-row{ border-bottom:1px solid var(--arr-border); }
+.arr-chart-row:last-child{ border-bottom:none; }
+.arr-chart-hit{
+    width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:baseline;
+    padding:9px 2px; border:none; background:transparent; color:inherit; text-align:left; cursor:pointer;
+    font-family:'KRASAR',sans-serif;
+}
+.arr-chart-row.open .arr-chart-hit{ background:rgba(57,135,229,.06); }
+.arr-chart-name{ font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.arr-chart-row.others .arr-chart-name{ color:var(--arr-text-muted); font-style:italic; }
+.arr-chart-val{ font-size:13.5px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.arr-chart-val small{ font-size:11px; font-weight:600; color:var(--arr-text-muted); margin-left:4px; }
+.arr-chart-track{ grid-column:1 / -1; height:12px; border-radius:6px; background:var(--arr-page-bg); overflow:hidden; }
+.arr-chart-bar{ display:flex; height:100%; border-radius:6px; overflow:hidden; transition:width .25s ease; }
+.arr-chart-bar > i{ display:block; height:100%; min-width:0; }
+.arr-chart-bar > i.arr-chart-fill{ flex:1 1 auto; background:linear-gradient(90deg,#3987E5,#5BA3F0); }
+.arr-chart-row.others .arr-chart-fill{ background:#9AA6BA; }
+.arr-chart-detail{ padding:4px 4px 12px; }
+.arr-chart-figs{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12.5px; color:var(--arr-text-muted); }
+.arr-chart-figs b{ color:var(--arr-text); font-variant-numeric:tabular-nums; }
+.arr-chart-split{ list-style:none; margin:8px 0 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; font-size:12px; }
+.arr-chart-split li{ display:flex; align-items:center; gap:6px; }
+.arr-chart-split b{ margin-left:auto; font-variant-numeric:tabular-nums; }
+.arr-chart-apply{
+    margin-top:10px; width:100%; height:38px; border:none; border-radius:10px; cursor:pointer;
+    background:#FFD700; color:#0E1B3C; font-family:'KRASAR',sans-serif; font-size:13.5px; font-weight:800;
+}
+.arr-chart-showall{
+    display:block; margin:8px auto 0; padding:7px 16px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--arr-border); background:transparent; color:var(--arr-text);
+    font-family:'KRASAR',sans-serif; font-size:12.5px; font-weight:700;
+}
+.arr-chart-empty{ padding:24px 0; text-align:center; color:var(--arr-text-muted); font-size:13px; }
+.arr-chart-tablewrap{ margin-top:14px; overflow-x:auto; }
+.arr-chart-table{ width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums; }
+.arr-chart-table th, .arr-chart-table td{ padding:6px 6px; border-bottom:1px solid var(--arr-border); text-align:right; white-space:nowrap; }
+.arr-chart-table th:first-child, .arr-chart-table td:first-child{ text-align:left; white-space:normal; }
+.arr-chart-table th{ color:var(--arr-text-muted); font-weight:700; }
+.arr-chart-table tr.others td{ color:var(--arr-text-muted); font-style:italic; }
+.arr-chart-table tfoot td{ font-weight:800; border-bottom:none; }
+.cr-capturing .arr-chart-noshot{ display:none; }
+@media print{ .arr-chart-sheet{ display:none !important; } }
+/* chip rows: one line each, swiped sideways */
+.arr-chart-scroll{
+    flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+    margin:0 -16px; padding:0 16px 2px;
+}
+.arr-chart-scroll::-webkit-scrollbar{ display:none; }
+.arr-chart-sheet .arr-fchip{ height:30px; padding:0 11px; font-size:12px; white-space:nowrap; flex:0 0 auto; }
+.arr-chart-sheet .arr-fgroup-title{ margin:8px 0 5px; }
+.arr-chart-other{ border-top:none; padding-top:0; }
+.arr-chart-sheet .arr-chart-tabs{ margin-top:8px; }
+.arr-chart-sheet .arr-chart-tab{ height:32px; font-size:13px; }
+.arr-chart-sheet .arr-fchips[hidden], .arr-chart-legend[hidden], .arr-chart-showall[hidden]{ display:none; }
+.arr-chart-shot-sub{ font-size:13px; font-weight:700; color:#3987E5; margin-top:3px; }
+
+/* ===== LD and CIF tables like Excel on computers (arrears-grid.js) =====
+   A tint over the cell's own colour (class / promise colours stay),
+   a gold box on the active cell, the row number and column header
+   lit for the range, and the totals bar at the bottom. */
+:is(#arrearsTable,#arrCifTable).ag-grid:focus{ outline:none; }
+:is(#arrearsTable,#arrCifTable) tbody td.ag-in{
+    background-image:linear-gradient(rgba(37,99,235,.16),rgba(37,99,235,.16));
+}
+:is(#arrearsTable,#arrCifTable) tbody td.ag-act{
+    outline:2px solid #D4A017;
+    outline-offset:-2px;
+    background-image:none;
+}
+:is(#arrearsTable,#arrCifTable):not(:focus) tbody td.ag-act{ outline-color:#9ca3af; }
+:is(#arrearsTable,#arrCifTable):not(.ag-headings) tbody td.ag-rowhd{
+    background-image:linear-gradient(rgba(212,160,23,.35),rgba(212,160,23,.35));
+    font-weight:700;
+}
+:is(#arrearsTable,#arrCifTable) thead th.ag-colhd{
+    box-shadow:inset 0 -3px 0 #D4A017;
+    color:#fff;
+}
+@media (hover:hover) and (pointer:fine){
+    :is(#arrearsTable,#arrCifTable) tbody tr > td{ cursor:cell; }
+    :is(#arrearsTable,#arrCifTable) tbody tr > td:first-child{ cursor:e-resize; }
+}
+.ag-bar{
+    position:fixed;
+    right:16px;
+    z-index:60;
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 14px;
+    max-width:calc(100vw - 32px);
+    padding:7px 14px;
+    border-radius:10px;
+    background:#1A2E57;
+    color:#e5e7eb;
+    font-size:12.5px;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);
+    pointer-events:none;
+}
+.ag-bar[hidden]{ display:none; }
+.ag-bar b{ color:#F5C542; font-weight:700; font-variant-numeric:tabular-nums; }
+@media print{ .ag-bar{ display:none !important; } :is(#arrearsTable,#arrCifTable) tbody td.ag-in, :is(#arrearsTable,#arrCifTable) tbody td.ag-rowhd{ background-image:none; } :is(#arrearsTable,#arrCifTable) tbody td.ag-act{ outline:none; } }
+
+/* Phones: Tell cell calls on tap (arrears.js telCellHtml). */
+.arr-tel{ color:#1F6FD1; text-decoration:underline; text-decoration-style:dotted; white-space:nowrap; }
+[data-theme="dark"] .arr-tel, [data-theme="darkgray"] .arr-tel{ color:#8AB8FF; }
+@media (hover:hover) and (pointer:fine){ .arr-tel{ color:inherit; text-decoration:none; } }
+
+/* The header row in a range (arrears-grid.js): a gold tint over the
+   navy, and the gold box when it holds the active cell. */
+:is(#arrearsTable,#arrCifTable) thead th.ag-in{
+    background-image:linear-gradient(rgba(245,197,66,.28),rgba(245,197,66,.28));
+}
+:is(#arrearsTable,#arrCifTable) thead th.ag-act{
+    outline:2px solid #F5C542;
+    outline-offset:-2px;
+    background-image:none;
+}
+:is(#arrearsTable,#arrCifTable):not(:focus) thead th.ag-act{ outline-color:#9ca3af; }
+@media print{ :is(#arrearsTable,#arrCifTable) thead th.ag-in{ background-image:none; } :is(#arrearsTable,#arrCifTable) thead th.ag-act{ outline:none; } }
+
+/* Computers: a header selects its column (arrears-grid.js); only the
+   ↕ / ▲ / ▼ at its right edge sorts — a bigger target, its own cursor. */
+@media (hover:hover) and (pointer:fine){
+    :is(#arrearsTable,#arrCifTable) thead th, :is(#arrearsTable,#arrCifTable) thead th[data-sort-key]{ cursor:s-resize; }
+    :is(#arrearsTable,#arrCifTable) thead th:first-child{ cursor:se-resize; }
+    :is(#arrearsTable,#arrCifTable) thead th[data-sort-key]::after{
+        cursor:pointer;
+        right:2px;
+        padding:6px 4px;
+        border-radius:4px;
+        top:50%;
+        transform:translateY(-50%);
+        line-height:1;
+    }
+    :is(#arrearsTable,#arrCifTable) thead th[data-sort-key]:hover::after{ opacity:1; background:rgba(255,255,255,.14); }
+    :is(#arrearsTable,#arrCifTable) thead .arr-colf-btn{ cursor:pointer; }
+}
+
+/* ===== Excel-style Headings (arrears-grid.js, computers) =====
+   ⋮ menu: the tick and the width reset (computers only). */
+.arrears-menu-dropdown .ag-tick,
+.arrears-menu-dropdown .ag-menu-ico{
+    width:20px; height:20px; flex:0 0 20px;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:15px; line-height:1;
+}
+.arrears-menu-dropdown .ag-tick{
+    width:16px; height:16px; flex-basis:16px; margin:0 2px;
+    border:2px solid currentColor; border-radius:4px; opacity:.8;
+}
+.arrears-menu-dropdown [aria-pressed="true"] .ag-tick{ background:#1F7A45; border-color:#1F7A45; opacity:1; }
+.arrears-menu-dropdown [aria-pressed="true"] .ag-tick::after{ content:"✓"; color:#fff; font-size:12px; font-weight:800; }
+@media (hover:none), (pointer:coarse){ .arrears-menu-dropdown .ag-menu-pc{ display:none; } }
+
+/* The letters row: Excel grey, sticky on top; the column names stick
+   just under it. The corner (over No) = select all. */
+:is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th{
+    top:0;
+    background:#E9ECF1;
+    color:#3f4654;
+    border:1px solid #c9ced8;
+    font-weight:600;
+    font-size:11px;
+    text-align:center;
+    padding:3px 4px;
+    z-index:1;
+}
+:is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th:first-child,
+:is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th:nth-child(2){ z-index:3; background:#E9ECF1; }
+:is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th.ag-colhd{ background:#D3D8E2; color:#1A2E57; box-shadow:inset 0 -2px 0 #D4A017; }
+:is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th.ag-full{ background:#1A2E57; color:#F5C542; }
+:is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) .ag-corner span{
+    position:absolute; left:-15px; bottom:3px; z-index:1;
+    border-style:solid; border-width:0 0 9px 9px;
+    border-color:transparent transparent #9aa1ad transparent;
+}
+:is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) .ag-corner span:hover{ border-bottom-color:#1A2E57; }
+:is(#arrearsTable,#arrCifTable).ag-headings :is(#arrearsHeadRow,#arrCifHeadRow) th{ top:var(--ag-letters-h, 0px); }
+[data-theme="dark"] :is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th,
+[data-theme="darkgray"] :is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th{ background:#2a3142; color:#c9d1e0; border-color:#3a4358; }
+[data-theme="dark"] :is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th.ag-colhd,
+[data-theme="darkgray"] :is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th.ag-colhd{ background:#3a4560; color:#F5C542; }
+
+/* Excel's row numbers (1 = the column names, 2 = the first loan): a
+   grey gutter drawn left of the No cells (their ::before, data-rh),
+   so no column is added and every nth-child rule stays. The table
+   moves right to make room; No / Customer stick after the gutter. */
+:is(#arrearsTable,#arrCifTable).ag-headings{ --ag-rh-w:46px; margin-left:var(--ag-rh-w); }
+:is(#arrearsTable,#arrCifTable).ag-headings th:first-child,
+:is(#arrearsTable,#arrCifTable).ag-headings td:first-child{ left:var(--ag-rh-w); }
+:is(#arrearsTable,#arrCifTable).ag-headings th:nth-child(2),
+:is(#arrearsTable,#arrCifTable).ag-headings td:nth-child(2){ left:calc(var(--ag-no-w,44px) + var(--ag-rh-w)); }
+:is(#arrearsTable,#arrCifTable).ag-headings tbody td:first-child::before,
+:is(#arrearsTable,#arrCifTable).ag-headings thead th:first-child::before{
+    content:attr(data-rh);
+    position:absolute;
+    top:-1px; bottom:-1px;
+    left:calc(-1px - var(--ag-rh-w));
+    width:calc(var(--ag-rh-w) + 1px);   /* +1: no gap where a table has no left cell border (CIF) */
+    box-sizing:border-box;
+    display:flex; align-items:center; justify-content:center;
+    background:#E9ECF1;
+    color:#3f4654;
+    border:1px solid #c9ced8;
+    font-size:11px; font-weight:600; font-style:normal;
+    font-variant-numeric:tabular-nums;
+    text-align:center;
+    cursor:e-resize;
+}
+:is(#arrearsTable,#arrCifTable).ag-headings thead :is(#agLetters,#agLettersCif) th:first-child::before{ content:""; cursor:se-resize; }
+:is(#arrearsTable,#arrCifTable).ag-headings tbody td.ag-rowhd::before,
+:is(#arrearsTable,#arrCifTable).ag-headings :is(#arrearsHeadRow,#arrCifHeadRow) th.ag-rowhd::before{ background:#D3D8E2; color:#1A2E57; box-shadow:inset -2px 0 0 #D4A017; }
+:is(#arrearsTable,#arrCifTable).ag-headings tbody td.ag-rhfull::before,
+:is(#arrearsTable,#arrCifTable).ag-headings :is(#arrearsHeadRow,#arrCifHeadRow) th.ag-rhfull::before{ background:#1A2E57; color:#F5C542; }
+[data-theme="dark"] :is(#arrearsTable,#arrCifTable).ag-headings tbody td:first-child::before,
+[data-theme="darkgray"] :is(#arrearsTable,#arrCifTable).ag-headings tbody td:first-child::before,
+[data-theme="dark"] :is(#arrearsTable,#arrCifTable).ag-headings thead th:first-child::before,
+[data-theme="darkgray"] :is(#arrearsTable,#arrCifTable).ag-headings thead th:first-child::before{ background:#2a3142; color:#c9d1e0; border-color:#3a4358; }
+[data-theme="dark"] :is(#arrearsTable,#arrCifTable).ag-headings tbody td.ag-rowhd::before,
+[data-theme="darkgray"] :is(#arrearsTable,#arrCifTable).ag-headings tbody td.ag-rowhd::before,
+[data-theme="dark"] :is(#arrearsTable,#arrCifTable).ag-headings :is(#arrearsHeadRow,#arrCifHeadRow) th.ag-rowhd::before,
+[data-theme="darkgray"] :is(#arrearsTable,#arrCifTable).ag-headings :is(#arrearsHeadRow,#arrCifHeadRow) th.ag-rowhd::before{ background:#3a4560; color:#F5C542; }
+@media (hover:hover) and (pointer:fine){
+    :is(#arrearsTable,#arrCifTable).ag-headings tbody tr[data-index] > td:first-child{ cursor:cell; }
+    /* the names are cells then (the letters pick columns): Excel's white cross */
+    :is(#arrearsTable,#arrCifTable).ag-headings :is(#arrearsHeadRow,#arrCifHeadRow) th{ cursor:cell; }
+    :is(#arrearsTable,#arrCifTable).ag-headings thead :is(#agLetters,#agLettersCif) th:first-child{ cursor:s-resize; }
+}
+@media print{
+    :is(#arrearsTable,#arrCifTable).ag-headings{ margin-left:0; }
+    :is(#arrearsTable,#arrCifTable).ag-headings td:first-child::before,
+    :is(#arrearsTable,#arrCifTable).ag-headings th:first-child::before{ display:none; }
+}
+
+/* Resizing a column: the edge cursor, and no selecting text meanwhile. */
+@media (hover:hover) and (pointer:fine){
+    :is(#arrearsTable,#arrCifTable) thead.ag-edge th,
+    :is(#arrearsTable,#arrCifTable) thead.ag-edge th::after{ cursor:col-resize !important; }
+    :is(#arrearsTable,#arrCifTable) thead :is(#agLetters,#agLettersCif) th{ cursor:s-resize; }
+}
+body.ag-resizing, body.ag-resizing *{ cursor:col-resize !important; user-select:none !important; -webkit-user-select:none !important; }
+
+@media print{ :is(#agLetters,#agLettersCif){ display:none !important; } :is(#arrearsTable,#arrCifTable).ag-headings :is(#arrearsHeadRow,#arrCifHeadRow) th{ top:0; } }
+
+/* Freeze Panes (arrears-grid.js): Unfreeze shows only while frozen. */
+.arrears-menu-dropdown button[hidden]{ display:none; }
+
+/* Right-click menu on the LD table (arrears-grid.js, computers). */
+.ag-ctx{
+    position:fixed;
+    z-index:1000;
+    min-width:230px;
+    max-width:340px;
+    padding:4px;
+    border-radius:8px;
+    background:#fff;
+    border:1px solid #d5d9e2;
+    box-shadow:0 8px 24px rgba(15,23,42,.22);
+    font-size:13px;
+    color:#1f2937;
+}
+.ag-ctx[hidden]{ display:none; }
+.ag-ctx button{
+    display:flex; align-items:center; gap:10px;
+    width:100%;
+    padding:7px 10px;
+    border:0; border-radius:5px;
+    background:none;
+    color:inherit; font:inherit; text-align:left;
+    cursor:pointer;
+}
+.ag-ctx button:hover, .ag-ctx button:focus-visible{ background:#EEF2F8; outline:none; }
+.ag-ctx button:focus{ outline:none; }
+.ag-ctx button[disabled]{ opacity:.45; cursor:default; background:none; }
+.ag-ctx-ico{ width:18px; flex:0 0 18px; text-align:center; color:#1A2E57; font-weight:700; }
+.ag-ctx-lbl{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ag-ctx kbd{ font:11px/1 inherit; color:#6b7280; background:none; border:0; padding:0; }
+.ag-ctx-sep{ height:1px; margin:4px 6px; background:#e5e7eb; }
+[data-theme="dark"] .ag-ctx, [data-theme="darkgray"] .ag-ctx{ background:#1f2636; border-color:#3a4358; color:#e5e7eb; }
+[data-theme="dark"] .ag-ctx button:hover, [data-theme="darkgray"] .ag-ctx button:hover,
+[data-theme="dark"] .ag-ctx button:focus-visible, [data-theme="darkgray"] .ag-ctx button:focus-visible{ background:#2c3549; }
+[data-theme="dark"] .ag-ctx-ico, [data-theme="darkgray"] .ag-ctx-ico{ color:#F5C542; }
+[data-theme="dark"] .ag-ctx-sep, [data-theme="darkgray"] .ag-ctx-sep{ background:#3a4358; }
+@media print{ .ag-ctx{ display:none !important; } }
+
+/* The CIF table in the Excel grid (computers): its No column is 36px;
+   a click selects a cell (the › opens / closes the customer). */
+#arrearsTable{ --ag-no-w:44px; }
+#arrCifTable{ --ag-no-w:36px; }
+@media (hover:hover) and (pointer:fine){
+    #arrCifTable tbody tr.arr-cif-row, #arrCifTable tbody tr.arr-cif-ld{ cursor:cell; }
+    #arrCifTable .arr-group-chevron{
+        display:inline-block;
+        padding:2px 5px;
+        margin:-2px 0 -2px -5px;
+        border-radius:4px;
+        cursor:pointer;
+    }
+    #arrCifTable .arr-group-chevron:hover{ background:rgba(212,175,55,.22); }
+}
+
+/* ==========================================
+   LD table in the dark themes — the same colours as the CIF table
+   (it stayed white before). Coloured cells (Class, Promise…) keep
+   their own backgrounds, with dark text on the light ones.
+========================================== */
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card table{ background:var(--arr-card-bg); color:var(--arr-text); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card td{ color:var(--arr-text); border-color:var(--arr-border); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody td:first-child,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody td:nth-child(2){ background:var(--arr-card-bg); color:var(--arr-text) !important; }
+/* opaque (not a see-through tint): frozen rows take this colour, and
+   the rows scrolling under them must not show through */
+[data-theme="dark"] .table-card tbody tr.arr-zebra{ background:#18223A; }
+[data-theme="darkgray"] .table-card tbody tr.arr-zebra{ background:#3C4048; }
+[data-theme="dark"] .table-card tbody tr.arr-zebra td:first-child,
+[data-theme="dark"] .table-card tbody tr.arr-zebra td:nth-child(2){ background:#18223A; }
+[data-theme="darkgray"] .table-card tbody tr.arr-zebra td:first-child,
+[data-theme="darkgray"] .table-card tbody tr.arr-zebra td:nth-child(2){ background:#3C4048; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody tr:active td:first-child,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody tr.row-selected td:first-child,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody tr:active td:nth-child(2),
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody tr.row-selected td:nth-child(2){
+    background:linear-gradient(rgba(212,175,55,.3),rgba(212,175,55,.3)),var(--arr-card-bg);
+}
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card .row-empty td,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card .row-loading td{ color:var(--arr-text-muted); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card .cell-negative{ color:#FF8A8A; }
+/* light fills: keep the text dark so it stays readable */
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card td.cell-promise-today,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card td.cell-promise-upcoming,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card td.cell-followup-default,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card td.cell-duplicate-customer,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody tr.row-class-substandard td:nth-child(12),
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody tr.row-class-specialmention td:nth-child(12){ color:#1C2333; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody tr.row-class-substandard td:first-child,
+:is([data-theme="dark"],[data-theme="darkgray"]) .table-card tbody tr.row-class-specialmention td:first-child{ color:#1C2333 !important; }
+
+/* LD table: numbers on the right (same as the CIF table), and Arrears
+   above 0 / a negative Balance in red — .table-card td's own colour
+   used to win over .cell-negative, so they showed black. */
+.table-card :is(th,td).arr-num{ text-align:right; font-variant-numeric:tabular-nums; }
+.table-card td.cell-negative{ color:#c0392b; }
+
+/* Computers: the customer's panel (Reason Arrear / Account Blocking)
+   opens on the right, between the top bar and the bottom bar, and the
+   table stays visible and usable beside it — double-click another row
+   to switch, ✕ or Esc to close. */
+@media (hover:hover) and (pointer:fine) and (min-width:1024px){
+    #arxPick{
+        inset:var(--arr-top, 0px) 0 var(--arr-bottom, 0px) auto;
+        width:440px;
+        background:transparent;
+        pointer-events:none;
+        align-items:stretch;
+        justify-content:flex-end;
+    }
+    #arxPick .arx-sheet{
+        pointer-events:auto;
+        max-width:none;
+        height:100%;
+        max-height:none;
+        border-radius:18px 0 0 18px;
+        border:1px solid var(--arr-border);
+        border-right:0;
+        padding-bottom:18px;
+        box-shadow:-12px 0 32px -12px rgba(8,14,30,.35);
+        animation:arxSide .18s ease-out;
+    }
+    #arxPick .arx-foot{ bottom:-18px; margin-bottom:-18px; padding-bottom:18px; }
+}
+@keyframes arxSide{ from{ transform:translateX(24px); opacity:.6; } to{ transform:none; opacity:1; } }
+
+/* ==========================================
+   Arrears data bars and the Ctrl+F find bar — arrears.js / arrears-grid.js
+========================================== */
+/* Arrears data bar (Excel "Data Bars"): --arr-bar is the cell's share
+   of the biggest Arrears shown */
+:is(#arrearsTable,#arrCifTable) td.arr-bar[style*="--arr-bar"]{
+    background-image:linear-gradient(90deg, rgba(220,38,38,.17) var(--arr-bar), transparent var(--arr-bar));
+}
+:is([data-theme="dark"],[data-theme="darkgray"]) :is(#arrearsTable,#arrCifTable) td.arr-bar[style*="--arr-bar"]{
+    background-image:linear-gradient(90deg, rgba(248,113,113,.15) var(--arr-bar), transparent var(--arr-bar));
+}
+@media print{ :is(#arrearsTable,#arrCifTable) td.arr-bar{ background-image:none !important; } }
+
+/* Ctrl+F find bar */
+.ag-find{
+    position:fixed;
+    top:calc(var(--arr-top, 64px) + 8px);
+    right:16px;
+    z-index:1300;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    padding:6px;
+    border-radius:12px;
+    border:1px solid var(--arr-border);
+    background:var(--arr-card-bg);
+    color:var(--arr-text);
+    box-shadow:0 10px 28px -10px rgba(8,14,30,.45);
+}
+.ag-find[hidden]{ display:none; }
+.ag-find-in{
+    width:220px;
+    height:32px;
+    padding:0 10px;
+    border-radius:8px;
+    border:1px solid var(--arr-border);
+    background:transparent;
+    color:inherit;
+    font:inherit;
+    font-size:13px;
+    outline:none;
+}
+.ag-find-in:focus{ border-color:#D4AF37; box-shadow:0 0 0 2px rgba(212,175,55,.3); }
+.ag-find-none .ag-find-in{ border-color:#dc2626; box-shadow:0 0 0 2px rgba(220,38,38,.2); }
+.ag-find-n{ min-width:54px; text-align:center; font-size:12px; font-weight:700; color:var(--arr-text-muted); font-variant-numeric:tabular-nums; }
+.ag-find-btn{
+    width:32px;
+    height:32px;
+    border-radius:8px;
+    border:1px solid var(--arr-border);
+    background:transparent;
+    color:inherit;
+    font-size:15px;
+    cursor:pointer;
+}
+.ag-find-btn:hover{ background:rgba(212,175,55,.15); }
+@media (max-width:480px){
+    .ag-find{ left:12px; right:12px; }
+    .ag-find-in{ flex:1; width:auto; min-width:0; }
+}
+
+/* Sort with several levels (Shift+click ↕): ▲1 ▼2 … on the headers */
+:is(#arrearsHeadRow,#arrCifHeadRow) th.arrears-sort-asc[data-sort-n]::after{ content:"▲" attr(data-sort-n); }
+:is(#arrearsHeadRow,#arrCifHeadRow) th.arrears-sort-desc[data-sort-n]::after{ content:"▼" attr(data-sort-n); }
+:is(#arrearsHeadRow,#arrCifHeadRow) th[data-sort-key]{ -webkit-user-select:none; user-select:none; }
+
+/* Zoom (computers, arrears-grid.js): Ctrl + wheel / Ctrl +/−/0 on a
+   table scales its text and cell padding by --ag-zoom (70–150%). */
+@media (hover:hover) and (pointer:fine){
+    body.ag-zoomed .table-card table,
+    body.ag-zoomed .table-card thead th,
+    body.ag-zoomed .table-card td,
+    body.ag-zoomed .arr-cif-table,
+    body.ag-zoomed .arr-cif-table thead th,
+    body.ag-zoomed .arr-cif-table td{ font-size:calc(12px * var(--ag-zoom, 1)); }
+    body.ag-zoomed .table-card td{ padding:calc(7px * var(--ag-zoom, 1)) calc(8px * var(--ag-zoom, 1)); }
+    body.ag-zoomed .table-card thead th,
+    body.ag-zoomed .arr-cif-table thead th{ padding:calc(10px * var(--ag-zoom, 1)) calc(8px * var(--ag-zoom, 1)); }
+    body.ag-zoomed .arr-cif-table td{ padding:calc(8px * var(--ag-zoom, 1)); }
+    body.ag-zoomed .table-card th:first-child,
+    body.ag-zoomed .table-card td:first-child{ width:calc(44px * var(--ag-zoom, 1)); min-width:calc(44px * var(--ag-zoom, 1)); max-width:calc(44px * var(--ag-zoom, 1)); }
+    body.ag-zoomed .table-card th:nth-child(2),
+    body.ag-zoomed .table-card td:nth-child(2){ left:calc(44px * var(--ag-zoom, 1)); }
+    body.ag-zoomed .arr-cif-table th:first-child,
+    body.ag-zoomed .arr-cif-table td:first-child{ width:calc(36px * var(--ag-zoom, 1)); min-width:calc(36px * var(--ag-zoom, 1)); max-width:calc(36px * var(--ag-zoom, 1)); }
+    body.ag-zoomed .arr-cif-table th:nth-child(2),
+    body.ag-zoomed .arr-cif-table td:nth-child(2){ left:calc(36px * var(--ag-zoom, 1)); }
+    body.ag-zoomed #arrearsTable{ --ag-no-w:calc(44px * var(--ag-zoom, 1)); }
+    body.ag-zoomed #arrCifTable{ --ag-no-w:calc(36px * var(--ag-zoom, 1)); }
+}
+.ag-zoom-badge{
+    position:fixed;
+    left:50%;
+    top:calc(var(--arr-top, 64px) + 10px);
+    transform:translateX(-50%);
+    z-index:1300;
+    padding:6px 14px;
+    border-radius:999px;
+    background:#0E1B3C;
+    color:#FFD700;
+    font-size:14px;
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+    box-shadow:0 8px 22px -8px rgba(8,14,30,.5);
+    pointer-events:none;
+}
+.ag-zoom-badge[hidden]{ display:none; }
+
+/* Saved views dialog */
+.arr-view-save{ display:flex; gap:8px; margin:4px 0 12px; }
+.arr-view-save input{
+    flex:1; min-width:0; height:42px; padding:0 12px;
+    border-radius:12px; border:1px solid var(--arr-border);
+    background:var(--arr-card-bg); color:var(--arr-text); font:inherit; font-size:14px;
+}
+.arr-view-save input:focus{ outline:none; border-color:#D4AF37; box-shadow:0 0 0 2px rgba(212,175,55,.3); }
+.arr-view-save button{
+    flex:0 0 auto; height:42px; padding:0 16px; border:none; border-radius:12px;
+    background:linear-gradient(180deg,#FFD700,#D4AF37); color:#0E1B3C; font:inherit; font-weight:800; cursor:pointer;
+}
+.arr-views-list{ display:flex; flex-direction:column; gap:8px; max-height:50vh; overflow-y:auto; margin-bottom:8px; }
+.arr-views-empty{ padding:16px 8px; text-align:center; color:var(--arr-text-muted); font-size:13px; }
+.arr-view-item{ display:flex; align-items:stretch; border:1px solid var(--arr-border); border-radius:12px; overflow:hidden; }
+.arr-view-apply{
+    flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px;
+    padding:10px 12px; border:none; background:transparent; color:var(--arr-text); font:inherit; text-align:left; cursor:pointer;
+}
+.arr-view-apply:hover{ background:rgba(212,175,55,.12); }
+.arr-view-apply b{ font-size:14px; overflow-wrap:anywhere; }
+.arr-view-apply small{ font-size:12px; color:var(--arr-text-muted); }
+.arr-view-del{
+    flex:0 0 44px; border:none; border-left:1px solid var(--arr-border);
+    background:transparent; color:var(--arr-text-muted); font-size:15px; cursor:pointer;
+}
+.arr-view-del:hover{ background:rgba(220,38,38,.1); color:#dc2626; }
+
+/* ==========================================
+   Excel status bar (computers) — arrears-grid.js #agStatus
+   Ready / range size on the left; the selection's figures and the
+   zoom slider on the right; sits on the bottom nav.
+========================================== */
+.ag-status{
+    position:fixed;
+    left:0; right:0;
+    bottom:var(--arr-nav-h, 0px);
+    z-index:46;
+    height:26px;
+    box-sizing:border-box;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:0 12px;
+    background:#F3F3F3;
+    border-top:1px solid #D6D6D6;
+    color:#3B3B3B;
+    font-size:12px;
+    font-variant-numeric:tabular-nums;
+    user-select:none;
+}
+body.arr-view-card .ag-status{ display:none; }
+.ag-st-mode{ flex:0 1 auto; min-width:0; display:flex; align-items:center; gap:14px; white-space:nowrap; overflow:hidden; }
+.ag-st-sep{ opacity:.5; padding:0 2px; }
+.ag-st-count b, .ag-st-os b{ font-weight:700; }
+.ag-st-size{ color:#6B6B6B; }
+.ag-st-os{ display:flex; align-items:center; gap:2px; }
+.ag-st-os .ag-st-fig{ padding:2px 4px; }
+.ag-st-split{ display:flex; align-items:center; gap:10px; }
+.ag-st-split > span{ display:inline-flex; align-items:center; gap:4px; }
+.ag-st-split .arr-split-dot{ display:inline-block; width:8px; height:8px; border-radius:50%; }
+/* Table view: the summary card's figures are on the status bar */
+body:not(.arr-view-card) #summaryRow{ display:none; }
+.ag-st-stats{ flex:1 1 auto; display:flex; justify-content:flex-end; gap:4px; min-width:0; overflow:hidden; }
+.ag-st-stat{
+    border:0; background:none; font:inherit; color:inherit;
+    padding:2px 8px; border-radius:3px; white-space:nowrap; cursor:pointer;
+}
+.ag-st-stat b{ font-weight:600; }
+.ag-st-stat:hover{ background:#E1E1E1; }
+.ag-st-zoom{ flex:0 0 auto; display:flex; align-items:center; gap:4px; padding-left:10px; border-left:1px solid #D6D6D6; }
+.ag-st-zbtn, .ag-st-pct{
+    border:0; background:none; font:inherit; color:inherit; cursor:pointer;
+    min-width:20px; height:20px; padding:0 4px; border-radius:3px; line-height:20px;
+}
+.ag-st-zbtn{ font-size:15px; font-weight:600; }
+.ag-st-pct{ min-width:44px; text-align:right; }
+.ag-st-zbtn:hover, .ag-st-pct:hover{ background:#E1E1E1; }
+.ag-st-range{
+    -webkit-appearance:none; appearance:none;
+    width:120px; height:16px; margin:0; background:transparent; cursor:pointer;
+}
+.ag-st-range::-webkit-slider-runnable-track{ height:2px; background:#8A8A8A; }
+.ag-st-range::-moz-range-track{ height:2px; background:#8A8A8A; }
+.ag-st-range::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none;
+    width:6px; height:14px; margin-top:-6px; border-radius:1px;
+    background:#D4AF37; border:1px solid #8A6D1A;
+}
+.ag-st-range::-moz-range-thumb{ width:6px; height:14px; border-radius:1px; background:#D4AF37; border:1px solid #8A6D1A; }
+.ag-st-menu{
+    position:fixed; z-index:1400; min-width:230px; padding:4px 0;
+    background:#fff; color:#222; border:1px solid #C8C8C8; border-radius:6px;
+    box-shadow:0 8px 24px rgba(0,0,0,.18); font-size:12.5px;
+}
+.ag-st-menu[hidden]{ display:none; }
+.ag-st-menu-title{ padding:6px 12px 4px; font-weight:700; color:#555; }
+.ag-st-menu button{
+    display:flex; align-items:center; gap:8px; width:100%;
+    border:0; background:none; font:inherit; color:inherit; text-align:left;
+    padding:6px 12px; cursor:pointer;
+}
+.ag-st-menu button:hover{ background:#F0F0F0; }
+.ag-st-tick{ width:14px; color:#1A7F37; font-weight:700; visibility:hidden; }
+.ag-st-menu button[aria-checked="true"] .ag-st-tick{ visibility:visible; }
+.ag-st-val{ margin-left:auto; color:#666; font-variant-numeric:tabular-nums; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-status{ background:#1B2438; border-top-color:#2E3A55; color:#D5DAE3; }
+[data-theme="darkgray"] .ag-status{ background:#2F3238; border-top-color:#454952; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-size{ color:#97A0B2; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-stat:hover,
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-zbtn:hover,
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-pct:hover{ background:rgba(255,255,255,.08); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-zoom{ border-left-color:#3A4660; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-range::-webkit-slider-runnable-track{ background:#7C869A; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-range::-moz-range-track{ background:#7C869A; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-stat b{ color:#FFD700; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-menu{ background:#1E2A45; color:#E5E7EB; border-color:#33415F; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-menu-title{ color:#AAB3C5; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-menu button:hover{ background:rgba(255,255,255,.06); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-val{ color:#AAB3C5; }
+/* Touch screens: only the counts and Prn.OS, on the bottom nav */
+.ag-status-lite{
+    height:24px; gap:8px; font-size:11.5px;
+    padding:0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
+}
+.ag-status-lite .ag-st-stats, .ag-status-lite .ag-st-zoom{ display:none; }
+.ag-status-lite{ height:auto; min-height:24px; padding-top:3px; padding-bottom:3px; }
+.ag-status-lite .ag-st-mode{ flex:1 1 auto; gap:2px 10px; flex-wrap:wrap; white-space:normal; }
+.ag-status-lite .ag-st-os{ white-space:nowrap; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-os b,
+:is([data-theme="dark"],[data-theme="darkgray"]) .ag-st-count b{ color:#FFD700; }
+@media print{ .ag-status, .ag-st-menu{ display:none !important; } }
+
+/* ==========================================
+   Results bar (sticky): the count is on the status bar now. Computers:
+   an Excel-style ribbon (arrears-grid.js toolbarRow, CSS below), and
+   the last upload sits on the status bar left of the zoom.
+========================================== */
+#renderedCountNote{ display:none; }
+.arr-results-bar .arr-results-tools{ margin-left:auto; }
+.arr-results-left{ display:flex; align-items:center; gap:8px; flex:1 1 auto; min-width:0; }
+/* what's left in the top card (filter chips, pending row) sits plain */
+.arr-tb-row .filter-card{ padding:0; margin:0; border:0; background:none; box-shadow:none; }
+.arr-tb-row .filter-card > .arr-meta-row{ display:none; }
+.ag-status .arr-meta{ display:flex; align-items:center; gap:6px; flex:0 0 auto; margin:0 6px 0 0; font-size:12px; color:inherit; white-space:nowrap; }
+.ag-status .arr-meta .ui-ico{ width:13px; height:13px; }
+/* Phones: Search + Filter (icon) on the LD / CIF line, Refresh beside
+   the two buttons, the last upload as the status bar's second line */
+.arr-tb-phone .arr-results-bar{ gap:8px; }
+.arr-tb-phone .arr-results-left .arr-toolbar{ flex:1 1 auto; min-width:0; margin:0; gap:6px; }
+.arr-tb-phone .arr-results-left .arr-search-field{ flex:1 1 auto; min-width:0; }
+.arr-tb-phone .arr-results-left .arr-search-field input{ height:40px; }
+.arr-tb-phone #btnFilters{ flex:0 0 auto; width:40px; height:40px; min-width:40px; padding:0; justify-content:center; position:relative; }
+.arr-tb-phone #btnFilters > span[data-i18n]{ display:none; }
+.arr-tb-phone #btnFilters .arr-filter-count{ position:absolute; top:-5px; right:-5px; margin:0; }
+.arr-tb-phone .filter-card > .arr-meta-row{ display:none; }
+.arr-tb-phone .arr-actions{ display:flex; flex-wrap:nowrap; gap:8px; width:100%; margin-top:0 !important; }
+.arr-tb-phone .arr-actions .arr-work-btn{ flex:1 1 0; min-width:0; margin:0; }
+.arr-tb-phone .arr-actions{ align-items:stretch; }
+/* as tall as the two buttons beside it (the phone rule above made it 52px) */
+.arr-tb-phone .arr-actions #btnRefresh{ flex:0 0 auto; width:40px; height:auto; min-height:0; align-self:stretch; padding:0; margin:0; flex-direction:row; justify-content:center; }
+.ag-status-lite{ flex-wrap:wrap; }
+/* the last upload on the same line as the count: date · user, no labels */
+.ag-status-lite{ flex-wrap:nowrap; }
+.ag-status-lite .ag-st-mode{ flex:0 1 auto; flex-wrap:nowrap; white-space:nowrap; }
+.ag-status-lite .arr-meta{ flex:0 1 auto; margin:0 0 0 auto; min-width:0; overflow:hidden; font-size:11px; opacity:.8; gap:4px; }
+.ag-status-lite .arr-meta [data-i18n]{ display:none; }
+.ag-status-lite .arr-meta .ui-ico{ width:11px; height:11px; }
+@media print{ .arr-results-left{ display:none !important; } }
+
+/* ==========================================
+   COMPUTERS: Excel-style ribbon on the results bar (arrears-grid.js
+   toolbarRow). Tabs Home / Export / View with their commands in named
+   groups; LD / CIF at the right of the tab line; ^ folds it to the tab
+   names (a tab then opens its commands over the table). The "..." menu
+   is hidden: all its items are in the ribbon.
+========================================== */
+.arr-tb-row #arrearsMenuWrap{ display:none !important; }
+.arr-tb-row .arr-results-bar{ padding:6px 0; }
+.rb-only, .rb-short{ display:none; }
+.arr-ribbon{
+    position:relative; flex:1 1 auto; min-width:0;
+    background:var(--arr-card-bg); border:1px solid var(--arr-border); border-radius:10px;
+    font-family:'KRASAR',sans-serif;
+}
+.rb-tabs{ display:flex; align-items:center; gap:2px; height:34px; padding:0 6px; border-bottom:1px solid var(--arr-border); }
+.rb-tab{
+    height:34px; padding:0 12px; border:0; border-bottom:3px solid transparent; border-top:3px solid transparent;
+    background:none; color:var(--arr-text-muted); cursor:pointer;
+    font-family:'KRASAR',sans-serif; font-size:13px; font-weight:600; white-space:nowrap;
+}
+.rb-tab:hover{ color:var(--arr-text); background:rgba(212,175,55,.12); }
+.rb-tab.on{ color:var(--arr-navy-dark); font-weight:800; border-bottom-color:var(--arr-gold); }
+.rb-spacer{ flex:0 0 4px; }
+.rb-tools{ display:flex; align-items:center; gap:8px; }
+.rb-tools .arr-results-tools{ margin:0; }
+.rb-min-btn{
+    width:26px; height:26px; margin-left:6px; padding:0; border:1px solid transparent; border-radius:6px;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:none; color:var(--arr-text-muted); cursor:pointer;
+}
+.rb-min-btn:hover{ background:rgba(212,175,55,.18); border-color:var(--arr-border); color:var(--arr-text); }
+.rb-min-btn svg{ transition:transform .15s; }
+.arr-ribbon.rb-min .rb-min-btn svg{ transform:rotate(180deg); }
+.rb-panel{ display:flex; align-items:stretch; padding:6px 4px 2px; overflow-x:auto; scrollbar-width:thin; }
+.rb-panel[hidden]{ display:none; }
+.rb-group{ display:flex; flex-direction:column; flex:0 0 auto; padding:0 10px; border-right:1px solid var(--arr-border); }
+.rb-group:last-child{ border-right:0; }
+.rb-cmds{ display:flex; align-items:center; gap:4px; min-height:36px; flex:1 1 auto; }
+.rb-gname{ padding:2px 0 3px; text-align:center; font-size:10.5px; color:var(--arr-text-muted); white-space:nowrap; }
+/* the "..." menu's buttons, as ribbon commands */
+.rb-cmds > button:not(.arr-filter-btn):not(#btnRefresh){
+    height:34px; padding:0 10px; display:inline-flex; align-items:center; gap:6px;
+    border:1px solid transparent; border-radius:8px; background:transparent; color:var(--arr-text);
+    font-family:'KRASAR',sans-serif; font-size:13px; font-weight:600; white-space:nowrap; cursor:pointer;
+}
+.rb-cmds > button:not(.arr-filter-btn):not(#btnRefresh):hover{ background:rgba(212,175,55,.18); border-color:var(--arr-border); }
+.rb-cmds > button[hidden]{ display:none !important; }
+.rb-cmds > button[aria-pressed="true"]{ background:rgba(212,175,55,.28); border-color:var(--arr-gold); }
+.rb-cmds .menu-icon{ width:18px; height:18px; flex:0 0 18px; object-fit:contain; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .rb-cmds .menu-icon{ filter:brightness(0) invert(1); }
+.rb-cmds .ag-menu-ico{ width:18px; flex:0 0 18px; display:inline-flex; justify-content:center; font-size:15px; line-height:1; }
+.arr-ribbon .rb-long{ display:none; }
+/* Excel-style icons (View tab, Fullscreen): ribbon only */
+.rb-xl{ display:none; }
+.arr-ribbon{ --rb-xl-blue:#2B79D0; --rb-xl-fill:#BFD7F5; --rb-xl-bg:#FFFFFF; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .arr-ribbon{ --rb-xl-blue:#6FB0F5; --rb-xl-fill:rgba(111,176,245,.35); --rb-xl-bg:transparent; }
+.arr-ribbon .rb-xl{ display:inline-flex; width:20px; height:20px; flex:0 0 20px; }
+.arr-ribbon .rb-xl svg{ display:block; overflow:visible; }
+.arr-ribbon button:has(.rb-xl) :is(.menu-icon, .ag-menu-ico){ display:none; }
+/* Headings: a checkbox, like Excel's View > Show */
+.arr-ribbon .ag-tick{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:15px; height:15px; flex:0 0 15px; box-sizing:border-box;
+    border:1.5px solid var(--arr-text-muted); border-radius:3px; background:var(--rb-xl-bg);
+}
+.arr-ribbon [aria-pressed="true"] .ag-tick{ background:var(--rb-xl-blue); border-color:var(--rb-xl-blue); }
+.arr-ribbon [aria-pressed="true"] .ag-tick::after{ content:"✓"; color:#fff; font-size:11px; font-weight:800; line-height:1; }
+.rb-cmds > #btnHeadings[aria-pressed="true"]{ background:transparent; border-color:transparent; }
+.rb-cmds > #btnHeadings[aria-pressed="true"]:hover{ background:rgba(212,175,55,.18); border-color:var(--arr-border); }
+/* Fullscreen: an icon left of LD / CIF */
+.rb-tools #btnFullscreen{
+    width:30px; height:30px; padding:0; display:inline-flex; align-items:center; justify-content:center;
+    border:1px solid transparent; border-radius:7px; background:none; color:var(--arr-text); cursor:pointer;
+}
+.rb-tools #btnFullscreen:hover{ background:rgba(212,175,55,.18); border-color:var(--arr-border); }
+.rb-tools #btnFullscreen > :not(.rb-xl){ display:none; }
+.arr-fullscreen .rb-tools #btnFullscreen{ display:none; }
+.arr-ribbon .rb-only{ display:inline-flex; }
+.arr-ribbon .rb-short{ display:inline; }
+/* Search + Filter on the tab line, right of the last tab */
+.rb-search{ display:flex; align-items:center; margin-left:10px; min-width:0; flex:0 1 auto; }
+.rb-search .arr-toolbar{ flex:0 1 auto; width:300px; min-width:180px; margin:0; gap:4px; }
+.rb-search .arr-search-field{ flex:1 1 auto; min-width:0; }
+.rb-search .arr-search-field input{ height:28px; border-radius:7px; font-size:13px; }
+.rb-search .arr-filter-btn{
+    height:28px; padding:0 9px; gap:5px; border-radius:7px; position:relative;
+    background:transparent; color:var(--arr-text); border:1px solid var(--arr-border); font-size:12.5px; font-weight:600;
+}
+.rb-search .arr-filter-btn svg{ color:var(--rb-xl-blue); }
+.rb-search .arr-filter-btn:hover{ background:rgba(212,175,55,.18); }
+/* Refresh: an icon left of Fullscreen */
+.rb-tools #btnRefresh{
+    width:30px; height:30px; margin:0; padding:0; border:1px solid transparent; border-radius:7px;
+    background:none; color:var(--arr-text);
+}
+[data-theme] .rb-tools #btnRefresh.arr-icon-btn, .rb-tools #btnRefresh.arr-icon-btn{ color:var(--arr-text); }
+.rb-tools #btnRefresh:hover{ background:rgba(212,175,55,.18); border-color:var(--arr-border); }
+/* Account blocking + Work to complete: flat, like the other commands */
+.rb-cmds .arr-actions{ display:flex; flex-wrap:nowrap; gap:4px; width:auto; margin:0 !important; }
+.rb-cmds .arr-actions :is(.arr-work-btn, a.arr-blocking-btn){
+    width:auto; flex:0 0 auto; height:34px; margin:0; padding:0 10px; gap:6px; white-space:nowrap;
+    background:transparent; color:var(--arr-text); border:1px solid transparent; border-radius:8px;
+    font-size:13px; font-weight:600;
+}
+.rb-cmds .arr-actions :is(.arr-work-btn, a.arr-blocking-btn):hover{ background:rgba(212,175,55,.18); border-color:var(--arr-border); }
+.rb-cmds .arr-actions :is(.ui-ico, .arx-btn-ico){ color:var(--rb-xl-blue); width:18px; height:18px; }
+.rb-cmds .arr-actions .arx-btn-ico svg{ width:18px; height:18px; }
+.rb-cmds .arr-actions .arr-blocking-btn.arx-role-blocked .arx-btn-ico{ color:var(--arr-text-muted); }
+.rb-cmds .arr-actions #btnNoReasonSummary{ background:transparent; color:var(--arr-text); border-color:transparent; }
+.rb-cmds .arr-actions #btnNoReasonSummary:hover{ background:rgba(212,175,55,.18); border-color:var(--arr-border); }
+.rb-cmds .arr-actions #btnNoReasonSummary .ui-ico{ color:var(--rb-xl-blue); }
+/* folded (Show Tabs only): no commands until a tab is clicked */
+.arr-ribbon.rb-min .rb-tabs{ border-bottom:0; }
+.arr-ribbon.rb-min .rb-body{ display:none; }
+.arr-ribbon.rb-min.rb-open .rb-body{
+    display:block; position:absolute; left:-1px; right:-1px; top:100%; margin-top:4px; z-index:5;
+    background:var(--arr-card-bg); border:1px solid var(--arr-border); border-radius:10px; box-shadow:var(--arr-shadow-modal);
+}
+/* the commands hang below the bar: don't clip them, keep the side fill,
+   and sit above the fixed scrollbars (45) */
+.arr-results-bar.rb-float{ z-index:50; clip-path:none; box-shadow:-100vmax 0 0 var(--arr-page-bg), 100vmax 0 0 var(--arr-page-bg); }
+@media print{ .arr-ribbon .rb-tabs, .arr-ribbon .rb-body{ display:none !important; } .arr-ribbon{ border:0; } }
+
+/* Ribbon ScreenTips (arrears-grid.js): name, what it does, shortcut */
+.rb-tip{
+    position:fixed; z-index:1400; max-width:280px; padding:8px 10px; box-sizing:border-box;
+    background:var(--arr-card-bg); color:var(--arr-text); border:1px solid var(--arr-border); border-radius:8px;
+    box-shadow:var(--arr-shadow-modal); font-family:'KRASAR',sans-serif; font-size:12px; line-height:1.45; pointer-events:none;
+}
+.rb-tip[hidden]{ display:none; }
+.rb-tip b{ display:block; font-size:12.5px; font-weight:800; }
+.rb-tip-desc{ margin-top:3px; color:var(--arr-text-muted); }
+.rb-tip kbd{
+    display:inline-block; margin-top:6px; padding:1px 6px; border:1px solid var(--arr-border); border-bottom-width:2px;
+    border-radius:4px; font:600 11px/1.5 ui-monospace,Consolas,monospace; color:var(--arr-text);
+}
+@media print{ .rb-tip{ display:none !important; } }
+
+/* Ribbon shortcuts (Quick Access, arrears-grid.js): right of Search +
+   Filter; drag commands in, drag out / right-click to remove */
+.rb-qat{
+    display:flex; align-items:center; gap:2px; min-width:90px; flex:1 1 auto; overflow:hidden;
+    margin-left:8px; padding:0 0 0 8px; height:30px; border-left:1px solid var(--arr-border); border-radius:0;
+}
+.rb-qat.drop{ outline:2px dashed var(--arr-gold); outline-offset:-2px; border-radius:6px; background:rgba(212,175,55,.08); }
+body.rb-dragging .rb-qat{ outline:1px dashed var(--arr-gold); outline-offset:-2px; border-radius:6px; background:rgba(212,175,55,.06); }
+.rb-qa{
+    flex:0 0 auto; width:28px; height:28px; padding:0; display:inline-flex; align-items:center; justify-content:center;
+    border:1px solid transparent; border-radius:6px; background:none; color:var(--arr-text); cursor:pointer;
+    font:700 12px 'KRASAR',sans-serif;
+}
+.rb-qa:hover{ background:rgba(212,175,55,.18); border-color:var(--arr-border); }
+.rb-qa[hidden]{ display:none; }
+.rb-qa.dim{ opacity:.5; }
+.rb-qa .rb-xl{ display:inline-flex; width:18px; height:18px; }
+.rb-qa .rb-xl svg{ width:18px; height:18px; display:block; overflow:visible; }
+.rb-qa img.menu-icon{ width:17px; height:17px; object-fit:contain; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .rb-qa img.menu-icon{ filter:brightness(0) invert(1); }
+.rb-qa :is(.ui-ico, .arx-btn-ico){ width:17px; height:17px; color:var(--rb-xl-blue); display:inline-flex; }
+.rb-qa .arx-btn-ico svg{ width:17px; height:17px; }
+.rb-qa > svg{ width:16px; height:16px; color:var(--rb-xl-blue); }
+.rb-qa .ag-tick{
+    display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; box-sizing:border-box;
+    border:1.5px solid var(--arr-text-muted); border-radius:3px; background:var(--rb-xl-bg);
+}
+.rb-qa[aria-pressed="true"] .ag-tick{ background:var(--rb-xl-blue); border-color:var(--rb-xl-blue); }
+.rb-qa[aria-pressed="true"] .ag-tick::after{ content:"✓"; color:#fff; font-size:10px; font-weight:800; line-height:1; }
+.rb-qat-empty{
+    width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center;
+    border:1px dashed var(--arr-border); border-radius:6px; color:var(--arr-text-muted); font-size:13px; cursor:help;
+}
+.rb-qat-mark{ flex:0 0 2px; width:2px; height:22px; border-radius:1px; background:var(--arr-gold); }
+.rb-ctx{
+    position:fixed; z-index:1450; min-width:180px; padding:4px; box-sizing:border-box;
+    background:var(--arr-card-bg); border:1px solid var(--arr-border); border-radius:8px; box-shadow:var(--arr-shadow-modal);
+}
+.rb-ctx[hidden]{ display:none; }
+.rb-ctx button{
+    display:block; width:100%; padding:7px 10px; border:0; border-radius:6px; background:none; color:var(--arr-text);
+    text-align:left; font:600 13px 'KRASAR',sans-serif; cursor:pointer; white-space:nowrap;
+}
+.rb-ctx button:hover{ background:rgba(212,175,55,.18); }
+.rb-search .arr-toolbar{ width:280px; min-width:170px; }
+@media print{ .rb-ctx, .rb-qat{ display:none !important; } }
+
+/* Refresh, Fullscreen and LD / CIF as ribbon commands (Data / View tabs) */
+.rb-lbl{ display:none; }
+.arr-ribbon .rb-cmds .rb-lbl{ display:inline; }
+.rb-cmds > #btnRefresh.arr-icon-btn, [data-theme] .rb-cmds > #btnRefresh.arr-icon-btn{
+    width:auto; height:34px; margin:0; padding:0 10px; gap:6px; display:inline-flex; align-items:center;
+    border:1px solid transparent; border-radius:8px; background:transparent; color:var(--arr-text);
+    font-family:'KRASAR',sans-serif; font-size:13px; font-weight:600; white-space:nowrap;
+}
+.rb-cmds > #btnRefresh .ui-ico{ color:var(--rb-xl-blue); width:18px; height:18px; }
+.rb-cmds .arr-group-switch{ margin:0 4px; }
+/* LD | CIF shortcut */
+.rb-qa-seg{ width:auto; padding:2px; gap:2px; border:1px solid var(--arr-border); background:var(--arr-page-bg); cursor:grab; }
+.rb-qa-seg:hover{ background:var(--arr-page-bg); }
+.rb-qa-seg button{
+    height:22px; min-width:30px; padding:0 6px; border:0; border-radius:4px; background:none; color:var(--arr-text-muted);
+    font:700 11.5px 'KRASAR',sans-serif; cursor:pointer;
+}
+.rb-qa-seg button.on{ background:var(--arr-card-bg); color:var(--arr-navy-dark); box-shadow:0 1px 2px rgba(0,0,0,.15); }
+.rb-qa-seg button:not(.on):hover{ color:var(--arr-text); }
+/* Ribbon display options (the ^ button) */
+.rb-ctx.rb-ctx-opts{ min-width:250px; }
+.rb-ctx button[role="menuitemradio"]{ position:relative; padding-left:30px; }
+.rb-ctx button[aria-checked="true"]::before{ content:"✓"; position:absolute; left:10px; top:7px; font-weight:800; color:var(--rb-xl-blue, #2B79D0); }
+.rb-ctx-t{ display:block; }
+.rb-ctx-d{ display:block; margin-top:2px; font-size:11.5px; font-weight:500; color:var(--arr-text-muted); white-space:normal; }
+
+/* ==========================================
+   Out-of-area list as a table (owner, 12/2026), like Spot Check / Loan
+   Completed: shared/xl-grid.js (select, copy, right-click, Freeze Panes,
+   widths) and ▾ column filters (cr-colfilter.js). White in every theme,
+   like Spot Check's table. Used by the Daily Arrears pop-up and Master
+   Data › Edit Out-of-Area Arrears.
+========================================== */
+.oa-table-wrap{
+    overflow:auto; overflow-anchor:none; max-height:min(68vh, 640px); min-height:200px;
+    border:1px solid #c9cfda; border-radius:12px; background:#fff; margin-top:6px;
+    -webkit-overflow-scrolling:touch;
+}
+.oa-table-wrap[hidden]{ display:none; }
+#outAreaTbody:empty{ display:none; }
+.oa-table{ --cp-no-w:44px; width:100%; border-collapse:separate; border-spacing:0; font-size:12px; font-variant-numeric:tabular-nums; color:#1c2333; background:#fff; }
+.oa-table thead th{
+    position:sticky; top:0; z-index:2; padding:8px 22px 8px 8px; text-align:left; white-space:nowrap;
+    background:#1A2E57; color:#FFD700; font-weight:700; cursor:pointer; user-select:none;
+    border-right:1px solid #2f4670; border-bottom:1px solid #2f4670;
+}
+.oa-table thead th::after{ content:"↕"; position:absolute; right:6px; top:50%; transform:translateY(-50%); opacity:.6; font-size:10px; }
+.oa-table thead th.cp-sort-asc::after{ content:"▲"; opacity:1; color:#fff; }
+.oa-table thead th.cp-sort-desc::after{ content:"▼"; opacity:1; color:#fff; }
+.oa-table thead th.cp-num, .oa-table td.cp-num{ text-align:right; }
+.oa-table td{ padding:7px 8px; white-space:nowrap; background:#fff; border-right:1px solid #e0e0e0; border-bottom:1px solid #e0e0e0; cursor:pointer; }
+.oa-table tbody tr:nth-child(even) td{ background:#f6f8fb; }
+.oa-table tbody tr:hover td{ background:#fdf6e0; }
+.oa-table .cp-no{ position:sticky; left:0; z-index:1; width:var(--cp-no-w); min-width:var(--cp-no-w); max-width:var(--cp-no-w); box-sizing:border-box; padding-left:4px; padding-right:4px; text-align:center; color:#5b6474; }
+.oa-table thead th.cp-no{ z-index:3; cursor:default; padding-right:4px; text-align:center; color:#FFD700; }
+.oa-table thead th.cp-no::after{ content:none; }
+.oa-table .cr-name-col{ position:sticky; left:var(--cp-no-w); z-index:1; max-width:200px; overflow:hidden; text-overflow:ellipsis; box-shadow:2px 0 0 #c9cfda; }
+.oa-table thead th.cr-name-col{ z-index:3; }
+.oa-table .oa-td-long{ max-width:260px; overflow:hidden; text-overflow:ellipsis; }
+/* the loan's class: a coloured edge on the row number, like Daily Arrears' rows */
+.oa-table tr.row-class-loss td.cp-no{ box-shadow:inset 4px 0 0 #8B0000; }
+.oa-table tr.row-class-doubtful td.cp-no{ box-shadow:inset 4px 0 0 #FF0000; }
+.oa-table tr.row-class-substandard td.cp-no{ box-shadow:inset 4px 0 0 #FFA500; }
+.oa-table tr.row-class-specialmention td.cp-no{ box-shadow:inset 4px 0 0 #E6C200; }
+.oa-table tr.oa-row-paidoff td.cr-name-col{ color:#15803D; }
+/* picked for delete (Edited: hold, then taps) */
+.oa-table tr.oa-picked td{ background:#fbecc0 !important; }
+.oa-table tr.oa-picked td.cp-no{ color:#0E1B3C; font-weight:800; }
+.oa-table tr.oa-picked td.cp-no::before{ content:"✓ "; }
+/* Dark themes: Daily Arrears' dark cells (owner 19/12/2026) — the rows
+   stayed white before. Opaque fills so the frozen No / Name columns hide
+   the rows scrolling under them. Light and gold keep the white rows. */
+[data-theme="dark"]{ --oa-cell:#131C2E; --oa-cell-zebra:#18223A; --oa-cell-line:#223055; --oa-cell-text:#EAF0FF; --oa-cell-muted:#8FA0C7; }
+[data-theme="darkgray"]{ --oa-cell:#363A41; --oa-cell-zebra:#3C4048; --oa-cell-line:#474C55; --oa-cell-text:#F0F1F3; --oa-cell-muted:#A9AEB6; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table-wrap{ background:var(--oa-cell); border-color:var(--oa-cell-line); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table{ background:var(--oa-cell); color:var(--oa-cell-text); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table td{ background:var(--oa-cell); color:var(--oa-cell-text); border-color:var(--oa-cell-line); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table tbody tr:nth-child(even) td{ background:var(--oa-cell-zebra); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table tbody tr:nth-child(even){ --oa-row:var(--oa-cell-zebra); }  /* frozen cells (xl-grid.js bg) */
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table tbody tr:hover td{ background:linear-gradient(rgba(212,175,55,.14), rgba(212,175,55,.14)), var(--oa-cell); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table td.cp-no{ color:var(--oa-cell-muted); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table .cr-name-col{ box-shadow:2px 0 0 var(--oa-cell-line); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table tr.oa-row-paidoff td.cr-name-col{ color:#4ADE80; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table tr.oa-picked td{ background:linear-gradient(rgba(212,175,55,.3), rgba(212,175,55,.3)), var(--oa-cell) !important; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .oa-table tr.oa-picked td.cp-no{ color:#FFD700; }
+.oa-clean-how{ display:block; margin-top:2px; opacity:.8; }
+.outarea-bulk-cancel-btn{
+    flex-shrink:0; margin-left:auto; padding:8px 12px; border-radius:8px; border:1px solid var(--arr-border, #e2e6ed);
+    background:transparent; color:inherit; font-family:'KRASAR',sans-serif; font-size:12.5px; cursor:pointer;
+}
+/* Daily Arrears pop-up: wide enough for the table on computers */
+@media (min-width:900px){
+    #outAreaBackdrop #outAreaCard{ max-width:min(1180px, 94vw); width:94vw; }
+}
+
+/* ▾ column filter sheet (cr-colfilter.js) — the same rules as
+   creditreport/cr-table.css, which these pages don't load. */
+.oa-table .cr-colf-btn{
+    display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+    width:20px; height:20px; margin-left:6px; padding:0; border:0; border-radius:5px;
+    background:rgba(255,255,255,.14); cursor:pointer; flex:0 0 auto;
+}
+.oa-table .cr-colf-btn svg{ width:12px; height:12px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linejoin:round; opacity:.85; }
+.oa-table .cr-colf-btn.on{ background:#FFD700; }
+.oa-table .cr-colf-btn.on svg{ fill:#1A2E57; stroke:#1A2E57; opacity:1; }
+.oa-table th.cr-colf-active{ box-shadow:inset 0 -3px 0 #FFD700; }
+#crTbody tr.cr-colf-hide{ display:none !important; }
+.cr-colf-wrap[hidden]{ display:none; }
+.cr-colf-dim{ position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:2000; }
+.cr-colf-sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:2001;
+    max-height:82vh; display:flex; flex-direction:column; gap:8px;
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+    background:var(--arr-card-bg, #fff); color:var(--arr-text, #1a2e57); font-family:'KRASAR',sans-serif;
+    border-radius:18px 18px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.25);
+}
+@media (min-width:700px){
+    .cr-colf-sheet{ left:50%; right:auto; bottom:auto; top:50%; transform:translate(-50%,-50%); width:420px; border-radius:16px; max-height:80vh; }
+}
+.cr-colf-head{ display:flex; align-items:center; gap:8px; }
+.cr-colf-title{ flex:1; font-size:16px; }
+.cr-colf-x{ border:0; background:transparent; color:inherit; font-size:18px; cursor:pointer; padding:4px 8px; }
+.cr-colf-sort{ display:flex; gap:8px; }
+.cr-colf-sort[hidden]{ display:none; }
+.cr-colf-sort button, .cr-colf-actions button{
+    flex:1; padding:9px 10px; border-radius:10px; font:inherit; font-size:14px; cursor:pointer;
+    border:1px solid var(--arr-border, #d7dce6); background:transparent; color:inherit;
+}
+.cr-colf-search{
+    width:100%; box-sizing:border-box; padding:9px 12px; border-radius:10px; font:inherit; font-size:15px;
+    border:1px solid var(--arr-border, #d7dce6); background:var(--arr-card-bg, #fff); color:inherit;
+}
+.cr-colf-all{ display:flex; align-items:center; gap:10px; font-weight:700; padding:4px 2px; }
+.cr-colf-list{ overflow-y:auto; flex:1; min-height:120px; border-top:1px solid var(--arr-border, #e3e7ef); }
+.cr-colf-item{ display:flex; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px solid var(--arr-border, #eef1f6); }
+.cr-colf-item input, .cr-colf-all input{ width:18px; height:18px; flex:0 0 auto; accent-color:#1A2E57; }
+.cr-colf-v{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.cr-colf-v.blank{ font-style:italic; opacity:.7; }
+.cr-colf-item small{ opacity:.6; font-variant-numeric:tabular-nums; }
+.cr-colf-none, .cr-colf-more{ font-size:13px; opacity:.7; padding:6px 2px; }
+.cr-colf-more:empty{ display:none; }
+.cr-colf-actions{ display:flex; gap:10px; }
+.cr-colf-ok{ background:#1A2E57 !important; color:#FFD700 !important; border-color:#1A2E57 !important; font-weight:700; }
+.cr-colf-actions button:disabled{ opacity:.45; cursor:default; }
+[data-theme="dark"] .cr-colf-ok, [data-theme="darkgray"] .cr-colf-ok{ background:#FFD700 !important; color:#1A2E57 !important; border-color:#FFD700 !important; }
+body.cr-colf-open{ overflow:hidden; }
+body .lg-ctx{ z-index:2100; }
+
+/* Columns pop-up (outarea-editor.js openCols: ribbon / ⋮) */
+.oa-cols-pop{
+    position:fixed; z-index:2100; width:230px; max-height:70vh; overflow:auto; padding:8px; border-radius:14px;
+    background:var(--arr-card-bg, #fff); color:var(--arr-text, #1c2333); font-family:'KRASAR',sans-serif;
+    border:1px solid var(--arr-border, #e2e6ed); box-shadow:0 12px 30px rgba(0,0,0,.3);
+}
+.oa-cols-pop[hidden]{ display:none; }
+.oa-cols-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 6px 8px; border-bottom:1px solid var(--arr-border, #e2e6ed); margin-bottom:4px; }
+.oa-cols-head b{ font-size:13.5px; }
+.oa-cols-reset{ border:0; background:none; color:#2B79D0; font:inherit; font-size:12.5px; cursor:pointer; padding:2px 4px; }
+.oa-cols-item{ display:flex; align-items:center; gap:10px; padding:7px 6px; font-size:13px; cursor:pointer; border-radius:8px; }
+.oa-cols-item:hover{ background:rgba(212,175,55,.12); }
+.oa-cols-item input{ width:17px; height:17px; accent-color:#1A2E57; }
+.oa-cols-item.fixed{ opacity:.6; cursor:default; }
+
+/* Out-of-area pop-up: ⋮ in its header (Columns / Clear sort / Excel) */
+.outarea-sticky-header .oa-pop-menu{ position:relative; margin-left:auto; }
+.outarea-sticky-header .oa-pop-menu + .outarea-close-x{ margin-left:0; }
+.oa-pop-menu-btn{
+    width:32px; height:32px; border-radius:50%; border:1px solid var(--arr-border, #e2e6ed);
+    background:var(--arr-card-bg, #fff); color:var(--arr-text, #1c2333); font-size:18px; font-weight:800; line-height:1; cursor:pointer;
+}
+.oa-pop-menu-btn:active{ transform:scale(.93); }
+.oa-pop-menu-dd{
+    display:none; position:absolute; top:40px; right:0; z-index:30; flex-direction:column; gap:2px;
+    min-width:190px; width:max-content; padding:6px; border-radius:12px;
+    background:var(--arr-card-bg, #fff); border:1px solid var(--arr-border, #e2e6ed); box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.oa-pop-menu-dd.show{ display:flex; }
+.oa-pop-menu-dd button{
+    display:flex; align-items:center; gap:10px; height:40px; padding:0 12px; border:none; border-radius:8px;
+    background:transparent; color:var(--arr-text, #1c2333); font-family:'KRASAR',sans-serif; font-size:14px; font-weight:600;
+    text-align:left; white-space:nowrap; cursor:pointer;
+}
+.oa-pop-menu-dd button:hover, .oa-pop-menu-dd button:active{ background:rgba(212,175,55,.2); }
+.oa-pop-menu-dd .oa-menu-ico{ display:inline-flex; width:20px; color:#D4AF37; }
+
+/* =========================================================
+   Computers (owner 19/12/2026): the pop-ups cover the whole screen from
+   the top, over the PC header (z 1200) and side menu, like List
+   Officer's Edit panel. Work to complete (ការងារត្រូវបំពេញ) and
+   NoCoRespone slide in from the right at full height; the small ones
+   (Views, Columns) stay centred. The map (opened on top) and the column
+   filter (2000) stay above them.
+========================================================= */
+html.cm-shell .reason-backdrop{ z-index:1250; }
+html.cm-shell .map-backdrop{ z-index:1260; }
+html.cm-shell #noReasonBackdrop,
+html.cm-shell #outAreaBackdrop{ justify-content:flex-end; align-items:stretch; padding:0; background:rgba(10,20,40,.45); }
+html.cm-shell #noReasonBackdrop > .reason-card,
+html.cm-shell #outAreaBackdrop > #outAreaCard{
+    height:100%; max-height:none; margin:0; border-radius:0; border-width:0 0 0 1px;
+    box-shadow:-10px 0 30px rgba(0,0,0,.25); animation:arr-side-in .22s ease;
+}
+html.cm-shell #noReasonBackdrop > .reason-card{ width:560px; max-width:100%; }
+@keyframes arr-side-in{ from{ transform:translateX(100%); } to{ transform:translateX(0); } }
+@media (prefers-reduced-motion: reduce){
+    html.cm-shell #noReasonBackdrop > .reason-card, html.cm-shell #outAreaBackdrop > #outAreaCard{ animation:none; }
+}

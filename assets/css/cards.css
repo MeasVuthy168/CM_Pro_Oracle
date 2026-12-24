@@ -1,0 +1,168 @@
+/* Dashboard menu cards (home, phones). Owner 19/12/2026, step 2 design 1:
+   one card style for all 9 — white (light) or glassy blue (dark), big
+   round corners, bold label, a gold glow on the bottom edge. */
+
+.dashboard-grid{
+    --card-text:#0E1B3C;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;
+    padding:10px 4px;
+    flex-shrink:1;
+    min-height:0;
+    overflow-y:auto;
+}
+
+.dashboard-card{
+    min-width:0;
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(160deg, #FFFFFF 0%, #EDF2FB 100%);
+    border:1px solid #DCE6F3;
+    border-radius:26px;
+    aspect-ratio:1/1;
+    height:auto;
+    min-height:98px;
+    padding:10px 6px;
+    box-sizing:border-box;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    text-decoration:none;
+    color:var(--dashboard-card-text,#0E1B3C);
+    transition:transform .2s ease,box-shadow .2s ease;
+    box-shadow:0 8px 20px rgba(14,27,60,.10);
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+}
+
+/* the gold glow on the bottom edge */
+.dashboard-card::after{
+    content:""; position:absolute; left:14%; right:14%; bottom:0; height:3px; border-radius:3px;
+    background:linear-gradient(90deg, transparent, #FFD700, transparent);
+    box-shadow:0 0 14px 3px rgba(255,215,0,.55);
+    pointer-events:none;
+}
+
+.dashboard-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 22px rgba(14,27,60,.12);
+}
+.dashboard-card:active{transform:scale(.97)}
+
+.dashboard-card-icon{
+    display:block;
+    width:36%;
+    height:34%;
+    max-width:90px;
+    max-height:90px;
+    object-fit:contain;
+    margin:0 0 8px;
+    flex-shrink:0;
+    pointer-events:none;
+}
+
+.dashboard-card-title{
+    min-height:27px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--dashboard-card-text,#0E1B3C);
+    font-size:11.5px;
+    font-weight:700;
+    line-height:1.2;
+    text-align:center;
+    overflow-wrap:break-word;
+}
+
+/* Short phones (iPhone SE/8, or any screen where the 3 rows of square
+   cards + the assistant box don't fit between the topbar and bottom
+   nav): the grid is a flex item that can shrink (flex-shrink:1 above),
+   so give it 3 equal rows of whatever height it gets and let each card
+   take that row height, keeping its square shape via aspect-ratio and
+   centring in its column. All 9 cards then stay on screen instead of
+   the third row (Credit Report / Loan Calculator / Retirement Left)
+   hiding behind the assistant box, reachable only by scrolling inside
+   the grid. On screens tall enough the rows resolve to the cards'
+   natural size, so nothing changes there. */
+@media (max-width:767px) and (max-height:760px){
+    .dashboard-grid{
+        grid-template-rows:repeat(3,minmax(0,1fr));
+        gap:10px;
+        padding:6px 4px;
+    }
+    .dashboard-card{
+        height:100%;
+        width:auto;
+        max-width:100%;
+        min-height:0;
+        justify-self:center;
+        padding:6px 4px;
+        border-radius:22px;
+    }
+    .dashboard-card-icon{margin-bottom:4px}
+    .dashboard-card-title{min-height:0;font-size:11px}
+}
+
+@media (min-width:768px){
+    .dashboard-grid{gap:22px;padding:22px}
+    .dashboard-card-icon{width:36%;height:34%;max-width:90px;max-height:90px}
+    .dashboard-card-title{font-size:18px;min-height:44px}
+}
+@media (min-width:1200px){
+    .dashboard-grid{max-width:1000px;margin:auto}
+}
+
+
+/* Menu icons are two-tone (app navy + gold). On the dark themes the
+   navy would vanish into the card, so each icon swaps to its
+   *-dark.png twin (light gray + bright gold) via content:url(). */
+[data-theme="dark"] .dashboard-card-icon[src$="/customer-search.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/customer-search.png"]{content:url("../icons/menu/customer-search-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/daily-arrears.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/daily-arrears.png"]{content:url("../icons/menu/daily-arrears-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/average-turnover.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/average-turnover.png"]{content:url("../icons/menu/average-turnover-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/spot-check.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/spot-check.png"]{content:url("../icons/menu/spot-check-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/master-data.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/master-data.png"]{content:url("../icons/menu/master-data-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/land-classification.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/land-classification.png"]{content:url("../icons/menu/land-classification-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/completion.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/completion.png"]{content:url("../icons/menu/completion-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/credit-report.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/credit-report.png"]{content:url("../icons/menu/credit-report-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/loan-calculator.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/loan-calculator.png"]{content:url("../icons/menu/loan-calculator-dark.png")}
+[data-theme="dark"] .dashboard-card-icon[src$="/retirement-left.png"],[data-theme="darkgray"] .dashboard-card-icon[src$="/retirement-left.png"]{content:url("../icons/menu/retirement-left-dark.png")}
+
+/* Dark theme: card surfaces, borders and labels follow the user's
+   selected theme. */
+[data-theme="dark"] .dashboard-grid{
+    color-scheme:dark;
+    --dashboard-card-text:#E5EDF9;
+}
+[data-theme="dark"] .dashboard-card{
+    background:linear-gradient(160deg, rgba(52,98,190,.50) 0%, rgba(18,36,80,.90) 55%, rgba(10,20,50,.96) 100%);
+    border-color:rgba(120,170,255,.30);
+    color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 10px 24px rgba(0,0,0,.35);
+}
+[data-theme="dark"] .dashboard-card-title{color:#fff}
+[data-theme="dark"] .dashboard-card:hover{
+    box-shadow:0 8px 22px rgba(0,0,0,.34);
+}
+
+/* Light theme on phones: the same navy glass tiles as dark, on a white
+   page (owner 19/12/2026). PC keeps the white tiles. */
+html:not(.cm-shell)[data-theme="light"] .dashboard-card{
+    background:linear-gradient(160deg, rgba(52,98,190,.95) 0%, rgba(18,36,80,.98) 55%, rgba(10,20,50,1) 100%);
+    border-color:rgba(120,170,255,.30);
+    color:#fff;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 10px 22px rgba(14,27,60,.28);
+}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-title{color:#fff}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/customer-search.png"]{content:url("../icons/menu/customer-search-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/daily-arrears.png"]{content:url("../icons/menu/daily-arrears-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/average-turnover.png"]{content:url("../icons/menu/average-turnover-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/spot-check.png"]{content:url("../icons/menu/spot-check-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/master-data.png"]{content:url("../icons/menu/master-data-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/land-classification.png"]{content:url("../icons/menu/land-classification-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/completion.png"]{content:url("../icons/menu/completion-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/credit-report.png"]{content:url("../icons/menu/credit-report-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/loan-calculator.png"]{content:url("../icons/menu/loan-calculator-dark.png")}
+html:not(.cm-shell)[data-theme="light"] .dashboard-card-icon[src$="/retirement-left.png"]{content:url("../icons/menu/retirement-left-dark.png")}

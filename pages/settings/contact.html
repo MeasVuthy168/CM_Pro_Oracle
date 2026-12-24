@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>Contact - CM_Pro</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<!-- Applied before any CSS loads, so there's no flash of the wrong
+     theme on page load. Keep this as the very first thing in <head>. -->
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<style>
+
+:root{
+    --ct-page-bg:#ECEEF1;
+    --ct-card-bg:#FFFFFF;
+    --ct-title:#1B2B45;
+    --ct-text:#1C2333;
+    --ct-icon:#1B2B45;
+}
+[data-theme="dark"]{
+    --ct-page-bg:#0B1220;
+    --ct-card-bg:#131C2E;
+    --ct-title:#EAF0FF;
+    --ct-text:#D7DFF2;
+    --ct-icon:#D4AF37;
+}
+[data-theme="gold"]{
+    --ct-page-bg:#FFF3D6;
+    --ct-card-bg:#FFFDF6;
+    --ct-title:#6B4500;
+    --ct-icon:#6B4500;
+}
+[data-theme="darkgray"]{
+    --ct-page-bg:#2B2E33;
+    --ct-card-bg:#363A41;
+    --ct-title:#F0F1F3;
+    --ct-text:#DADDE2;
+    --ct-icon:#E8C766;
+}
+
+.wrapper{ width:100%; min-height:100vh; background:var(--ct-page-bg); display:flex; justify-content:center; align-items:flex-start; padding:16px 12px 100px; box-sizing:border-box; }
+.ct-card{ width:100%; max-width:480px; background:var(--ct-card-bg); border-radius:24px; padding:26px 22px 14px 26px; box-sizing:border-box; }
+.ct-block{ margin-bottom:22px; }
+.ct-title{ margin:0 0 8px; font-size:20px; font-weight:700; line-height:1.4; color:var(--ct-title); text-transform:uppercase; letter-spacing:.01em; }
+.ct-branch{ text-transform:none; }
+.ct-row{ display:flex; align-items:flex-start; gap:14px; padding:4px 0 4px 10px; font-size:16px; line-height:1.55; color:var(--ct-text); text-decoration:none; word-break:break-word; }
+a.ct-row:active{ opacity:.6; }
+.ct-ic{ width:22px; height:22px; flex:none; margin-top:2px; color:var(--ct-icon); }
+.ct-ic svg{ width:22px; height:22px; display:block; }
+
+</style>
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body>
+
+<div id="topbar-container"></div>
+
+<div class="wrapper">
+
+<div class="ct-card">
+
+<section class="ct-block">
+<h2 class="ct-title ct-branch" data-i18n="settings.contact.branchName">ធនាគារអេស៊ីលីដាសាខាខេត្តស្វាយរៀង</h2>
+<a class="ct-row" href="mailto:svg@acledabank.com.kh"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span><span>svg@acledabank.com.kh</span></a>
+</section>
+
+<section class="ct-block">
+<h2 class="ct-title">Mr. Chann Sokong</h2>
+<div class="ct-row"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4z"/></svg></span><span data-i18n="settings.contact.roleSenior">ប្រធានឥណទានជាន់ខ្ពស់សាខា"ក"</span></div>
+<a class="ct-row" href="tel:015400568"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span>015-400-568</span></a>
+<a class="ct-row" href="https://t.me/Chann_Sokong" target="_blank" rel="noopener"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.2 3.2 2.7 10.6c-1 .4-1 1 .1 1.3l4.8 1.5 1.9 6c.2.7.5.8 1 .4l2.7-2.1 4.7 3.5c.7.5 1.2.3 1.4-.6l2.8-13.3c.3-1.2-.3-1.7-1.9-1.1zM8.6 13l9-5.7c.4-.3.8-.1.5.2L10.5 15l-.3 3.2-1.6-5.2z"/></svg></span><span>t.me/Chann_Sokong</span></a>
+</section>
+<section class="ct-block">
+<h2 class="ct-title">Mr. Meas Vuthy</h2>
+<div class="ct-row"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4z"/></svg></span><span data-i18n="settings.contact.roleAssistant">អនុប្រធានឥណទានសាខា"ក"</span></div>
+<a class="ct-row" href="tel:015400568"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span>015-400-568</span></a>
+<a class="ct-row" href="https://t.me/MeasVuthy_Acleda" target="_blank" rel="noopener"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.2 3.2 2.7 10.6c-1 .4-1 1 .1 1.3l4.8 1.5 1.9 6c.2.7.5.8 1 .4l2.7-2.1 4.7 3.5c.7.5 1.2.3 1.4-.6l2.8-13.3c.3-1.2-.3-1.7-1.9-1.1zM8.6 13l9-5.7c.4-.3.8-.1.5.2L10.5 15l-.3 3.2-1.6-5.2z"/></svg></span><span>t.me/MeasVuthy_Acleda</span></a>
+</section>
+<section class="ct-block">
+<h2 class="ct-title">Mr. Soum Chansreyvoan</h2>
+<div class="ct-row"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4z"/></svg></span><span data-i18n="settings.contact.roleAssistant">អនុប្រធានឥណទានសាខា"ក"</span></div>
+<a class="ct-row" href="tel:015700397"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span>015-700-397</span></a>
+<a class="ct-row" href="https://t.me/SoumChansereyvoan" target="_blank" rel="noopener"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.2 3.2 2.7 10.6c-1 .4-1 1 .1 1.3l4.8 1.5 1.9 6c.2.7.5.8 1 .4l2.7-2.1 4.7 3.5c.7.5 1.2.3 1.4-.6l2.8-13.3c.3-1.2-.3-1.7-1.9-1.1zM8.6 13l9-5.7c.4-.3.8-.1.5.2L10.5 15l-.3 3.2-1.6-5.2z"/></svg></span><span>t.me/SoumChansereyvoan</span></a>
+</section>
+<section class="ct-block">
+<h2 class="ct-title">Mr. Theum Dany</h2>
+<div class="ct-row"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4z"/></svg></span><span data-i18n="settings.contact.roleAssistant">អនុប្រធានឥណទានសាខា"ក"</span></div>
+<a class="ct-row" href="tel:015500466"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span>015-500-466</span></a>
+<a class="ct-row" href="https://t.me/Theumdany" target="_blank" rel="noopener"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.2 3.2 2.7 10.6c-1 .4-1 1 .1 1.3l4.8 1.5 1.9 6c.2.7.5.8 1 .4l2.7-2.1 4.7 3.5c.7.5 1.2.3 1.4-.6l2.8-13.3c.3-1.2-.3-1.7-1.9-1.1zM8.6 13l9-5.7c.4-.3.8-.1.5.2L10.5 15l-.3 3.2-1.6-5.2z"/></svg></span><span>t.me/Theumdany</span></a>
+</section>
+<section class="ct-block">
+<h2 class="ct-title">Mr. Sok Danel</h2>
+<div class="ct-row"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4 20.5c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5v.5H4z"/></svg></span><span data-i18n="settings.contact.roleAssistant">អនុប្រធានឥណទានសាខា"ក"</span></div>
+<a class="ct-row" href="tel:010400209"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span>010-400-209</span></a>
+<a class="ct-row" href="https://t.me/Sok_Danel" target="_blank" rel="noopener"><span class="ct-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.2 3.2 2.7 10.6c-1 .4-1 1 .1 1.3l4.8 1.5 1.9 6c.2.7.5.8 1 .4l2.7-2.1 4.7 3.5c.7.5 1.2.3 1.4-.6l2.8-13.3c.3-1.2-.3-1.7-1.9-1.1zM8.6 13l9-5.7c.4-.3.8-.1.5.2L10.5 15l-.3 3.2-1.6-5.2z"/></svg></span><span>t.me/Sok_Danel</span></a>
+</section>
+
+</div>
+
+</div>
+
+<script src="/CM_Pro_Oracle/config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="/CM_Pro_Oracle/config/auth.js"></script>
+<script src="/CM_Pro_Oracle/config/session.js"></script>
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/settings.js"></script>
+
+<script>
+
+(async function loadTopbar(){
+try{
+const response = await fetch("/CM_Pro_Oracle/components/topbar.html");
+const html = await response.text();
+document.getElementById("topbar-container").innerHTML = html;
+initTopbar({
+titleKey: "settings.contactRow",
+showBack: true,
+showLogo: false,
+showProfile: false
+});
+// Bottom bar, Setting tab active — same as the other Setting pages.
+const navHtml = await (await fetch("/CM_Pro_Oracle/components/bottomnav.html")).text();
+document.getElementById("bottomnav-container").innerHTML = navHtml;
+document.querySelectorAll(".bottom-nav-item")[1]?.classList.add("active");
+}catch(err){
+console.error(err);
+}
+})();
+
+</script>
+
+<div id="bottomnav-container"></div>
+</body>
+
+</html>

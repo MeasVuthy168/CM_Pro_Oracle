@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>Officer Productivity</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/creditreport/OfficerProductivity.css">
+<link rel="stylesheet" href="../../assets/css/ribbon.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-prod-pc.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-icons.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-table.css">
+<link rel="stylesheet" href="../../assets/css/creditreport/cr-perf.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/global-splash.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/loading.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body>
+
+<div id="offlineBanner" data-i18n="common.offline">
+No Internet Connection
+</div>
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/creditreport.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/ribbon.js"></script>
+<script src="/CM_Pro_Oracle/shared/loading.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/global-splash.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+
+<div id="topbar-container"></div>
+
+<div class="page-container">
+
+<!-- ========================= -->
+<!-- OFFICER HEADER -->
+<!-- ========================= -->
+
+<!-- The header and the Comparison switch (Actual Only | Last Month |
+     Plan) stay pinned at the top while the page scrolls (cp-sticky). -->
+<div class="cp-sticky">
+<div class="op-header-card" id="opHeaderCard" style="display:none">
+<div class="op-avatar" id="opAvatar">?</div>
+<div class="op-header-text">
+<div class="op-officer-name" id="opOfficerName">-</div>
+<div class="op-officer-meta" id="opOfficerMeta"></div>
+</div>
+</div>
+<div class="cp-compare" id="opCompare" style="display:none"></div>
+</div>
+
+<!-- ========================= -->
+<!-- OFFICER SEARCH -->
+<!-- Switches to a different officer (same report filters) without
+     leaving the page — see opWireOfficerSearch()/opSwitchOfficer() in
+     OfficerProductivity.js. Hidden until opFinishLoad() reveals it
+     alongside the header/cards below. -->
+<!-- ========================= -->
+
+<div class="op-search-wrap" id="opSearchWrap" style="display:none">
+<span class="op-search-icon cr-ico cr-ico-search" aria-hidden="true"></span>
+<input
+type="text"
+class="op-search-input"
+id="opSearchInput"
+placeholder="Search officer..."
+autocomplete="off"
+data-i18n-placeholder="creditreport.byCO.searchPlaceholder">
+<div class="op-search-dropdown" id="opSearchDropdown" hidden></div>
+</div>
+
+<!-- What the comparison compares with, and the 3 figures at the top
+     (cr-perf.js, filled by opCompare). -->
+<div class="cp-note" id="opCompareNote"></div>
+<div id="opStrip" style="display:none"></div>
+
+<!-- Skeleton while the officer's summary is being resolved -->
+<div class="op-page-skel" id="opPageSkel">
+<div class="op-skel-card"></div>
+<div class="op-skel-card"></div>
+<div class="op-skel-card"></div>
+<div class="op-skel-card"></div>
+<div class="op-skel-card"></div>
+</div>
+
+<div class="op-empty" id="opEmpty" style="display:none"></div>
+
+<!-- ========================= -->
+<!-- CATEGORY CARDS -->
+<!-- Each card is built the same way by OfficerProductivity.js from
+     OP_CATEGORIES — see that file for the field mapping per category.
+     Markup here is just the empty shell (#opCards is populated at
+     runtime). -->
+<!-- ========================= -->
+
+<div class="op-cards" id="opCards" style="display:none"></div>
+
+</div>
+
+<!-- ========================= -->
+<!-- CHART FULLSCREEN OVERLAY -->
+<!-- Opened by opOpenChartFullscreen() (OfficerProductivity.js) via the
+     chart's expand button, a tap on the chart, or a long-press — renders
+     a bigger copy of the same calendar heatmap, see
+     opBuildDisburseHeatmapHtml(). -->
+<!-- ========================= -->
+
+<div class="op-chart-fs-overlay" id="opChartFsOverlay" hidden>
+<button type="button" class="op-chart-fs-close" id="opChartFsClose" aria-label="Close fullscreen" data-i18n-aria-label="creditreport.productivity.closeFullscreenAria">✕</button>
+<div class="op-chart-fs-body-wrap" id="opChartFsBody"></div>
+</div>
+
+<div id="bottomnav-container"></div>
+
+<script src="/CM_Pro_Oracle/assets/js/notification-badge.js"></script>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<script src="../../assets/js/creditreport/cr-table.js"></script>
+<script src="../../assets/js/creditreport/cr-last-month.js"></script>
+<script src="../../assets/js/creditreport/cr-perf.js"></script>
+<script src="../../assets/js/creditreport/OfficerProductivity.js"></script>
+<script src="/CM_Pro_Oracle/shared/ribbon.js"></script>
+<script src="../../assets/js/creditreport/cr-prod-pc.js" data-prefix="op" data-reload="opReloadOfficer"></script>
+<script src="../../assets/js/creditreport/OfficerProductivity-loader.js"></script>
+
+</body>
+
+</html>

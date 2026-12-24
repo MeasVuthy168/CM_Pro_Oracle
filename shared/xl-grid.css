@@ -1,0 +1,254 @@
+/* =========================================================
+   xl-grid.css — the shared Excel-like table (shared/xl-grid.js), owner
+   12/2026: first Loan Completed's (completion.css), now also Spot Check.
+   The row-number cells are td.lg-rh.
+   ========================================================= */
+/* ---- The table like Excel (xl-grid.js, owner 12/2026): a tint over the
+   range, a gold box on the active cell, the row number and the column
+   header lit, the right-click menu. Same look as Daily Arrear. ---- */
+.lg-grid:focus { outline: none; }
+.lg-grid.lg-dragging { user-select: none; -webkit-user-select: none; }
+.lg-grid tbody td.lg-in { background-image: linear-gradient(rgba(37,99,235,.16), rgba(37,99,235,.16)) !important; }
+.lg-grid tbody td.lg-act { outline: 2px solid #D4A017; outline-offset: -2px; background-image: none !important; }
+.lg-grid:not(:focus) tbody td.lg-act { outline-color: #9ca3af; }
+.lg-grid tbody td.lg-rh.lg-rowhd { background-image: linear-gradient(rgba(212,160,23,.35), rgba(212,160,23,.35)) !important; color: #1A2E57; font-weight: 800; }
+.lg-grid thead th.lg-colhd { background-image: linear-gradient(rgba(245,197,66,.28), rgba(245,197,66,.28)); }
+@media (hover: hover) and (pointer: fine) { .lg-grid tbody td.lg-rh:hover { background-image: linear-gradient(rgba(212,160,23,.22), rgba(212,160,23,.22)); } }
+.lg-ctx {
+  position: fixed; z-index: 1000; min-width: 230px; max-width: 340px; padding: 4px; border-radius: 8px;
+  background: #fff; border: 1px solid #d5d9e2; box-shadow: 0 8px 24px rgba(15,23,42,.22);
+  font-family: 'KRASAR', sans-serif; font-size: 13px; color: #1f2937;
+}
+.lg-ctx[hidden] { display: none; }
+.lg-ctx button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border: 0; border-radius: 5px;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.lg-ctx button:hover, .lg-ctx button:focus-visible { background: #EEF2F8; outline: none; }
+.lg-ctx button:focus { outline: none; }
+.lg-ctx button[disabled] { opacity: .45; cursor: default; background: none; }
+.lg-ctx button.lg-danger { color: #B91C1C; }
+.lg-ctx-ico { width: 18px; flex: 0 0 18px; text-align: center; color: #1A2E57; font-weight: 700; }
+.lg-ctx-lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-ctx kbd { font: 11px/1 inherit; color: #6b7280; background: none; border: 0; padding: 0; }
+.lg-ctx-sep { height: 1px; margin: 4px 6px; background: #e5e7eb; }
+.lg-ctx-sep:first-child, .lg-ctx-sep:last-child { display: none; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-ctx { background: #1f2636; border-color: #3a4358; color: #e5e7eb; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-ctx button:hover,
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-ctx button:focus-visible { background: #2c3549; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-ctx-ico { color: #F5C542; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-ctx-sep { background: #3a4358; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-ctx button.lg-danger { color: #FCA5A5; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-grid tbody td.lg-rh.lg-rowhd { color: #FFD700; }
+/* Phones: hold a row = our menu, not the phone's text selection / callout */
+@media (hover: none) {
+  .lg-grid tbody td { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .lg-ctx { min-width: 220px; max-height: calc(100vh - 16px); overflow-y: auto; }
+  .lg-ctx button { padding: 11px 14px; font-size: 15px; }
+  .lg-ctx kbd { display: none; }
+}
+/* windowed rows (xl-grid.js): only the rows near the screen are laid out */
+@media screen { .lg-grid tbody tr.lg-far { display: none; } }
+.lg-grid tbody tr.lg-rowhide { display: none !important; }
+.lg-grid tbody.lg-spacer td { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+@media print { .lg-grid tbody.lg-spacer { display: none; } }
+@media print { .lg-ctx { display: none !important; } .lg-grid tbody td.lg-in { background-image: none; } .lg-grid tbody td.lg-act { outline: none; } }
+
+/* ---- View tab (xl-grid.js, step 3): Headings = letters A, B, C… in a grey
+   band over the column names, the row numbers as a grey gutter. ---- */
+.lg-grid.lg-headings thead th { padding-top: 27px; }
+.lg-grid.lg-headings thead th::before {
+  content: attr(data-letter); position: absolute; left: 0; right: 0; top: 0; height: 19px; line-height: 19px;
+  background: #E9ECF2; color: #4B5568; border-right: 1px solid #D3D8E2; border-bottom: 1px solid #C9CFDA;
+  text-align: center; font-size: 11px; font-weight: 600;
+}
+.lg-grid.lg-headings thead th::after { top: calc(50% + 10px); }
+.lg-grid.lg-headings thead th.lg-colhd::before { background: #F5D77A; color: #1A2E57; font-weight: 800; }
+/* Excel's row numbers, like Daily Arrear (owner 16/12/2026): a grey
+   gutter drawn left of the No cells (their ::before, data-rn = 2, 3 …;
+   "1" by the column names), so No stays a column of its own (A, 1, 2,
+   3 … in the order shown). The table moves right to make room; the
+   frozen columns stick after the gutter (xl-grid.js paintFreeze). */
+.lg-grid.lg-headings { --lg-gw: 46px; margin-left: var(--lg-gw); }
+:where(.lg-grid.lg-headings tbody td.lg-rh) { position: relative; }
+.lg-grid.lg-headings tbody td.lg-rh[data-rn]::before,
+.lg-grid.lg-headings thead th.lg-rhhead::after {
+  content: attr(data-rn); position: absolute; top: -1px; bottom: -1px; left: calc(-1px - var(--lg-gw)); right: auto;
+  width: calc(var(--lg-gw) + 1px); height: auto; box-sizing: border-box; margin: 0; transform: none; opacity: 1;
+  display: flex; align-items: center; justify-content: center;
+  background: #E9ECF2; color: #4B5568; border: 1px solid #D3D8E2;
+  font-size: 11px; font-weight: 600; font-style: normal; font-variant-numeric: tabular-nums; cursor: e-resize;
+}
+/* the names row: a blank corner over its "1" (a click there: every cell) */
+.lg-grid.lg-headings thead th.lg-rhhead::after {
+  content: "1" !important; padding-top: 20px;
+  background: linear-gradient(#E9ECF2 0 19px, #C9CFDA 19px 20px, #E9ECF2 20px) !important;
+}
+.lg-grid.lg-headings tbody td.lg-rh.lg-rowhd { background-image: none !important; color: inherit; font-weight: inherit; }
+.lg-grid.lg-headings tbody td.lg-rh.lg-rowhd.lg-in { background-image: linear-gradient(rgba(37,99,235,.16), rgba(37,99,235,.16)) !important; }
+.lg-grid.lg-headings tbody td.lg-rh.lg-rowhd::before { background: #F5D77A; color: #1A2E57; font-weight: 800; box-shadow: inset -2px 0 0 #D4A017; }
+.lg-grid.lg-headings thead th.lg-rhhead.lg-rowhd::after {
+  color: #1A2E57; font-weight: 800;
+  background: linear-gradient(#E9ECF2 0 19px, #C9CFDA 19px 20px, #F5D77A 20px) !important;
+}
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-grid.lg-headings thead th::before { background: #2A3245 !important; color: #C7CEDB; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-grid.lg-headings tbody td.lg-rh[data-rn]::before { background: #2A3245; color: #C7CEDB; border-color: #3A4358; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-grid.lg-headings thead th.lg-rhhead::after { color: #C7CEDB; border-color: #3A4358; background: linear-gradient(#2A3245 0 19px, #3A4358 19px 20px, #2A3245 20px) !important; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-grid.lg-headings tbody td.lg-rh.lg-rowhd::before { background: #3A4560; color: #FFD700; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-grid.lg-headings thead th.lg-rhhead.lg-rowhd::after { color: #FFD700; background: linear-gradient(#2A3245 0 19px, #3A4358 19px 20px, #3A4560 20px) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .lg-grid.lg-headings tbody td.lg-rh { cursor: cell; }
+  .lg-grid.lg-headings tbody td.lg-rh:hover { background-image: none; }
+  .lg-grid.lg-headings thead th::before { cursor: s-resize; }
+}
+/* the names row in a range (drag onto it, ↑ from the first row …) */
+.lg-grid thead th.lg-in { box-shadow: inset 0 0 0 999px rgba(96,165,250,.38) !important; }
+.lg-grid thead th.lg-act { outline: 2px solid #D4A017; outline-offset: -2px; }
+.lg-grid:not(:focus) thead th.lg-act { outline-color: #9ca3af; }
+@media print {
+  .lg-grid.lg-headings { margin-left: 0; }
+  .lg-grid.lg-headings tbody td.lg-rh::before, .lg-grid.lg-headings thead th.lg-rhhead::after { display: none; }
+}
+
+/* ---- the status bar (computers), like Daily Arrear's: in the page's own
+   bar at the foot — Ready, the range's size, the figures, the zoom ---- */
+@media (hover: hover) and (pointer: fine) {
+  body .lg-status-host { display: flex !important; align-items: center; gap: 14px; height: 26px; min-height: 26px; padding-top: 0; padding-bottom: 0; user-select: none; overflow: hidden; }
+}
+.lg-st-mode { flex: 0 0 auto; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.lg-st-size { color: #6B6B6B; }
+.lg-st-right { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-left: auto; cursor: default; }
+.lg-st-stats { flex: 1 1 auto; display: flex; justify-content: flex-end; gap: 4px; min-width: 0; overflow: hidden; }
+.lg-st-stat { border: 0; background: none; font: inherit; color: inherit; padding: 2px 8px; border-radius: 3px; white-space: nowrap; cursor: pointer; }
+.lg-st-stat b { font-weight: 600; }
+.lg-st-stat:hover { background: #E1E1E1; }
+.lg-st-zoom { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding-left: 10px; border-left: 1px solid #D6D6D6; }
+.lg-st-zbtn, .lg-st-pct { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 3px; line-height: 20px; }
+.lg-st-zbtn { font-size: 15px; font-weight: 600; }
+.lg-st-pct { min-width: 44px; text-align: right; }
+.lg-st-zbtn:hover, .lg-st-pct:hover { background: #E1E1E1; }
+.lg-st-range { -webkit-appearance: none; appearance: none; width: 120px; height: 16px; margin: 0; background: transparent; cursor: pointer; }
+.lg-st-range::-webkit-slider-runnable-track { height: 2px; background: #8A8A8A; }
+.lg-st-range::-moz-range-track { height: 2px; background: #8A8A8A; }
+.lg-st-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 6px; height: 14px; margin-top: -6px; border-radius: 1px; background: #D4AF37; border: 1px solid #8A6D1A; }
+.lg-st-range::-moz-range-thumb { width: 6px; height: 14px; border-radius: 1px; background: #D4AF37; border: 1px solid #8A6D1A; }
+.lg-st-menu { position: fixed; z-index: 1400; min-width: 230px; padding: 4px 0; background: #fff; color: #222; border: 1px solid #C8C8C8; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 12.5px; }
+.lg-st-menu[hidden] { display: none; }
+.lg-st-menu-title { padding: 6px 12px 4px; font-weight: 700; color: #555; }
+.lg-st-menu button { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; padding: 6px 12px; cursor: pointer; }
+.lg-st-menu button:hover { background: #F0F0F0; }
+.lg-st-tick { width: 14px; color: #1A7F37; font-weight: 700; visibility: hidden; }
+.lg-st-menu button[aria-checked="true"] .lg-st-tick { visibility: visible; }
+.lg-st-val { margin-left: auto; color: #666; font-variant-numeric: tabular-nums; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-size { color: #97A0B2; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-stat:hover,
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-zbtn:hover,
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-pct:hover { background: rgba(255,255,255,.08); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-zoom { border-left-color: #3A4660; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-range::-webkit-slider-runnable-track { background: #7C869A; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-range::-moz-range-track { background: #7C869A; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-stat b { color: #FFD700; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-menu { background: #1E2A45; color: #E5E7EB; border-color: #33415F; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-menu-title { color: #AAB3C5; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-menu button:hover { background: rgba(255,255,255,.06); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-st-val { color: #AAB3C5; }
+@media print { .lg-st-menu { display: none !important; } }
+/* Headings: a tick box on the ribbon, like Excel's View > Show */
+.lg-tick { display: none; }
+.cm-ribbon .lg-tick {
+  display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; flex: 0 0 15px; box-sizing: border-box;
+  border: 1.5px solid var(--rb-muted); border-radius: 3px; background: var(--rb-xl-bg);
+}
+.cm-ribbon [aria-pressed="true"] .lg-tick { background: var(--rb-xl-blue); border-color: var(--rb-xl-blue); }
+.cm-ribbon [aria-pressed="true"] .lg-tick::after { content: "✓"; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
+.rb-qa .lg-tick { display: inline-flex; width: 14px; height: 14px; box-sizing: border-box; border: 1.5px solid var(--rb-muted); border-radius: 3px; align-items: center; justify-content: center; }
+.rb-qa[aria-pressed="true"] .lg-tick { background: var(--rb-xl-blue); border-color: var(--rb-xl-blue); }
+.rb-qa[aria-pressed="true"] .lg-tick::after { content: "✓"; color: #fff; font-size: 10px; font-weight: 800; line-height: 1; }
+
+/* ---- Saved views (shared/xl-views.js): a bottom sheet on phones, a
+   centred box on computers. Colours from the page (LC --cr-*, SC --sc-*). ---- */
+.xv-dim, .xv-sheet {
+  --xv-bg: var(--cr-card-bg, var(--sc-card-bg, #fff)); --xv-text: var(--cr-text, var(--sc-text, #1C2333));
+  --xv-muted: var(--cr-text-muted, var(--sc-text-muted, #6B7280)); --xv-border: var(--cr-border, var(--sc-border, #E2E6ED));
+}
+.xv-dim { position: fixed; inset: 0; z-index: 1300; background: rgba(8,14,30,.45); }
+.xv-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1301; max-width: 620px; margin: 0 auto;
+  max-height: 88vh; max-height: 88dvh; display: flex; flex-direction: column;
+  background: var(--xv-bg); color: var(--xv-text); border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 28px rgba(0,0,0,.25); padding-bottom: env(safe-area-inset-bottom);
+  font-family: 'KRASAR', sans-serif; animation: xvUp .2s ease-out;
+}
+.xv-sheet[hidden], .xv-dim[hidden] { display: none; }
+@keyframes xvUp { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+body.xv-open { overflow: hidden; }
+.xv-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--xv-border); margin: 8px auto 2px; flex: 0 0 auto; }
+.xv-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 8px; flex: 0 0 auto; }
+.xv-title { flex: 1; font-size: 17px; font-weight: 800; }
+.xv-x { width: 34px; height: 34px; border: none; border-radius: 50%; background: rgba(26,46,87,.08); color: var(--xv-text); font-size: 14px; cursor: pointer; }
+.xv-body { overflow-y: auto; padding: 0 16px 8px; flex: 1 1 auto; -webkit-overflow-scrolling: touch; }
+.xv-hint { margin: 12px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--xv-muted); }
+.xv-foot { padding: 10px 16px 14px; border-top: 1px solid var(--xv-border); flex: 0 0 auto; }
+.xv-save { display: flex; gap: 8px; margin: 10px 0 12px; }
+.xv-save input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--xv-border); border-radius: 10px; background: var(--xv-bg); color: var(--xv-text); font: inherit; font-size: 14px; }
+.xv-save input:focus { outline: none; border-color: #D4AF37; box-shadow: 0 0 0 2px rgba(212,175,55,.3); }
+.xv-save button { flex: 0 0 auto; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1A2E57; color: #FFD700; font: inherit; font-weight: 700; cursor: pointer; }
+.xv-list { display: flex; flex-direction: column; gap: 8px; }
+.xv-empty { padding: 16px 8px; text-align: center; color: var(--xv-muted); font-size: 13px; }
+.xv-item { display: flex; align-items: stretch; gap: 6px; }
+.xv-apply { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 12px; border: 1px solid var(--xv-border); border-radius: 10px; background: var(--xv-bg); color: var(--xv-text); font: inherit; text-align: left; cursor: pointer; }
+.xv-apply:hover { border-color: #D4AF37; background: rgba(212,175,55,.08); }
+.xv-apply small { color: var(--xv-muted); font-size: 11.5px; }
+.xv-del { flex: 0 0 40px; border: 1px solid var(--xv-border); border-radius: 10px; background: none; color: #B91C1C; cursor: pointer; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .xv-del { color: #FCA5A5; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .xv-x { background: rgba(255,255,255,.08); }
+.xv-default { width: 100%; height: 42px; border: 1px solid var(--xv-border); border-radius: 12px; background: none; color: var(--xv-text); font: inherit; font-weight: 700; cursor: pointer; }
+@media (min-width: 761px) {
+  .xv-sheet { bottom: auto; top: 50%; transform: translateY(-50%); border-radius: 18px; max-height: 80vh; animation: none; }
+  .xv-grab { display: none; }
+  .xv-head { padding-top: 14px; }
+}
+@media print { .xv-sheet, .xv-dim { display: none !important; } }
+
+/* Resizing a column (computers): ↔ on a header border, and no text
+   selection while dragging — the th's own cursor would hide it. */
+@media (hover:hover) and (pointer:fine){
+  thead.xg-edge th, thead.xg-edge th *, thead.xg-edge th::before, thead.xg-edge th::after { cursor: col-resize !important; }
+}
+body.xg-resizing, body.xg-resizing * { cursor: col-resize !important; user-select: none !important; -webkit-user-select: none !important; }
+
+/* ---- Excel's scrollbars on the grid's box (computers, owner 16/12/2026):
+   a grey track, ▲ ▼ / ◀ ▶ buttons at the ends, a grey thumb; light or
+   dark with the theme. (Chrome / Edge draw them from these rules once
+   scrollbar-width / -color are back to auto; Firefox: its own, grey.) ---- */
+@media (hover: hover) and (pointer: fine) {
+  .lg-xlscroll.lg-xlscroll { scrollbar-width: auto !important; scrollbar-color: auto !important; }
+  @supports not selector(::-webkit-scrollbar) {
+    .lg-xlscroll.lg-xlscroll { scrollbar-color: #C1C1C1 #F1F1F1 !important; }
+    :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll { scrollbar-color: #6B6F76 #33363B !important; }
+  }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar { width: 17px !important; height: 17px !important; background: #F1F1F1 !important; }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-track { background: #F1F1F1 !important; border: 0 !important; border-radius: 0 !important; }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-thumb { background: #C1C1C1 !important; border: 3px solid #F1F1F1 !important; border-radius: 0 !important; min-height: 24px; min-width: 24px; }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-thumb:hover { background: #A8A8A8 !important; }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-thumb:active { background: #787878 !important; }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-corner { background: #F1F1F1; }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button { display: block; width: 17px; height: 17px; background-color: #F1F1F1; background-repeat: no-repeat; background-position: center; background-size: 9px 9px; }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:hover { background-color: #DADADA; }
+  .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:active { background-color: #A8A8A8; }
+.lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:vertical:decrement{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.5 9 7.5H1z' fill='%23606060'/%3E%3C/svg%3E"); }
+.lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:vertical:increment{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5 1 2.5h8z' fill='%23606060'/%3E%3C/svg%3E"); }
+.lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:horizontal:decrement{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 5 7.5 1v8z' fill='%23606060'/%3E%3C/svg%3E"); }
+.lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:horizontal:increment{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.5 5 2.5 9V1z' fill='%23606060'/%3E%3C/svg%3E"); }
+  :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar, :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-track, :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-corner { background: #33363B !important; }
+  :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-thumb { background: #6B6F76 !important; border-color: #33363B !important; }
+  :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-thumb:hover { background: #868A92 !important; }
+  :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-thumb:active { background: #A3A7AE !important; }
+  :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button { background-color: #33363B; }
+  :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:hover { background-color: #45494F; }
+  :is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:active { background-color: #5A5E65; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:vertical:decrement{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.5 9 7.5H1z' fill='%23C9CDD3'/%3E%3C/svg%3E"); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:vertical:increment{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 7.5 1 2.5h8z' fill='%23C9CDD3'/%3E%3C/svg%3E"); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:horizontal:decrement{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2.5 5 7.5 1v8z' fill='%23C9CDD3'/%3E%3C/svg%3E"); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .lg-xlscroll.lg-xlscroll::-webkit-scrollbar-button:single-button:horizontal:increment{ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M7.5 5 2.5 9V1z' fill='%23C9CDD3'/%3E%3C/svg%3E"); }
+}

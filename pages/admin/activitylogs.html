@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>CM_Pro Admin — Activity Logs</title>
+
+<meta name="theme-color" content="#0E1B3C">
+
+<!-- theme flash-prevention -->
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<script src="/CM_Pro_Oracle/config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+
+<!-- auth guard: redirects away if not a logged-in admin -->
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-loader.js"></script>
+
+<!-- app lock (PIN / fingerprint after inactivity or relaunch) — same
+     script every other protected page loads -->
+<script src="/CM_Pro_Oracle/config/session.js"></script>
+
+<!-- ========================= -->
+<!-- STYLES -->
+<!-- ========================= -->
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/base.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/admin.css">
+
+<!-- Chart.js (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" integrity="sha512-Y51n9mtKTVBh3Jbx5pZSJNDDMyY+yGe77DGtBPzRlgsf/YLCh13kSZ3JmfHGzYFCmOndraf0sQgfM654b7dJ3w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+<body data-adm-page="logs">
+
+<div class="adm-page">
+  <div class="adm-shell">
+
+    <!-- ========================= -->
+    <!-- SIDEBAR (auto-rendered by admin-nav.js) -->
+    <!-- ========================= -->
+    <aside class="adm-sidebar">
+      <div class="adm-sidebar-brand" data-i18n="admin.common.brand">CM_Pro Admin</div>
+      <nav id="admSidebar"></nav>
+    </aside>
+
+    <!-- ========================= -->
+    <!-- MAIN -->
+    <!-- ========================= -->
+    <main class="adm-main">
+
+      <!-- ========================= -->
+      <!-- HEADER -->
+      <!-- ========================= -->
+      <div class="adm-header">
+        <div class="adm-title-block">
+          <h1 data-i18n="admin.activitylogs.title">Activity Logs</h1>
+          <p data-i18n="admin.activitylogs.subtitle">Audit trail across the PWA and Excel clients</p>
+        </div>
+        <div class="adm-header-right">
+          <span class="adm-user-chip" id="admUserLabel" data-i18n="admin.common.adminFallback">Admin</span>
+          <div class="adm-topbar-actions" id="admTopbarActions"></div>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- FILTER TOOLBAR -->
+      <!-- ========================= -->
+      <div class="adm-card al-filters">
+        <input type="text" class="adm-search-input al-f-search" id="alKeyword" placeholder="Search username, action, module, message…" data-i18n-placeholder="admin.activitylogs.searchPlaceholder">
+
+        <div class="adm-range-group al-f-range">
+          <button class="adm-range-btn" data-days="1" data-i18n="admin.activitylogs.rangeToday">Today</button>
+          <button class="adm-range-btn" data-days="7" data-i18n="admin.activitylogs.range7Days">7 Days</button>
+          <button class="adm-range-btn" data-days="30" data-i18n="admin.activitylogs.range30Days">30 Days</button>
+          <button class="adm-range-btn adm-active" data-days="0" data-i18n="admin.activitylogs.rangeAll">All</button>
+        </div>
+
+        <label class="al-f-field">
+          <span data-i18n="admin.activitylogs.from">From</span>
+          <input type="date" class="adm-toolbar-select" id="alDateFrom">
+        </label>
+        <label class="al-f-field">
+          <span data-i18n="admin.activitylogs.to">To</span>
+          <input type="date" class="adm-toolbar-select" id="alDateTo">
+        </label>
+        <label class="al-f-field">
+          <span data-i18n="admin.activitylogs.colResult">Result</span>
+          <select class="adm-toolbar-select" id="alResult">
+            <option value="all" data-i18n="admin.activitylogs.allResults">All Results</option>
+            <option value="Success" data-i18n="admin.activitylogs.resultSuccess">Success</option>
+            <option value="Failed" data-i18n="admin.activitylogs.resultFailed">Failed</option>
+          </select>
+        </label>
+        <label class="al-f-field">
+          <span data-i18n="admin.activitylogs.colAction">Action</span>
+          <select class="adm-toolbar-select" id="alAction">
+            <option value="all" data-i18n="admin.activitylogs.allActions">All Actions</option>
+          </select>
+        </label>
+
+        <div class="al-f-buttons">
+          <button type="button" class="adm-btn" id="alBtnReset" data-i18n="admin.activitylogs.reset">Reset</button>
+          <button type="button" class="adm-btn adm-btn-primary" id="alBtnSearch" data-i18n="admin.activitylogs.search">Search</button>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- Failed logins / suspicious IPs live in the Security Center
+           (counted on the server over 24 h, with the threshold set
+           there and a Block action) — this card only points there. -->
+      <!-- ========================= -->
+      <a class="adm-card adm-security-link" href="/CM_Pro_Oracle/pages/admin/security-center.html#sec-logins">
+        <span class="adm-ico adm-ico-shield-check" aria-hidden="true"></span>
+        <span class="adm-security-link-text">
+          <b data-i18n="admin.activitylogs.securityLinkTitle">Failed logins and suspicious IPs</b>
+          <span data-i18n="admin.activitylogs.securityLinkSub">Now in the Security Center — counted on the server over 24 hours, with a Block action.</span>
+        </span>
+        <span class="adm-tool-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <!-- ========================= -->
+      <!-- SUMMARY STRIP -->
+      <!-- ========================= -->
+      <div class="adm-kpi-grid al-kpis">
+        <div class="adm-card">
+          <div class="adm-card-label" data-i18n="admin.activitylogs.kpiLogsLoaded">Logs Loaded</div>
+          <div class="adm-card-value" id="alKpiTotal">0</div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-label"><span class="adm-ico adm-ico-check-circle" aria-hidden="true"></span> <span data-i18n="admin.activitylogs.kpiSuccess">Success</span></div>
+          <div class="adm-card-value" id="alKpiSuccess">0</div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-label"><span class="adm-ico adm-ico-x-circle" aria-hidden="true"></span> <span data-i18n="admin.activitylogs.kpiFailed">Failed</span></div>
+          <div class="adm-card-value" id="alKpiFailed">0</div>
+        </div>
+        <div class="adm-card">
+          <div class="adm-card-label"><span class="adm-ico adm-ico-users" aria-hidden="true"></span> <span data-i18n="admin.activitylogs.kpiUniqueUsers">Unique Users</span></div>
+          <div class="adm-card-value" id="alKpiUsers">0</div>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- CHARTS -->
+      <!-- ========================= -->
+      <details class="al-charts" id="alCharts">
+      <summary class="al-charts-head"><span data-i18n="admin.activitylogs.chartsTitle">Charts</span></summary>
+      <div class="adm-charts-grid">
+        <div class="adm-chart-card">
+          <h2 data-i18n="admin.activitylogs.chartActivityOverTime">Activity Over Time</h2>
+          <div class="adm-chart-wrap"><canvas id="alDailyChart"></canvas></div>
+        </div>
+        <div class="adm-chart-card">
+          <h2 data-i18n="admin.activitylogs.chartResultBreakdown">Result Breakdown</h2>
+          <div class="adm-chart-wrap"><canvas id="alResultChart"></canvas></div>
+        </div>
+      </div>
+
+      <div class="adm-charts-grid">
+        <div class="adm-chart-card">
+          <h2 data-i18n="admin.activitylogs.chartTopActions">Top 10 Actions</h2>
+          <div class="adm-chart-wrap"><canvas id="alActionsChart"></canvas></div>
+        </div>
+        <div class="adm-chart-card">
+          <h2 data-i18n="admin.activitylogs.chartTopUsers">Top 10 Users</h2>
+          <div class="adm-chart-wrap"><canvas id="alUsersChart"></canvas></div>
+        </div>
+      </div>
+      </details>
+
+      <!-- ========================= -->
+      <!-- ACTIONS: Export + Cleanup -->
+      <!-- ========================= -->
+      <!-- ========================= -->
+      <!-- TABLE (a phone shows each log as a compact card) -->
+      <!-- ========================= -->
+      <div class="adm-card adm-users-list-card al-list-card">
+        <div class="al-list-head">
+          <h2><span data-i18n="admin.activitylogs.listTitle">Logs</span> <small id="alListCount"></small></h2>
+          <button type="button" class="adm-btn adm-btn-with-ico" id="alBtnExport"><span class="adm-ico adm-ico-download" aria-hidden="true"></span><span data-i18n="admin.activitylogs.exportCsv">Export CSV</span></button>
+        </div>
+        <div class="adm-users-table-wrap">
+          <table class="adm-table">
+            <thead>
+              <tr>
+                <th data-i18n="admin.activitylogs.colTime">Time</th>
+                <th data-i18n="admin.activitylogs.colUser">User</th>
+                <th data-i18n="admin.activitylogs.colAction">Action</th>
+                <th data-i18n="admin.activitylogs.colModule">Module</th>
+                <th data-i18n="admin.activitylogs.colResult">Result</th>
+                <th data-i18n="admin.activitylogs.colIp">IP</th>
+              </tr>
+            </thead>
+            <tbody id="alTableBody"></tbody>
+          </table>
+          <div class="adm-table-empty" id="alTableEmpty" hidden data-i18n="admin.activitylogs.noLogsFound">No activity logs found.</div>
+        </div>
+      </div>
+
+      <div class="adm-load-more-wrap">
+        <button type="button" class="adm-btn" id="alBtnLoadMore" hidden data-i18n="admin.activitylogs.loadMore">Load More</button>
+      </div>
+
+    </main>
+
+  </div>
+</div>
+
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/admin.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/logout.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-ui.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-nav.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-activitylogs.js"></script>
+
+</body>
+</html>

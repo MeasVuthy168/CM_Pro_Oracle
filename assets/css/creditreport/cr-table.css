@@ -1,0 +1,267 @@
+/* =====================================================
+   Daily Monitoring table — design ក (Actual) / គ (Last Month), see
+   cr-table.js. Uses the page's own --cr-* tokens.
+   ===================================================== */
+.table-card table{ font-variant-numeric:tabular-nums; }
+
+/* Header: navy with gold text and a gold line under it. */
+.table-card thead th,
+.table-card thead th.cr-branch-col,
+.table-card thead th.cr-name-col,
+[data-theme="dark"] .table-card thead th.cr-name-col,
+[data-theme="dark"] .table-card thead th,
+[data-theme="dark"] .table-card thead th.cr-branch-col{
+    background:#1A2747;
+    color:var(--cr-gold-light);
+    border:0;
+    border-bottom:1px solid #2f4670;
+}
+.table-card thead tr.cr-sub-row th,
+.table-card thead tr:last-child th[rowspan]{ border-bottom:2px solid var(--cr-gold-light); }
+.table-card thead th.cr-lm-cur{ background:#4A3C00; color:#FFE680; }
+
+/* Rows: lines between rows only, a light zebra. */
+.table-card td{ border:0; border-bottom:1px solid var(--cr-border); }
+.table-card td.cr-branch-col,
+.table-card td.cr-name-col{ white-space:nowrap; }
+.cr-rank{
+    display:inline-block;
+    min-width:16px;
+    margin-right:4px;
+    color:var(--cr-text-muted);
+    font-weight:600;
+    font-size:10.5px;
+}
+
+/* PAR % pill. */
+.cr-pill{
+    display:inline-block;
+    min-width:54px;
+    text-align:center;
+    padding:2px 7px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:11px;
+}
+.cr-pill-ok{ background:rgba(27,175,122,.14); color:#0A7A35; }
+.cr-pill-warn{ background:rgba(242,181,68,.18); color:#9A6200; }
+.cr-pill-bad{ background:rgba(192,57,43,.13); color:var(--cr-danger); }
+[data-theme="dark"] .cr-pill-ok{ color:#5BD38A; }
+[data-theme="dark"] .cr-pill-warn{ color:#F2B544; }
+
+/* Value bar. */
+.cr-bar{ height:3px; border-radius:2px; background:var(--cr-border); margin-top:4px; overflow:hidden; }
+.cr-bar i{ display:block; height:100%; background:var(--cr-gold); }
+
+/* Total: pinned at the bottom while scrolling, gold line on top. */
+.table-card tbody tr.cr-total-row td{
+    position:sticky;
+    bottom:0;
+    z-index:2;
+    background:var(--cr-total-bg);
+    border-top:2px solid var(--cr-gold-light);
+    border-bottom:0;
+}
+.table-card tbody tr.cr-total-row td.cr-branch-col,
+.table-card tbody tr.cr-total-row td.cr-name-col{ z-index:4; }
+
+/* Last Month (+/-) arrows. */
+.cr-arrow{ font-size:9px; margin-right:1px; }
+
+/* A soft edge on the right while more columns are off-screen. */
+.table-scroll.cr-more-right{
+    -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image:linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+@media (max-width:480px){
+    .table-card td, .table-card th{ padding-left:8px; padding-right:8px; }
+}
+
+/* ---------- Section block border ---------- */
+/* A stronger line where a whole new section starts (Outstanding →
+   Disburse → …), on top of the lighter one every lane/block already
+   gets below — so a section reads as one boxed-off group of columns,
+   in every compare mode. */
+.table-card .cr-sec-start,
+.table-card thead th.cr-sec-start{ border-left:3px solid var(--cr-gold, #D4AF37) !important; }
+
+/* ---------- Plan vs Actual ---------- */
+/* Plan | Actual | % / ± blocks, like Last Month: a line before each
+   block, the Actual block highlighted. */
+.table-card .cr-grp-start,
+.table-card thead th.cr-grp-start{ border-left:2px solid var(--cr-text-muted, #8a93a6); }
+/* Plan: a light tint, muted figures — the actual stays the eye-catcher. */
+.table-card thead th.cr-plan-col{ background:#2B2A14; color:#E8D98A; }
+.table-card td.cr-plan-col,
+.table-card tr:nth-child(even) td.cr-plan-col{ background:rgba(212,175,55,.07); }
+[data-theme="dark"] .table-card td.cr-plan-col,
+[data-theme="dark"] .table-card tr:nth-child(even) td.cr-plan-col{ background:rgba(255,215,0,.05); }
+.table-card td.cr-plan-val{ color:var(--cr-text-muted); }
+.table-card tbody tr.cr-total-row td.cr-plan-col{ background:var(--cr-total-bg); }
+/* % of plan with a progress bar. */
+.cr-ach-bar{ height:3px; border-radius:2px; background:var(--cr-border); margin-top:4px; overflow:hidden; min-width:44px; }
+.cr-ach-bar i{ display:block; height:100%; background:currentColor; }
+.table-card thead th.cr-pv-cur{ background:#4A3C00; color:#FFE680; }
+.table-card td.cr-pv-cur{ background:#FFF3D6; }
+.table-card tr:nth-child(even) td.cr-pv-cur{ background:#FDEBC2; }
+[data-theme="dark"] .table-card td.cr-pv-cur{ background:#2A2610; }
+[data-theme="dark"] .table-card tr:nth-child(even) td.cr-pv-cur{ background:#302B12; }
+.table-card tbody tr.cr-total-row td.cr-pv-cur{ background:var(--cr-total-bg); }
+.table-card thead th.cr-pv-ratio{ background:#1A2747; }
+
+/* ---------- Section name row (above Plan/Actual or Last Month lanes) ---------- */
+.table-card thead tr.cr-thead-section th{ border-bottom:1px solid #2f4670; }
+.table-card thead th.cr-section-head{ font-weight:800; letter-spacing:.02em; text-align:center; }
+
+/* ---------- Title above the table (report · section · comparison · date) ---------- */
+.cr-tbl-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    padding:4px 4px 10px;
+}
+.cr-tbl-head[hidden]{ display:none; }
+.cr-tbl-titles{ min-width:0; }
+.cr-tbl-title{
+    font-size:14px;
+    font-weight:800;
+    color:var(--cr-text);
+    line-height:1.35;
+}
+.cr-tbl-sub{
+    font-size:13px;
+    font-weight:700;
+    color:var(--cr-gold);
+    line-height:1.4;
+}
+[data-theme="dark"] .cr-tbl-sub{ color:var(--cr-gold-light); }
+.cr-tbl-meta{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:4px 8px;
+    margin-top:4px;
+    font-size:11.5px;
+    color:var(--cr-text-muted);
+}
+.cr-tbl-chip{
+    padding:1px 8px;
+    border-radius:999px;
+    border:1px solid var(--cr-border);
+    background:var(--cr-input-bg);
+    color:var(--cr-text);
+    font-weight:700;
+    white-space:nowrap;
+}
+
+/* Screenshot button. */
+.cr-shot-btn{
+    flex:0 0 auto;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 12px;
+    border-radius:10px;
+    border:1px solid var(--cr-gold);
+    background:transparent;
+    color:var(--cr-text);
+    font-family:'KRASAR', sans-serif;
+    font-weight:700;
+    font-size:12px;
+    cursor:pointer;
+}
+.cr-shot-btn[hidden]{ display:none; }
+.cr-shot-btn:active{ transform:scale(.97); }
+.cr-shot-btn:disabled{ opacity:.6; cursor:default; }
+
+/* While a screenshot is drawn: the whole table, laid out flat. */
+.table-card.cr-capturing{ max-width:none !important; overflow:visible !important; }
+.cr-capturing .table-scroll{ max-height:none !important; overflow:visible !important; -webkit-mask-image:none !important; mask-image:none !important; }
+.cr-capturing th, .cr-capturing td{ position:static !important; }
+.cr-capturing thead th::after{ display:none !important; }
+
+
+/* ========================================
+   Excel-style column filters (cr-colfilter.js), like Daily Arrears:
+   a funnel button in each sortable header.
+   ======================================== */
+.cr-colf-btn{
+    display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+    width:20px; height:20px; margin-left:6px; padding:0; border:0; border-radius:5px;
+    background:rgba(255,255,255,.14); cursor:pointer; flex:0 0 auto;
+}
+.cr-colf-btn svg{ width:12px; height:12px; fill:none; stroke:#fff; stroke-width:2.2; stroke-linejoin:round; opacity:.85; }
+.cr-colf-btn.on{ background:#FFD700; }
+.cr-colf-btn.on svg{ fill:#1A2E57; stroke:#1A2E57; opacity:1; }
+th.cr-colf-active{ box-shadow:inset 0 -3px 0 #FFD700; }
+#crTbody tr.cr-colf-hide{ display:none !important; }
+
+.cr-colf-wrap[hidden]{ display:none; }
+.cr-colf-dim{ position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:2000; }
+.cr-colf-sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:2001;
+    max-height:82vh; display:flex; flex-direction:column; gap:8px;
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+    background:var(--cr-card-bg, #fff); color:var(--cr-text, #1a2e57);
+    border-radius:18px 18px 0 0; box-shadow:0 -8px 30px rgba(0,0,0,.25);
+}
+@media (min-width:700px){
+    .cr-colf-sheet{ left:50%; right:auto; bottom:auto; top:50%; transform:translate(-50%,-50%); width:420px; border-radius:16px; max-height:80vh; }
+}
+.cr-colf-head{ display:flex; align-items:center; gap:8px; }
+.cr-colf-title{ flex:1; font-size:16px; }
+.cr-colf-x{ border:0; background:transparent; color:inherit; font-size:18px; cursor:pointer; padding:4px 8px; }
+.cr-colf-sort{ display:flex; gap:8px; }
+.cr-colf-sort[hidden]{ display:none; }
+.cr-colf-sort button,
+.cr-colf-actions button{
+    flex:1; padding:9px 10px; border-radius:10px; font:inherit; font-size:14px; cursor:pointer;
+    border:1px solid var(--cr-border, #d7dce6); background:transparent; color:inherit;
+}
+.cr-colf-search{
+    width:100%; box-sizing:border-box; padding:9px 12px; border-radius:10px; font:inherit; font-size:15px;
+    border:1px solid var(--cr-border, #d7dce6); background:var(--cr-card-bg, #fff); color:inherit;
+}
+.cr-colf-all{ display:flex; align-items:center; gap:10px; font-weight:700; padding:4px 2px; }
+.cr-colf-list{ overflow-y:auto; flex:1; min-height:120px; border-top:1px solid var(--cr-border, #e3e7ef); }
+.cr-colf-item{ display:flex; align-items:center; gap:10px; padding:8px 2px; border-bottom:1px solid var(--cr-border, #eef1f6); }
+.cr-colf-item input, .cr-colf-all input{ width:18px; height:18px; flex:0 0 auto; accent-color:#1A2E57; }
+.cr-colf-v{ flex:1; min-width:0; overflow-wrap:anywhere; }
+.cr-colf-v.blank{ font-style:italic; opacity:.7; }
+.cr-colf-item small{ opacity:.6; font-variant-numeric:tabular-nums; }
+.cr-colf-none, .cr-colf-more{ font-size:13px; opacity:.7; padding:6px 2px; }
+.cr-colf-more:empty{ display:none; }
+.cr-colf-actions{ display:flex; gap:10px; }
+.cr-colf-ok{ background:#1A2E57 !important; color:#FFD700 !important; border-color:#1A2E57 !important; font-weight:700; }
+.cr-colf-actions button:disabled{ opacity:.45; cursor:default; }
+[data-theme="dark"] .cr-colf-ok, [data-theme="darkgray"] .cr-colf-ok{ background:#FFD700 !important; color:#1A2E57 !important; border-color:#FFD700 !important; }
+body.cr-colf-open{ overflow:hidden; }
+
+/* ===== NPL Collect This Period — the loans behind a cell (cr-npl-loans.js) ===== */
+.cr-npl-loans-link{
+    all:unset; cursor:pointer; color:inherit;
+    border-bottom:1px dashed var(--cr-gold-light);
+}
+.cr-npl-loans-link:hover, .cr-npl-loans-link:focus-visible{ color:var(--cr-gold-light); }
+.cr-npl-loans .cr-chart-panel{ max-width:1100px; }
+.cr-npl-loans-bar{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px; }
+.cr-npl-loans-search{
+    flex:1 1 220px; min-width:0; padding:8px 10px; border-radius:10px;
+    border:1px solid var(--cr-border); background:transparent; color:var(--cr-text); font:inherit;
+}
+.cr-npl-loans-excel{
+    padding:8px 14px; border-radius:10px; border:1px solid var(--cr-gold); cursor:pointer;
+    background:transparent; color:var(--cr-gold-light); font:inherit;
+}
+.cr-npl-loans-note{ font-size:13px; color:var(--cr-text-muted); margin-bottom:8px; }
+.cr-npl-loans-wrap{ overflow-x:auto; }
+.cr-npl-loans-table{ width:100%; border-collapse:collapse; font-size:13px; color:var(--cr-text); }
+.cr-npl-loans-table th, .cr-npl-loans-table td{ padding:7px 8px; border-bottom:1px solid var(--cr-border); text-align:left; white-space:nowrap; }
+.cr-npl-loans-table th{ color:var(--cr-gold-light); position:sticky; top:0; background:var(--cr-card-bg); }
+.cr-npl-loans-table .num{ text-align:right; font-variant-numeric:tabular-nums; }
+.cr-npl-loans-table tfoot td{ font-weight:700; color:var(--cr-gold-light); border-top:2px solid var(--cr-gold-light); }
+.cr-npl-src{ display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; }
+.cr-npl-src-overdue{ background:rgba(52,152,219,.15); color:#5dade2; }
+.cr-npl-src-payoff{ background:rgba(39,174,96,.16); color:#2ecc71; }
+.cr-npl-loans-empty{ padding:24px 8px; text-align:center; color:var(--cr-text-muted); }

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+
+<title>Edit Out-of-Area Arrears</title>
+
+<meta
+name="theme-color"
+content="#0e1b3c">
+
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<link
+rel="stylesheet"
+href="../../assets/css/main.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/masterdata.css">
+
+<!-- The editor's own styles (.oa-*, .reason-*) live with Daily Arrears,
+     where the same editor also opens as a modal. -->
+<link
+rel="stylesheet"
+href="../../assets/css/arrears.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/shared/xl-grid.css">
+
+<link
+rel="stylesheet"
+href="../../assets/css/masterdata/outarea.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/global-splash.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/loading.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+
+<body class="oa-area">
+
+<div id="offlineBanner" data-i18n="common.offline">
+No Internet Connection
+</div>
+
+<div id="topbar-container"></div>
+
+<div class="page-container">
+
+<!-- Summary: what's left to move, what's done, data date, reload -->
+<section class="oa-page-hero">
+  <div class="oa-ph-top">
+    <span class="oa-ph-ico"><span class="ui-ico ui-ico-pin" aria-hidden="true"></span></span>
+    <div class="oa-ph-text">
+      <div class="oa-ph-title" data-i18n="masterdata.outArea.heroTitle">LD ក្រៅតំបន់ (NoCoRespone)</div>
+      <div class="oa-ph-sub"><span data-i18n="masterdata.outArea.dataAt">ទិន្នន័យចុងក្រោយ</span> <span id="oaPhUpdated">-</span></div>
+    </div>
+    <button type="button" id="btnOaRefresh" class="oa-ph-refresh" aria-label="Refresh" data-i18n-aria-label="common.refresh"><span class="ui-ico ui-ico-refresh" aria-hidden="true"></span><span class="oa-rb-lbl" data-i18n="arrears.oaRbRefresh">ផ្ទុកឡើងវិញ</span></button>
+  </div>
+  <div class="oa-ph-stats">
+    <div class="oa-ph-stat oa-ph-todo"><b id="oaPhToEdit">-</b><span data-i18n="arrears.oaTabCandidates">ត្រូវកែសម្រួល</span></div>
+    <div class="oa-ph-stat oa-ph-done"><b id="oaPhEdited">-</b><span data-i18n="arrears.oaTabEdited">បានកែសម្រួល</span></div>
+    <div class="oa-ph-stat"><b id="oaPhBranches">-</b><span data-i18n="masterdata.outArea.branches">សាខា</span></div>
+  </div>
+  <a class="md-go-arrears" href="/CM_Pro_Oracle/pages/arrears/index.html">
+    <img src="/CM_Pro_Oracle/assets/icons/menu/daily-arrears.png" alt="" aria-hidden="true">
+    <span data-i18n="dashboard.dailyArrears">ឥណទានយឺតយ៉ាវប្រចាំថ្ងៃ</span>
+    <span class="md-go-chev" aria-hidden="true">›</span>
+  </a>
+</section>
+
+<div id="outAreaCard" class="reason-card noreason-card out-area-card oa-page">
+
+  <!-- Computers: the branches, left of the table (the branch chips move in) -->
+  <aside class="oa-branch-side" id="oaBranchSide" hidden>
+    <div class="oa-branch-side-hd" data-i18n="masterdata.outArea.branches">សាខា</div>
+  </aside>
+
+  <!-- LIST SCREEN -->
+  <div id="outAreaListScreen">
+
+
+    <div class="oa-sticky-tools">
+
+    <!-- To edit (NoCoRespone) / Edited (saved reassignments) -->
+    <!-- Tabs + search: on the ribbon's tab line on computers (outarea-ribbon.js) -->
+    <div class="oa-rb-line">
+    <div class="oa-tabs" role="tablist">
+      <button type="button" class="oa-tab active" id="oaTabCandidates" data-view="candidates" role="tab"><span data-i18n="arrears.oaTabCandidates">ត្រូវកែសម្រួល</span> <span class="oa-tab-count" id="oaTabCandidatesCount"></span></button>
+      <button type="button" class="oa-tab" id="oaTabEdited" data-view="edited" role="tab"><span data-i18n="arrears.oaTabEdited">បានកែសម្រួល</span> <span class="oa-tab-count" id="oaTabEditedCount"></span></button>
+    </div>
+
+    <div class="oa-search">
+      <span class="ui-ico ui-ico-search oa-search-ico" aria-hidden="true"></span>
+      <input type="search" id="outAreaSearch" placeholder="ឈ្មោះ / LD-CIF / សាខា..." data-i18n-placeholder="arrears.outAreaSearchPlaceholder" autocomplete="off" aria-label="ស្វែងរក" data-i18n-aria-label="common.search">
+    </div>
+    </div>
+
+    <!-- Phones: Filters (the branch chips) and, in full screen, back -->
+    <button type="button" class="oa-filter-btn" id="btnOaFilter" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-i18n="arrears.oaFilters">តម្រង</span><span class="oa-filter-badge" id="oaFilterBadge" hidden>1</span></button>
+    <button type="button" class="oa-fs-exit" id="oaFsExit" hidden aria-label="Exit full screen" data-i18n-aria-label="arrears.oaExitFull"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+    <!-- Any LD-CIF typed by hand — also ones not in Daily Arrears yet,
+         or already with an officer (outarea.js) -->
+    <button type="button" class="oa-manual-btn" id="btnOaManual"><span class="ui-ico ui-ico-plus" aria-hidden="true"></span> <span class="oa-pg-lbl" data-i18n="arrears.oaManualBtn">បញ្ចូល CIF / LD-CIF ដោយដៃ</span><span class="oa-rb-lbl" data-i18n="arrears.oaRbManual">បញ្ចូលដោយដៃ</span></button>
+    <div class="oa-manual-panel" id="oaManualPanel" hidden>
+      <label for="oaManualLdCif" data-i18n="arrears.oaManualLabel">CIF / LD / LD-CIF</label>
+      <div class="oa-manual-row">
+        <input type="search" id="oaManualLdCif" placeholder="2492329" data-i18n-placeholder="arrears.oaManualPlaceholder" enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="button" id="btnOaManualNext" data-i18n="arrears.oaManualFind">ស្វែងរក</button>
+      </div>
+      <div class="oa-manual-hint" data-i18n="arrears.oaManualHint">វាយតែ CIF ក៏បាន — បង្ហាញ LD ទាំងអស់របស់អតិថិជន</div>
+      <div class="oa-manual-err" id="oaManualErr" hidden></div>
+      <div class="oa-manual-results" id="oaManualResults" hidden></div>
+    </div>
+
+    <!-- Branch quick filter (counts per branch for the current tab) -->
+    <div class="oa-branch-filter" id="outAreaBranchFilter" role="group"></div>
+
+    </div>
+
+    <div class="reason-subtitle oa-count" id="outAreaListSubtitle">-</div>
+
+    <!-- Edited tab only: clean up saved moves that are no longer needed
+         (e.g. Paid off loans): hold a row to pick it, or pick every Paid off. -->
+    <div class="oa-clean" id="outAreaSelectBar" hidden>
+      <div class="oa-clean-info">
+        <span class="oa-clean-ico"><span class="ui-ico ui-ico-trash" aria-hidden="true"></span></span>
+        <div class="oa-clean-text">
+          <b data-i18n="arrears.oaCleanTitle">សម្អាតកំណត់ត្រា</b>
+          <small data-i18n="arrears.oaCleanHint">លុបការផ្ទេរដែលលែងត្រូវការ ដូចជា LD ដែល Paid off (បានទូទាត់រួច)។</small>
+          <small class="oa-clean-how" data-i18n="arrears.oaPickHow">ចុចសង្កត់លើជួរ ដើម្បីជ្រើស (កុំព្យូទ័រ៖ ជ្រើសជួរ រួចចុចកណ្ដុរស្ដាំ)។</small>
+        </div>
+      </div>
+      <div class="oa-clean-actions" id="outAreaCleanActions">
+        <button type="button" id="btnOutAreaSelectPaidOff" class="oa-chip-btn oa-chip-paid"></button>
+      </div>
+    </div>
+
+    <!-- The loans as a table, like Spot Check / Loan Completed
+         (outarea-editor.js: shared/xl-grid.js + ▾ column filters) -->
+    <div class="oa-table-wrap" id="oaTableWrap" hidden>
+      <table id="crTable" class="oa-table"><thead id="crThead"></thead><tbody id="crTbody"></tbody></table>
+    </div>
+    <div id="outAreaTbody" class="oa-list"></div>
+
+    <!-- Selected-for-delete bar, pinned to the bottom while selecting -->
+    <div id="outAreaBulkBar" class="outarea-bulk-bar" hidden>
+      <span id="outAreaBulkCount">0</span>
+      <button type="button" id="btnOutAreaSelectCancel" class="outarea-bulk-cancel-btn" data-i18n="common.cancel">បោះបង់</button>
+      <button type="button" id="btnOutAreaBulkDelete" class="outarea-bulk-delete-btn"><span class="ui-ico ui-ico-trash" aria-hidden="true"></span> <span data-i18n="arrears.deleteSelectedBtn">លុបដែលបានជ្រើសរើស</span></button>
+      <button type="button" id="btnOutAreaBulkEdit" class="outarea-bulk-edit-btn" hidden>✎</button>
+    </div>
+
+  </div>
+
+  <!-- DETAIL / REASSIGN SCREEN -->
+  <div id="outAreaDetailScreen" style="display:none;">
+
+    <!-- Computers: the panel before a loan is picked (outarea-editor.js oaSplit) -->
+    <div class="oa-detail-ph">
+      <span class="oa-detail-ph-ico"><span class="ui-ico ui-ico-officer" aria-hidden="true"></span></span>
+      <b data-i18n="arrears.oaPickTitle">ជ្រើសរើស LD មួយ</b>
+      <small data-i18n="arrears.oaPickHint">ចុចលើជួរក្នុងតារាង ដើម្បីមើលព័ត៌មាន និងផ្ទេរទៅសាខា / មន្ត្រីថ្មី</small>
+    </div>
+
+    <div class="outarea-sticky-header oa-detail-header">
+      <button type="button" id="btnOutAreaBackTop" class="oa-back-link"><span class="oa-back-arrow" aria-hidden="true">←</span> <span data-i18n="arrears.oaBackToList">បញ្ជី LD</span></button>
+    </div>
+
+    <div class="oa-hero">
+      <div class="oa-hero-name" id="outAreaDetailName">-</div>
+      <div class="oa-hero-sub" id="outAreaDetailSubtitle">-</div>
+    </div>
+
+    <div class="oa-info" id="outAreaInfo"></div>
+
+    <div class="oa-form">
+
+      <div class="reason-group">
+        <label for="outAreaNewBranch" data-i18n="arrears.newBranchLabel">សាខាថ្មី</label>
+        <select id="outAreaNewBranch">
+          <option value="" data-i18n="arrears.selectBranchOption">— ជ្រើសសាខា —</option>
+          <option value="Svay Rieng">Svay Rieng</option>
+          <option value="Romeas Haek">Romeas Haek</option>
+          <option value="Kraol Kou">Kraol Kou</option>
+          <option value="Nhor">Nhor</option>
+          <option value="Rumduol">Rumduol</option>
+          <option value="Svay Chrom">Svay Chrom</option>
+          <option value="Svay Teab">Svay Teab</option>
+        </select>
+      </div>
+
+      <div class="reason-group">
+        <label for="outAreaNewCO" data-i18n="arrears.newOfficerLabel">ភ្នាក់ងារឥណទានថ្មី</label>
+        <select id="outAreaNewCO">
+          <option value="" data-i18n="arrears.selectBranchFirstOption">— ជ្រើសសាខាមុន —</option>
+        </select>
+      </div>
+
+    </div>
+
+    <!-- From -> To preview, shown once a new branch / officer is picked -->
+    <div class="oa-move" id="outAreaMove" hidden></div>
+
+    <div class="reason-meta oa-meta" id="outAreaMeta"></div>
+
+    <div class="oa-readonly-note" data-i18n="arrears.oaReadOnly">មានតែ Admin និង User ប៉ុណ្ណោះដែលអាចកែសម្រួលបាន។</div>
+
+    <div class="reason-actions oa-actions">
+      <button type="button" id="btnOutAreaQPrev" class="oa-q-nav" hidden aria-label="LD មុន" data-i18n-aria-label="arrears.oaQueuePrev">‹</button>
+      <button id="btnOutAreaDelete" type="button" class="outarea-delete-btn" style="display:none;"><span class="ui-ico ui-ico-trash" aria-hidden="true"></span> <span data-i18n="common.delete">លុប</span></button>
+      <button id="btnOutAreaSave" data-i18n="common.save">រក្សាទុក</button>
+      <button type="button" id="btnOutAreaQNext" class="oa-q-nav" hidden aria-label="LD បន្ទាប់" data-i18n-aria-label="arrears.oaQueueNext">›</button>
+    </div>
+
+  </div>
+
+</div>
+
+</div>
+
+<!-- Phones: ⋮ in the top bar (moved there by outarea.js) -->
+<div class="oa-menu-wrap" id="oaMenuWrap">
+  <button type="button" id="btnOaMenu" class="oa-menu-toggle" aria-label="More" data-i18n-aria-label="arrears.oaMore" aria-haspopup="menu">⋮</button>
+  <div class="oa-menu-dropdown" id="oaMenuDropdown" role="menu">
+    <button type="button" id="oaMenuCols"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/></svg></span><span data-i18n="arrears.oaCols">ជួរឈរ</span></button>
+    <button type="button" id="oaMenuClearSort"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4"/><path d="M14 6l6 6M20 6l-6 6"/></svg></span><span data-i18n="ribbon.clearSort">ដកការតម្រៀប</span></button>
+    <button type="button" id="oaMenuFs"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span data-i18n="arrears.oaFull">ពេញអេក្រង់</span></button>
+    <button type="button" id="oaMenuExcel"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l5 5M14 13l-5 5"/></svg></span><span data-i18n="arrears.oaExcel">Excel</span></button>
+    <button type="button" id="oaMenuViews"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13h8M8 16h5"/></svg></span><span data-i18n="grid.views.menu">View ដែលបានរក្សាទុក</span></button>
+    <button type="button" id="oaMenuRefresh"><span class="oa-menu-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></span><span data-i18n="arrears.oaRbRefresh">ផ្ទុកឡើងវិញ</span></button>
+  </div>
+</div>
+<!-- Phones: the counts on the bottom nav, like Daily Arrear (tap To edit /
+     Edited to switch) -->
+<div class="oa-status" id="oaStatus">
+  <button type="button" class="oa-st-item" data-oa-st="candidates"><span data-i18n="arrears.oaTabCandidates">ត្រូវកែសម្រួល</span> <b id="oaStTodo">-</b></button>
+  <button type="button" class="oa-st-item" data-oa-st="edited"><span data-i18n="arrears.oaTabEdited">បានកែសម្រួល</span> <b id="oaStDone">-</b></button>
+  <span class="oa-st-item oa-st-plain"><span data-i18n="masterdata.outArea.branches">សាខា</span> <b id="oaStBranches">-</b></span>
+  <span class="oa-st-item oa-st-plain oa-st-date"><span data-i18n="masterdata.outArea.dataAt">ទិន្នន័យចុងក្រោយ</span> <b id="oaStUpdated">-</b></span>
+</div>
+<!-- Computers (outarea-ribbon.js): the toolbar above the page; the tabs +
+     search, Paid off, Refresh, Excel and Manual are moved into it -->
+<div class="oa-pcbar" id="oaPcBar" hidden>
+  <div class="oa-pcbar-left" id="oaPcLeft"></div>
+  <div class="oa-pcbar-right" id="oaPcRight">
+    <button type="button" class="oa-pc-more" id="oaMoreBtn" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span data-i18n="masterdata.plan.pc.more">ច្រើនទៀត</span></button>
+  </div>
+</div>
+<!-- the More menu; Excel lives here until it moves to the toolbar -->
+<div class="oa-pcmenu" id="oaPcMenu" role="menu" hidden>
+  <button type="button" id="oaRbExcel" class="oa-pc-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#22A55B" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 9l6 6M15 9l-6 6"/></svg><span data-i18n="arrears.oaExcel">Excel</span></button>
+  <button type="button" role="menuitem" id="oaRbCols"><span data-i18n="arrears.oaCols">Columns</span></button>
+  <button type="button" role="menuitem" id="oaRbViews"><span data-i18n="grid.views.menu">Saved views</span></button>
+  <hr>
+  <button type="button" role="menuitem" id="oaRbFind" hidden><span data-i18n="ribbon.find">Find</span></button>
+  <button type="button" role="menuitem" id="oaRbClearFilters"><span data-i18n="ribbon.clearFilters">Clear filters</span></button>
+  <button type="button" role="menuitem" id="oaRbClearSort"><span data-i18n="ribbon.clearSort">Clear sort</span></button>
+  <hr>
+  <button type="button" role="menuitemcheckbox" id="oaRbHeadings" aria-pressed="false" aria-checked="false"><span data-i18n="grid.headings">Headings</span><span class="oa-pcmenu-tick" aria-hidden="true">✓</span></button>
+  <button type="button" role="menuitem" id="oaRbResetWidths"><span data-i18n="grid.resetWidths">Reset widths</span></button>
+  <button type="button" role="menuitem" id="oaRbFreeze"><span data-i18n="grid.freezeShort">Freeze Panes</span></button>
+  <button type="button" role="menuitem" id="oaRbUnfreeze" hidden><span data-i18n="grid.unfreezeShort">Unfreeze Panes</span></button>
+</div>
+<div id="bottomnav-container"></div>
+
+<script src="../../config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+<script src="../../config/auth.js"></script>
+<script src="../../config/session.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/topbar.js"></script>
+<script src="/CM_Pro_Oracle/shared/theme.js"></script>
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/features.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/masterdata.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/grid.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/ribbon.js"></script>
+<script src="/CM_Pro_Oracle/shared/loading.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/global-splash.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/notification-badge.js"></script>
+
+<script src="../../assets/js/creditreport/cr-colfilter.js"></script>
+<script src="/CM_Pro_Oracle/shared/xl-grid.js"></script>
+<script src="../../assets/js/outarea-editor.js"></script>
+<script src="../../assets/js/masterdata/outarea.js"></script>
+<!-- Computers: one-line toolbar + More menu (outarea-ribbon.js), no ribbon (owner 19/12/2026) -->
+<script src="/CM_Pro_Oracle/shared/xl-views.js"></script>
+<script src="../../assets/js/outarea-ribbon.js"></script>
+
+</body>
+
+</html>

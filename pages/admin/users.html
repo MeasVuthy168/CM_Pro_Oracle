@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>CM_Pro Admin — User Management</title>
+
+<meta name="theme-color" content="#0E1B3C">
+
+<!-- theme flash-prevention -->
+<script>
+  document.documentElement.setAttribute(
+    "data-theme",
+    (function(){var t=localStorage.getItem("cm_theme")||"auto";return t==="auto"?(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t;})()
+  );
+</script>
+
+<script src="/CM_Pro_Oracle/config/api.js"></script>
+<script src="/CM_Pro_Oracle/shared/touch-polish.js"></script>
+
+<!-- auth guard: redirects away if not a logged-in admin -->
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-loader.js"></script>
+
+<!-- app lock (PIN / fingerprint after inactivity or relaunch) — same
+     script every other protected page loads -->
+<script src="/CM_Pro_Oracle/config/session.js"></script>
+
+<!-- ========================= -->
+<!-- STYLES -->
+<!-- ========================= -->
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/base.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/admin.css">
+<link rel="stylesheet" href="/CM_Pro_Oracle/assets/css/toast.css">
+
+<!-- Hold the first paint until the whole page is parsed (its scripts,
+     translations and header), so a page transition slides in a finished
+     page instead of one still filling itself in. No element has this id:
+     the hold simply ends when parsing does. -->
+<link rel="expect" href="#cm-pt-parsed" blocking="render">
+<link rel="preload" href="/CM_Pro_Oracle/assets/fonts/Krasar-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script src="/CM_Pro_Oracle/shared/page-transition.js"></script>
+<script src="/CM_Pro_Oracle/shared/sw-register.js"></script>
+</head>
+<body data-adm-page="users">
+
+<div class="adm-page">
+  <div class="adm-shell">
+
+    <!-- ========================= -->
+    <!-- SIDEBAR (auto-rendered by admin-nav.js) -->
+    <!-- ========================= -->
+    <aside class="adm-sidebar">
+      <div class="adm-sidebar-brand" data-i18n="admin.common.brand">CM_Pro Admin</div>
+      <nav id="admSidebar"></nav>
+    </aside>
+
+    <!-- ========================= -->
+    <!-- MAIN -->
+    <!-- ========================= -->
+    <main class="adm-main">
+
+      <!-- ========================= -->
+      <!-- HEADER -->
+      <!-- ========================= -->
+      <div class="adm-header">
+        <div class="adm-title-block">
+          <h1 data-i18n="admin.users.title">User Management</h1>
+          <p data-i18n="admin.users.subtitle">Add, edit, and manage CM_Pro accounts</p>
+        </div>
+        <div class="adm-header-right">
+          <span class="adm-user-chip" id="admUserLabel" data-i18n="admin.common.adminFallback">Admin</span>
+          <div class="adm-topbar-actions" id="admTopbarActions"></div>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- SUMMARY — tap a tile to filter by it -->
+      <!-- ========================= -->
+      <div class="um-stats" id="umStats"></div>
+
+      <!-- ========================= -->
+      <!-- TOOLBAR: search · role chips · status · sort -->
+      <!-- ========================= -->
+      <div class="adm-card um-toolbar">
+        <div class="um-search">
+          <span class="ui-ico ui-ico-search" aria-hidden="true"></span>
+          <input type="search" id="ufSearch" placeholder="Search username, full name, or phone…" data-i18n-placeholder="admin.users.searchPlaceholder" autocomplete="off">
+          <button type="button" class="um-search-clear" id="umSearchClear" hidden aria-label="Clear"><span class="ui-ico ui-ico-close" aria-hidden="true"></span></button>
+        </div>
+        <div class="um-chips" id="umRoleChips" role="radiogroup"></div>
+        <div class="um-toolbar-row">
+          <div class="um-seg" id="umStatusSeg" role="radiogroup">
+            <button type="button" data-status="all" class="on" data-i18n="admin.users.allStatus">All Status</button>
+            <button type="button" data-status="active" data-i18n="admin.users.statusActive">Active</button>
+            <button type="button" data-status="inactive" data-i18n="admin.users.statusInactive">Inactive</button>
+          </div>
+          <select class="adm-toolbar-select um-sort" id="umSort" aria-label="Sort">
+            <option value="name" data-i18n="admin.users.sortName">Name A–Z</option>
+            <option value="role" data-i18n="admin.users.sortRole">Role</option>
+            <option value="branch" data-i18n="admin.users.sortBranch">Branch</option>
+            <option value="login" data-i18n="admin.users.sortLogin">Last login</option>
+          </select>
+        </div>
+        <div class="um-toolbar-foot">
+          <span class="um-count" id="umCount"></span>
+          <button type="button" class="um-link" id="umBtnRoles">
+            <span class="adm-ico adm-ico-key" aria-hidden="true"></span>
+            <span data-i18n="admin.users.rolesGuide">What each role can do</span>
+          </button>
+          <button type="button" class="adm-btn adm-btn-primary" id="ufBtnAddUser" data-i18n="admin.users.addUser">+ Add User</button>
+        </div>
+      </div>
+
+      <!-- ========================= -->
+      <!-- LIST (cards; a grid on wide screens) -->
+      <!-- ========================= -->
+      <div class="um-list" id="umList"></div>
+      <div class="adm-card um-empty" id="admUsersTableEmpty" hidden>
+        <span class="adm-ico adm-ico-users" aria-hidden="true"></span>
+        <b data-i18n="admin.users.noUsersFound">No users found.</b>
+        <button type="button" class="adm-btn" id="ufBtnShowAll" data-i18n="admin.users.showAll">Show All</button>
+      </div>
+
+    </main>
+
+  </div>
+</div>
+
+<!-- Add/Edit User form template — cloned into a modal by admin-users.js -->
+<template id="ufFormTemplate">
+  <form id="ufForm">
+    <div class="adm-form-grid">
+      <label class="adm-field">
+        <span data-i18n="admin.users.fieldUsername">Username</span>
+        <input type="text" id="ufUsername" autocomplete="off">
+      </label>
+
+      <label class="adm-field">
+        <span data-i18n="admin.users.fieldFullName">Full Name</span>
+        <input type="text" id="ufFullName" autocomplete="off">
+      </label>
+
+      <label class="adm-field">
+        <span data-i18n="admin.users.fieldRole">Role</span>
+        <select id="ufRole">
+          <option value="admin" data-i18n="admin.users.roleAdmin">Admin</option>
+          <option value="user" data-i18n="admin.users.roleUser">User</option>
+          <option value="viewer_staff" data-i18n="admin.users.roleViewerStaff">Viewer_Staff</option>
+          <option value="viewer_manager_a" data-i18n="admin.users.roleViewerManagerA">Viewer_Manager_A</option>
+          <option value="viewer_manager_b" data-i18n="admin.users.roleViewerManagerB">Viewer_Manager_B</option>
+          <option value="viewer_manager_c" data-i18n="admin.users.roleViewerManagerC">Viewer_Manager_C</option>
+        </select>
+      </label>
+
+      <div class="um-role-desc" id="ufRoleDesc"></div>
+
+      <label class="adm-field" id="ufBranchField" hidden>
+        <span><span data-i18n="admin.users.fieldBranch">Branch</span> <em class="um-optional" id="ufBranchOptional" hidden data-i18n="admin.users.optional">(optional)</em></span>
+        <select id="ufBranch">
+          <option value="" data-i18n="admin.users.selectBranch">— Select Branch —</option>
+          <option value="All Branch" data-i18n="admin.users.branchAll">All Branch</option>
+          <option value="Svay Rieng">Svay Rieng</option>
+          <option value="Romeas Haek">Romeas Haek</option>
+          <option value="Kraol Kou">Kraol Kou</option>
+          <option value="Nhor">Nhor</option>
+          <option value="Svay Teab">Svay Teab</option>
+          <option value="Rumduol">Rumduol</option>
+          <option value="Svay Chrom">Svay Chrom</option>
+        </select>
+        <small class="um-field-hint" id="ufBranchHint"></small>
+      </label>
+
+      <!-- Branch managers: every officer of the branch, or FSRO only -->
+      <label class="adm-field" id="ufScopeField" hidden>
+        <span data-i18n="admin.users.fieldStaffScope">Staff scope</span>
+        <select id="ufStaffScope">
+          <option value="all" data-i18n="admin.users.scopeAll">All staff (CO + FSRO)</option>
+          <option value="fsro" data-i18n="admin.users.scopeFsro">FSRO only</option>
+        </select>
+        <small class="um-field-hint" id="ufScopeHint"></small>
+      </label>
+
+      <label class="adm-field">
+        <span data-i18n="admin.users.fieldStatus">Status</span>
+        <select id="ufStatus">
+          <option value="active" data-i18n="admin.users.statusActive">Active</option>
+          <option value="inactive" data-i18n="admin.users.statusInactive">Inactive</option>
+        </select>
+      </label>
+
+      <label class="adm-field">
+        <span data-i18n="admin.users.fieldPhone">Phone</span>
+        <input type="text" id="ufPhone" autocomplete="off">
+        <small class="um-field-hint" id="ufStaffHint"></small>
+      </label>
+    </div>
+
+    <div class="adm-photo-row">
+      <div class="adm-photo-preview" id="ufPhotoPreview">
+        <span id="ufPhotoPlaceholder" data-i18n="admin.users.noPhoto">No Photo</span>
+        <img id="ufPhotoImg" alt="User photo" hidden>
+      </div>
+      <div class="adm-photo-actions">
+        <button type="button" class="adm-btn" id="ufBtnSelectPhoto" data-i18n="admin.users.selectPhoto">Select Photo…</button>
+        <button type="button" class="adm-btn" id="ufBtnRemovePhoto" data-i18n="admin.users.removePhoto">Remove Photo</button>
+        <input type="file" id="ufPhotoInput" accept="image/*" hidden>
+      </div>
+    </div>
+
+    <div class="adm-modal-footer" id="ufFormFooter">
+      <!-- buttons injected by admin-users.js depending on add/edit mode -->
+    </div>
+  </form>
+</template>
+
+<script src="/CM_Pro_Oracle/shared/language.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/common.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/core.js"></script>
+<script src="/CM_Pro_Oracle/shared/i18n/admin.js"></script>
+
+<script src="/CM_Pro_Oracle/shared/logout.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/toast.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-ui.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-nav.js"></script>
+<script src="/CM_Pro_Oracle/assets/js/admin/admin-users.js"></script>
+
+</body>
+</html>

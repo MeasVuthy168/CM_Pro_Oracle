@@ -1,0 +1,62 @@
+{
+  "name": "CM_Pro Credit Monitoring",
+  "short_name": "CM_Pro",
+
+  "description": "SVG Credit Monitoring System",
+
+  "start_url": "/CM_Pro_Oracle/login.html",
+
+  "scope": "/CM_Pro_Oracle/",
+
+  "display": "standalone",
+
+  "orientation": "portrait",
+
+  "background_color": "#0e1b3c",
+
+  "theme_color": "#0e1b3c",
+
+  "lang": "en",
+
+  "dir": "ltr",
+
+  "prefer_related_applications": false,
+
+  "categories": [
+    "business",
+    "finance",
+    "productivity"
+  ],
+
+  "icons": [
+
+    {
+      "src": "/CM_Pro_Oracle/assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+
+    {
+      "src": "/CM_Pro_Oracle/assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+
+    {
+      "src": "/CM_Pro_Oracle/assets/images/icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+
+    {
+      "src": "/CM_Pro_Oracle/assets/images/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+
+  ],
+
+  "gcm_sender_id": "103953800507"
+}

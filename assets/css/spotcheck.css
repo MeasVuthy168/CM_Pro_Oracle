@@ -1,0 +1,1780 @@
+/* ===========================================================
+   Spot Check page styles
+   Light page + white cards throughout, navy text, gold accents
+   as borders/buttons/badges only (not full backgrounds).
+   =========================================================== */
+
+:root {
+  --sc-navy-dark: #0E1B3C;
+  --sc-navy: #1A2E57;
+  --sc-gold: #D4AF37;
+  --sc-gold-light: #FFD700;
+  --sc-bg: #F5F7FA;
+  --sc-card-bg: #FFFFFF;
+  --sc-border: #E2E6ED;
+  --sc-text: #1C2333;
+  --sc-text-muted: #6B7280;
+  --sc-badge-text: #8A6D1D;
+  --sc-danger: #C0392B;
+  --sc-radius: 16px;
+  --sc-font: 'Krasar', 'Khmer OS Content', sans-serif;
+}
+
+[data-theme="dark"] {
+  --sc-bg: #0B1220;
+  --sc-card-bg: #131C2E;
+  --sc-border: #223055;
+  --sc-text: #EAF0FF;
+  --sc-text-muted: #8FA0C7;
+  --sc-badge-text: #FFD700;
+  --sc-danger: #FF6B6B;
+}
+
+/* GOLD THEME — its own warm page/card background, not just a
+   border/accent swap. */
+[data-theme="gold"] {
+  --sc-bg: #FFF8E7;
+  --sc-card-bg: #FFFDF6;
+  --sc-navy: #8A5A00;
+  --sc-navy-dark: #6B4500;
+  --sc-border: #C9971F;
+  --sc-badge-text: #6B4500;
+}
+
+/* DARK GRAY THEME — flat neutral dark, a subtle neutral border, not the loud accent-colored outline other themes use. */
+[data-theme="darkgray"] {
+  --sc-bg: #2B2E33;
+  --sc-card-bg: #363A41;
+  --sc-border: #474C55;
+  --sc-text: #F0F1F3;
+  --sc-text-muted: #A9AEB6;
+  --sc-navy: #D8DAE0;
+  --sc-navy-dark: #D8DAE0;
+  --sc-badge-text: #D8DAE0;
+  --sc-danger: #FF6B6B;
+}
+
+[data-theme="dark"] .sc-header-text h1,
+[data-theme="dark"] .sc-card-cif,
+[data-theme="dark"] .sc-summary-value,
+[data-theme="dark"] .sc-section legend,
+[data-theme="dark"] .sc-confirm h3 {
+  color: var(--sc-gold-light);
+}
+
+[data-theme="dark"] .sc-card-name,
+[data-theme="dark"] .sc-field input,
+[data-theme="dark"] .sc-field select,
+[data-theme="dark"] .sc-field textarea,
+[data-theme="dark"] .sc-search input,
+[data-theme="dark"] .sc-select-filter {
+  background: #16223F;
+  color: #EAF0FF;
+}
+
+[data-theme="dark"] .sc-panel {
+  background: #16223F;
+}
+
+.sc-main {
+  font-family: var(--sc-font);
+  color: var(--sc-text);
+  background: var(--sc-bg);
+  padding: 16px 16px 96px;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* ---------- Header ---------- */
+.sc-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.sc-header-text h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--sc-navy-dark);
+  margin: 0 0 2px;
+  line-height: 1.3;
+}
+
+.sc-header-sub {
+  font-size: 12px;
+  color: var(--sc-text-muted);
+  margin: 0;
+}
+
+/* ---------- Buttons ---------- */
+.sc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-family: var(--sc-font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+.sc-btn:active { transform: scale(0.97); }
+
+.sc-btn-gold {
+  background: linear-gradient(180deg, var(--sc-gold-light), var(--sc-gold));
+  color: var(--sc-navy-dark);
+}
+.sc-btn-gold:hover { filter: brightness(1.05); }
+
+.sc-btn-navy {
+  background: var(--sc-navy);
+  color: #fff;
+}
+.sc-btn-navy:hover { filter: brightness(1.1); }
+[data-theme="darkgray"] .sc-btn-navy { color: #1C2333; }
+[data-theme="darkgray"] .sc-btn-gold { color: #1C2333; }
+
+.sc-btn-outline {
+  background: transparent;
+  color: var(--sc-navy);
+  border: 1.5px solid var(--sc-navy);
+}
+.sc-btn-outline:hover { background: rgba(26, 46, 87, 0.06); }
+
+.sc-btn-danger {
+  background: var(--sc-danger);
+  color: #fff;
+}
+
+.sc-icon { font-size: 16px; line-height: 1; }
+
+.sc-icon-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--sc-text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+/* ---------- Summary strip ---------- */
+.sc-summary {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.sc-summary-item {
+  flex: 1;
+  background: var(--sc-card-bg);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  border-top: 3px solid var(--sc-gold);
+}
+
+.sc-summary-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--sc-navy-dark);
+}
+
+.sc-summary-label {
+  font-size: 12px;
+  color: var(--sc-text-muted);
+}
+
+/* ---------- Toolbar ---------- */
+.sc-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sc-search {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sc-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--sc-text-muted);
+  font-size: 15px;
+}
+
+.sc-search input {
+  width: 100%;
+  padding: 10px 12px 10px 34px;
+  border: 1px solid var(--sc-border);
+  border-radius: 10px;
+  font-family: var(--sc-font);
+  font-size: 14px;
+  box-sizing: border-box;
+  background: var(--sc-card-bg);
+  color: var(--sc-text);
+}
+.sc-search input:focus {
+  outline: none;
+  border-color: var(--sc-navy);
+  box-shadow: 0 0 0 3px rgba(26, 46, 87, 0.12);
+}
+
+.sc-search input {
+  padding-right: 34px; /* room for the clear button */
+}
+
+.sc-search-clear {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sc-text-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sc-search-clear:active { transform: translateY(-50%) scale(0.9); }
+
+.sc-select-filter {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  border: 1px solid var(--sc-border);
+  border-radius: 10px;
+  padding: 0 10px;
+  font-family: var(--sc-font);
+  font-size: 13px;
+  background: var(--sc-card-bg);
+  color: var(--sc-text);
+}
+
+/* ---------- Filter rows (month/branch, officer/product, sort) ---------- */
+.sc-filter-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sc-filter-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.sc-view-toggle {
+  display: flex;
+  gap: 6px;
+}
+
+.sc-view-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--sc-border);
+  background: transparent;
+  color: var(--sc-text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sc-view-btn:active { transform: scale(0.95); }
+.sc-view-btn.active {
+  background: linear-gradient(180deg, var(--sc-gold-light), var(--sc-gold));
+  border-color: transparent;
+  color: var(--sc-navy-dark);
+}
+
+.sc-btn-clear-filter {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--sc-border);
+  background: transparent;
+  color: var(--sc-text-muted);
+  font-family: var(--sc-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sc-btn-clear-filter:active { transform: scale(0.97); }
+
+.sc-result-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sc-text-muted);
+  white-space: nowrap;
+}
+
+/* ---------- List view (table) ---------- */
+.sc-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  background: var(--sc-card-bg);
+}
+
+.sc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-family: var(--sc-font);
+}
+
+.sc-table th,
+.sc-table td {
+  padding: 10px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.sc-table thead th {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sc-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  background: var(--sc-bg);
+  position: sticky;
+  top: 0;
+}
+
+.sc-table tbody td { color: var(--sc-text); }
+.sc-table tbody tr:last-child td { border-bottom: none; }
+.sc-table tbody tr { cursor: pointer; }
+.sc-table tbody tr:hover { background: rgba(14, 27, 60, 0.04); }
+
+.sc-table-actions {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+.sc-table-actions .sc-action-btn span { display: none; } /* icon-only in the dense table row */
+
+/* ---------- "..." topbar menu (Export Excel) ---------- */
+.sc-menu-wrap { position: relative; }
+
+.sc-menu-toggle {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  line-height: 1;
+}
+.sc-menu-toggle:active { transform: scale(0.95); }
+
+.sc-menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 48px;
+  right: 0;
+  background: var(--sc-card-bg);
+  border: 1px solid var(--sc-border);
+  border-radius: 12px;
+  padding: 6px;
+  min-width: 170px;
+  width: max-content;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  z-index: 200;
+  flex-direction: column;
+  gap: 4px;
+}
+.sc-menu-dropdown.show { display: flex; }
+
+.sc-menu-dropdown button {
+  height: 38px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--sc-text);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--sc-font);
+  text-align: left;
+  padding: 0 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sc-menu-dropdown button:active,
+.sc-menu-dropdown button:hover { background: rgba(212, 175, 55, 0.2); }
+
+.sc-menu-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  object-fit: contain;
+}
+
+/* Icon PNGs are solid black-on-transparent — brightness(0) flattens
+   them to pure black, then invert(1) flips that to pure white, so
+   they stay legible on the dark dropdown background (same treatment
+   as .setting-icon on the Settings page). */
+[data-theme="dark"] .sc-menu-icon {
+  filter: brightness(0) invert(1);
+}
+
+/* ---------- List ---------- */
+.sc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sc-card {
+  background: var(--sc-card-bg);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  padding: 14px;
+  cursor: pointer;
+  position: relative;
+  transition: box-shadow 0.15s ease;
+}
+.sc-card:hover { box-shadow: 0 2px 10px rgba(14, 27, 60, 0.08); }
+
+.sc-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sc-card-id {
+  min-width: 0;
+}
+
+.sc-card-cif {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--sc-navy-dark);
+}
+
+.sc-card-name {
+  font-size: 13px;
+  color: var(--sc-text);
+  margin-top: 2px;
+}
+
+.sc-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--sc-text-muted);
+}
+
+.sc-badge {
+  display: block;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(212, 175, 55, 0.15);
+  color: var(--sc-badge-text);
+  white-space: normal;
+  word-break: break-word;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+.sc-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: none;
+}
+
+.sc-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--sc-navy);
+  background: var(--sc-navy);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  cursor: pointer;
+  color: #fff;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-family: var(--sc-font);
+}
+[data-theme="darkgray"] .sc-action-btn { color: #1C2333; }
+
+.sc-action-btn img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  flex: none;
+}
+
+.sc-action-btn:hover { border-color: var(--sc-gold); filter: brightness(1.15); }
+.sc-action-btn:disabled { opacity: 0.6; cursor: default; }
+.sc-delete-btn { background: var(--sc-danger); border-color: var(--sc-danger); }
+.sc-delete-btn:hover { filter: brightness(1.1); }
+
+/* ---------- Empty states ---------- */
+.sc-empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: var(--sc-text-muted);
+}
+.sc-empty p { margin: 0 0 12px; font-size: 14px; }
+
+/* ---------- Overlay / slide-over panel ---------- */
+.sc-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 40, 0.45);
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Must win over the display:flex above — otherwise [hidden] is
+   silently ignored and the overlay shows on page load. */
+.sc-overlay[hidden] {
+  display: none !important;
+}
+
+.sc-overlay-center {
+  align-items: center;
+  justify-content: center;
+}
+
+.sc-panel {
+  background: var(--sc-bg);
+  width: 100%;
+  max-width: 480px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: sc-slide-in 0.22s ease;
+}
+
+@keyframes sc-slide-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-panel { animation: none; }
+}
+
+.sc-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: var(--sc-navy-dark);
+  color: #fff;
+}
+.sc-panel-header h2 { font-size: 16px; margin: 0; }
+.sc-panel-header .sc-icon-btn { color: #fff; }
+[data-theme="darkgray"] .sc-panel-header,
+[data-theme="darkgray"] .sc-panel-header .sc-icon-btn { color: #1C2333; }
+
+.sc-tabs {
+  display: flex;
+  background: var(--sc-card-bg);
+  border-bottom: 1px solid var(--sc-border);
+}
+
+.sc-tab-btn {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 12px 8px;
+  font-family: var(--sc-font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sc-text-muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+}
+
+.sc-tab-btn.active {
+  color: var(--sc-navy-dark);
+  border-bottom-color: var(--sc-gold);
+}
+
+.sc-hint {
+  font-weight: 400;
+  color: var(--sc-text-muted);
+  font-size: 11px;
+}
+
+.sc-cif-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--sc-text-muted);
+}
+
+.sc-cif-status.loading { color: var(--sc-navy); }
+.sc-cif-status.found { color: #1E7A34; }
+.sc-cif-status.notfound,
+.sc-cif-status.error { color: var(--sc-danger); }
+
+.sc-cif-spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(26, 46, 87, 0.2);
+  border-top-color: var(--sc-navy);
+  border-radius: 50%;
+  animation: sc-spin 0.7s linear infinite;
+  flex: none;
+}
+
+@keyframes sc-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-cif-spinner { animation: none; }
+}
+
+
+
+.sc-form {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sc-section {
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  padding: 12px 14px 4px;
+  margin: 0 0 14px;
+  background: var(--sc-card-bg);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.sc-section.sc-highlight {
+  border-color: var(--sc-gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35);
+  animation: sc-highlight-pulse 1.1s ease-in-out 2;
+}
+
+@keyframes sc-highlight-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(212, 175, 55, 0.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-section.sc-highlight { animation: none; }
+}
+
+.sc-section legend {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sc-navy);
+  padding: 0 6px;
+}
+
+.sc-field {
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.sc-field-row {
+  display: flex;
+  gap: 10px;
+}
+.sc-field-row .sc-field { flex: 1; }
+.sc-field-sm { flex: 0 0 90px !important; }
+
+.sc-field label {
+  display: block;
+  font-size: 12px;
+  color: var(--sc-text-muted);
+  margin-bottom: 4px;
+}
+
+.req { color: var(--sc-danger); }
+
+.sc-field input,
+.sc-field select,
+.sc-field textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--sc-border);
+  border-radius: 10px;
+  font-family: var(--sc-font);
+  font-size: 14px;
+  box-sizing: border-box;
+  background: #fff;
+  color: var(--sc-text);
+}
+
+.sc-field input:focus,
+.sc-field select:focus,
+.sc-field textarea:focus {
+  outline: none;
+  border-color: var(--sc-navy);
+  box-shadow: 0 0 0 3px rgba(26, 46, 87, 0.12);
+}
+
+.sc-field input.sc-field-error,
+.sc-field select.sc-field-error {
+  border-color: var(--sc-danger);
+  background: #FDF2F1;
+}
+
+/* Fields sourced from OS/nbcos data (CIF while editing, Disbursement
+   Date, Maturity Date) — visibly locked so it's clear they can't be
+   typed into, not just unresponsive. */
+.sc-field input[readonly],
+.sc-field input[disabled],
+.sc-field select[disabled] {
+  background: var(--sc-bg);
+  color: var(--sc-text-muted);
+  cursor: not-allowed;
+  opacity: 1; /* override the browser's default dimmed look for disabled inputs */
+}
+
+.sc-suggest-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--sc-card-bg, #fff);
+  color: var(--sc-text);
+  border: 1px solid var(--sc-border);
+  border-radius: 10px;
+  margin: 2px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 160px;
+  overflow-y: auto;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+.sc-suggest-list li {
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.sc-suggest-list li:hover { background: var(--sc-bg); }
+/* A written conclusion can be long: wrap it instead of cutting it off. */
+#lstConclusionOtherSuggest li { white-space: normal; line-height: 1.5; border-bottom: 1px solid var(--sc-border); }
+#lstConclusionOtherSuggest li:last-child { border-bottom: 0; }
+
+.sc-form-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--sc-text-muted);
+  padding: 4px 2px 20px;
+}
+
+.sc-panel-footer {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--sc-border);
+  background: var(--sc-card-bg);
+}
+.sc-panel-footer .sc-btn { flex: 1; justify-content: center; }
+
+/* ---------- Delete confirm ---------- */
+.sc-confirm {
+  background: var(--sc-card-bg);
+  border-radius: var(--sc-radius);
+  padding: 20px;
+  width: 90%;
+  max-width: 340px;
+  text-align: center;
+}
+.sc-confirm h3 { margin: 0 0 8px; color: var(--sc-navy-dark); font-size: 16px; }
+.sc-confirm p { margin: 4px 0; font-size: 13px; color: var(--sc-text); }
+.sc-confirm-warn { color: var(--sc-danger); font-size: 12px; }
+.sc-confirm-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+.sc-confirm-actions .sc-btn { flex: 1; justify-content: center; }
+
+/* List view (table) always spans full width, card grid never applies to it */
+.sc-list.sc-list-table { display: block; }
+
+/* ---------- Responsive: desktop ---------- */
+@media (min-width: 768px) {
+  .sc-main { padding: 24px 32px 48px; }
+  .sc-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .sc-list.sc-list-table { display: block; }
+}
+
+/* ===========================================================
+   UX refresh — compact header, tappable summary tiles, folded
+   filters, richer cards (chips, coloured status / conclusion,
+   compact footer actions), tab progress badges, dark fixes.
+   =========================================================== */
+.sc-header { align-items: center; margin-bottom: 12px; }
+.sc-header-text { min-width: 0; }
+.sc-header-text h1 { font-size: 15px; }
+@media (max-width: 480px) {
+  .sc-header-sub { display: none; }
+}
+.sc-header .sc-btn { flex: none; }
+.sc-header .sc-btn .ui-ico { font-size: 15px; }
+
+/* summary tiles */
+.sc-summary { gap: 8px; margin-bottom: 12px; }
+.sc-summary-item {
+  font-family: var(--sc-font);
+  text-align: left;
+  cursor: pointer;
+  border-top: 1px solid var(--sc-border);
+  padding: 10px 12px;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.sc-summary-item:active { transform: scale(.98); }
+.sc-summary-item.active { border-color: var(--sc-gold); box-shadow: 0 0 0 2px rgba(212, 175, 55, .28); }
+.sc-summary-value { font-size: 20px; line-height: 1.2; }
+.sc-summary-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-summary-risk .sc-summary-value { color: #B45309; }
+[data-theme="dark"] .sc-summary-risk .sc-summary-value { color: #FBBF24; }
+
+/* search icons */
+.sc-search-icon.ui-ico { font-size: 17px; }
+.sc-search-clear .ui-ico { font-size: 14px; }
+
+/* folded filters */
+.sc-filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.sc-filter-bar .sc-select-sort { flex: 1; min-width: 0; margin: 0; }
+.sc-filter-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  min-height: 42px;
+  border: 1px solid var(--sc-border);
+  border-radius: 12px;
+  background: var(--sc-card-bg);
+  color: var(--sc-text);
+  font-family: var(--sc-font);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sc-filter-toggle.open { border-color: var(--sc-gold); }
+.sc-filter-chevron { font-size: 11px; transition: transform .2s; }
+.sc-filter-toggle.open .sc-filter-chevron { transform: rotate(180deg); }
+.sc-filter-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--sc-gold);
+  color: #0E1B3C;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.sc-filter-badge[hidden] { display: none; }
+.sc-filter-panel {
+  padding: 10px;
+  margin-bottom: 10px;
+  border: 1px dashed var(--sc-border);
+  border-radius: 14px;
+}
+.sc-filter-panel[hidden] { display: none; }
+.sc-filter-panel .sc-filter-row:last-child { margin-bottom: 0; }
+.sc-btn-clear-filter[hidden] { display: none; }
+
+/* cards */
+.sc-card { padding: 12px 14px; border-left: 4px solid var(--sc-border); }
+.sc-card-risk { border-left-color: #F59E0B; }
+.sc-card-top { flex-wrap: nowrap; }
+.sc-card-name {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--sc-navy-dark);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+[data-theme="dark"] .sc-card-name { background: none; color: #EAF0FF; }
+.sc-card-cif {
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--sc-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] .sc-card-cif { color: var(--sc-text-muted); }
+.sc-card-date {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(26, 46, 87, .07);
+  color: var(--sc-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sc-card-date .ui-ico { font-size: 12px; color: var(--sc-gold); }
+[data-theme="dark"] .sc-card-date { background: rgba(255, 255, 255, .08); }
+.sc-card-meta { gap: 6px; margin-top: 8px; }
+.sc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--sc-border);
+  color: var(--sc-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sc-chip .ui-ico { font-size: 12px; color: var(--sc-text-muted); }
+.sc-chip-good { border-color: rgba(22, 163, 74, .4); background: rgba(22, 163, 74, .10); color: #15803D; }
+.sc-chip-warn { border-color: rgba(217, 119, 6, .4); background: rgba(245, 158, 11, .12); color: #B45309; }
+.sc-chip-bad { border-color: rgba(220, 38, 38, .4); background: rgba(220, 38, 38, .10); color: #B91C1C; }
+[data-theme="dark"] .sc-chip-good { color: #86EFAC; }
+[data-theme="dark"] .sc-chip-warn { color: #FCD34D; }
+[data-theme="dark"] .sc-chip-bad { color: #FCA5A5; }
+.sc-card .sc-badge {
+  margin-top: 8px;
+  display: flex;
+  align-items: flex-start;
+  background: rgba(22, 163, 74, .08);
+  color: #166534;
+  font-size: 12px;
+}
+[data-theme="dark"] .sc-card .sc-badge { color: #86EFAC; background: rgba(22, 163, 74, .12); }
+.sc-card .sc-badge-risk { background: rgba(245, 158, 11, .14); color: #92400E; }
+[data-theme="dark"] .sc-card .sc-badge-risk { color: #FCD34D; background: rgba(245, 158, 11, .14); }
+.sc-badge .ui-ico { flex: none; font-size: 12px; margin: 3px 5px 0 0; }
+.sc-card .sc-badge-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sc-card .sc-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--sc-border);
+}
+.sc-card .sc-action-btn {
+  background: transparent;
+  color: var(--sc-text);
+  border: 1px solid var(--sc-border);
+  padding: 5px 10px;
+  font-size: 12px;
+}
+.sc-card .sc-action-btn .ui-ico { font-size: 14px; color: var(--sc-navy); }
+[data-theme="dark"] .sc-card .sc-action-btn .ui-ico { color: var(--sc-gold-light); }
+.sc-card .sc-delete-btn { color: var(--sc-danger); border-color: rgba(192, 57, 43, .35); }
+.sc-card .sc-delete-btn .ui-ico { color: var(--sc-danger) !important; }
+.sc-card-open {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sc-gold);
+  font-size: 20px;
+  line-height: 1;
+}
+.sc-card-open .ui-ico { font-size: 15px; }
+
+/* form tabs: progress badge + dark fixes */
+.sc-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, .12);
+  color: #B91C1C;
+  font-size: 11px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.sc-tab-badge.done { background: rgba(22, 163, 74, .14); color: #15803D; }
+.sc-tab-badge[hidden] { display: none; }
+[data-theme="dark"] .sc-tab-btn.active { color: var(--sc-gold-light); }
+[data-theme="dark"] .sc-btn-outline { color: #EAF0FF; border-color: #3A4B78; }
+[data-theme="dark"] .sc-tab-badge { color: #FCA5A5; }
+[data-theme="dark"] .sc-tab-badge.done { color: #86EFAC; }
+
+/* ---------- Signatures dialog (before Export Excel / PDF) ---------- */
+.sc-confirm.sc-sign { max-width: 460px; text-align: left; max-height: 90vh; overflow-y: auto; }
+.sc-sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* "ការរៀបចំ" — date, branch / class and place, a section like the three roles. */
+.sc-sign-setup { margin-top: 6px; }
+.sc-sign-grid label:first-child, .sc-sign-grid .sc-sign-wide { grid-column: 1 / -1; }
+.sc-sign label, .sc-sign-role b { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--sc-text-muted, #6B7280); }
+.sc-sign input, .sc-sign select {
+  height: 38px; padding: 0 10px; border: 1px solid var(--sc-border, #E2E6ED); border-radius: 10px;
+  background: var(--sc-card-bg); color: var(--sc-text); font: inherit; font-size: 13.5px; width: 100%; box-sizing: border-box;
+}
+.sc-sign-role { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--sc-border, #E2E6ED); }
+.sc-sign-role b { color: var(--sc-navy-dark); font-size: 13px; }
+.sc-sign-role small { color: var(--sc-danger); font-size: 11.5px; }
+.sc-sign-off span { font-size: 12.5px; color: var(--sc-text-muted, #6B7280); }
+
+/* ===========================================================
+   Compact header — same shape as Daily Arrears: one card with
+   search + Filters, active-filter chips, the three counts on one
+   line and Add New; a results bar; filters in a bottom sheet.
+   =========================================================== */
+.sc-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+.sc-main { padding-top: 10px; }
+
+.sc-head-card {
+  background: var(--sc-card-bg);
+  border: 1px solid var(--sc-border);
+  border-radius: var(--sc-radius);
+  padding: 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .06);
+}
+.sc-head-card .sc-toolbar { display: flex; gap: 8px; align-items: center; margin: 0; }
+.sc-head-card .sc-search { flex: 1 1 auto; min-width: 0; }
+.sc-head-card .sc-search input { height: 40px; border-radius: 12px; }
+.sc-filter-btn {
+  flex: 0 0 auto; height: 40px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: none; border-radius: 12px;
+  background: var(--sc-navy-dark); color: #fff;
+  font-family: var(--sc-font); font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+[data-theme="dark"] .sc-filter-btn { background: #2A3F6E; }
+.sc-filter-btn svg { color: var(--sc-gold-light); }
+.sc-filter-btn:active { transform: scale(.97); }
+.sc-filter-btn .sc-filter-badge { background: var(--sc-gold-light); color: #0E1B3C; font-weight: 800; }
+
+/* active filters as chips */
+.sc-chips { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.sc-chips[hidden] { display: none; }
+.sc-chip-list { display: flex; gap: 6px; overflow-x: auto; min-width: 0; scrollbar-width: none; }
+.sc-chip-list::-webkit-scrollbar { display: none; }
+.sc-fchip {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+  height: 28px; padding: 0 9px; max-width: 220px;
+  border: 1px solid var(--sc-border); border-radius: 999px;
+  background: rgba(26, 46, 87, .06); color: var(--sc-text);
+  font-family: var(--sc-font); font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+[data-theme="dark"] .sc-fchip { background: rgba(255, 255, 255, .06); }
+.sc-fchip b { overflow: hidden; text-overflow: ellipsis; }
+.sc-fchip-k { color: var(--sc-text-muted); }
+.sc-fchip-x { margin-left: 3px; color: var(--sc-text-muted); font-size: 11px; }
+.sc-fchip-risk { border-color: #F59E0B; background: rgba(245, 158, 11, .1); }
+.sc-chip-clear {
+  flex: 0 0 auto; border: none; background: none; padding: 4px 2px;
+  color: var(--sc-danger); font-family: var(--sc-font); font-size: 12.5px;
+  text-decoration: underline; cursor: pointer; white-space: nowrap;
+}
+.sc-chip-clear[hidden] { display: none; }
+
+/* the three counts on one line */
+.sc-head-card .sc-summary {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--sc-border);
+}
+.sc-head-card .sc-summary-item {
+  border: none; border-radius: 10px; background: none; box-shadow: none;
+  padding: 2px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 0;
+}
+.sc-head-card .sc-summary-item + .sc-summary-item { border-left: 1px solid var(--sc-border); border-radius: 0; }
+.sc-head-card .sc-summary-label { font-size: 11.5px; order: 0; }
+.sc-head-card .sc-summary-value { font-size: 19px; font-weight: 800; order: 1; }
+.sc-head-card .sc-summary-item.active { box-shadow: none; }
+.sc-head-card .sc-summary-item.active .sc-summary-label { color: var(--sc-navy-dark); font-weight: 700; }
+.sc-head-card .sc-summary-item.active .sc-summary-value { text-decoration: underline; text-decoration-color: var(--sc-gold); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+[data-theme="dark"] .sc-head-card .sc-summary-item.active .sc-summary-label { color: var(--sc-gold-light); }
+
+/* Add New: one slim full-width button */
+.sc-head-actions { margin-top: 10px; }
+.sc-head-actions .sc-btn { width: 100%; height: 38px; min-height: 0; justify-content: center; border-radius: 10px; font-size: 13.5px; }
+
+/* results bar */
+.sc-results-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 2px 2px 10px; }
+
+/* filter bottom sheet */
+.sc-fsheet-dim { position: fixed; inset: 0; z-index: 1200; background: rgba(8, 14, 30, .45); }
+.sc-fsheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 1201;
+  max-width: 620px; margin: 0 auto; max-height: 88vh; max-height: 88dvh;
+  display: flex; flex-direction: column;
+  background: var(--sc-card-bg); color: var(--sc-text); font-family: var(--sc-font);
+  border-radius: 20px 20px 0 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .25);
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: scSheetUp .2s ease-out;
+}
+.sc-fsheet[hidden], .sc-fsheet-dim[hidden] { display: none; }
+@keyframes scSheetUp { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+body.sc-fsheet-open { overflow: hidden; }
+.sc-fsheet-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--sc-border); margin: 8px auto 2px; }
+.sc-fsheet-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 8px; }
+.sc-fsheet-head > span { font-size: 17px; font-weight: 800; color: var(--sc-navy-dark); }
+[data-theme="dark"] .sc-fsheet-head > span { color: var(--sc-text); }
+.sc-fsheet-body { overflow-y: auto; padding: 0 16px 10px; }
+.sc-fsheet-body .sc-filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.sc-fsheet-body .sc-select-filter { width: 100%; margin: 0; }
+.sc-fgroup-title { font-size: 12px; font-weight: 700; color: var(--sc-text-muted); margin: 10px 0 6px; }
+.sc-fsheet-foot { padding: 10px 16px 14px; border-top: 1px solid var(--sc-border); }
+.sc-fsheet-apply {
+  width: 100%; height: 44px; border: none; border-radius: 12px;
+  background: var(--sc-gold-light); color: #0E1B3C;
+  font-family: var(--sc-font); font-size: 15px; font-weight: 800; cursor: pointer;
+}
+
+/* =========================================================
+   List tools (owner, 09/12/2026) — like Daily Arrears:
+   the table is its own scroll box (header row and #/CIF stay in view,
+   a gold horizontal scrollbar), header sort ▲▼ + filter ▾,
+   long-press multi-select with an action bar. spotcheck-list.js.
+   ========================================================= */
+.sc-list.sc-list-table { display: block; }
+.sc-table-wrap {
+  overflow: auto;
+  max-height: calc(100dvh - 210px);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sc-gold) transparent;
+}
+.sc-table-wrap::-webkit-scrollbar { height: 10px; width: 8px; }
+.sc-table-wrap::-webkit-scrollbar-track { background: transparent; }
+.sc-table-wrap::-webkit-scrollbar-thumb { background: var(--sc-gold); border-radius: 8px; border: 2px solid var(--sc-card-bg); }
+.sc-table { min-width: 1280px; }
+.sc-table thead th {
+  position: sticky; top: 0; z-index: 3;
+  background: var(--sc-navy); color: #fff; text-transform: none; letter-spacing: 0;
+  font-size: 12px;
+}
+[data-theme="gold"] .sc-table thead th, [data-theme="darkgray"] .sc-table thead th { color: var(--sc-card-bg); }
+.sc-table thead th[data-sort-key] { cursor: pointer; padding-right: 40px; position: sticky; user-select: none; }
+.sc-table thead th[data-sort-key]::after { content: "↕"; margin-left: 6px; opacity: .45; font-size: 11px; }
+.sc-table thead th.sc-sort-asc::after { content: "▲"; opacity: 1; color: var(--sc-gold-light); }
+.sc-table thead th.sc-sort-desc::after { content: "▼"; opacity: 1; color: var(--sc-gold-light); }
+.sc-table thead th.sc-colf-active { box-shadow: inset 0 -3px 0 var(--sc-gold-light); }
+/* # and CIF frozen on the left */
+.sc-table .sc-col-no { position: sticky; left: 0; z-index: 2; width: 44px; min-width: 44px; text-align: center; background: var(--sc-card-bg); color: var(--sc-text-muted); }
+.sc-table .sc-col-key { position: sticky; left: 44px; z-index: 2; background: var(--sc-card-bg); font-weight: 700; box-shadow: 2px 0 0 var(--sc-border); }
+.sc-table thead .sc-col-no, .sc-table thead .sc-col-key { z-index: 4; background: var(--sc-navy); color: #fff; }
+/* Headings on (computers): Excel's row numbers in a gutter left of No (xl-grid.css) */
+.sc-table.lg-headings .sc-col-no { left: var(--lg-gw, 46px); }
+.sc-table.lg-headings .sc-col-key { left: calc(44px + var(--lg-gw, 46px)); }
+.sc-table .sc-col-act { background: var(--sc-card-bg); }
+.sc-table thead .sc-col-act { z-index: 4; background: var(--sc-navy); color: #fff; }
+/* Wide screens: the actions stay in view on the right too. Phones keep
+   the width for the figures (the actions scroll in like any column). */
+@media (min-width: 900px) {
+  .sc-table .sc-col-act { position: sticky; right: 0; z-index: 2; box-shadow: -2px 0 0 var(--sc-border); }
+  .sc-table thead .sc-col-act { z-index: 4; }
+}
+.sc-table tbody tr:nth-child(even) td { background-image: linear-gradient(rgba(127,140,170,.06), rgba(127,140,170,.06)); }
+.sc-table tbody tr:hover td { background-color: color-mix(in srgb, var(--sc-gold) 8%, var(--sc-card-bg)); }
+.sc-table td.sc-td-wrap { white-space: normal; min-width: 180px; max-width: 280px; }
+.sc-table td.sc-td-risk { color: var(--sc-danger); font-weight: 700; }
+.sc-table tr.sc-row-risk .sc-col-no { box-shadow: inset 3px 0 0 var(--sc-danger); }
+.sc-table .sc-chip { font-size: 11.5px; padding: 2px 8px; }
+
+.sc-colf-btn {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  width: 24px; height: 24px; border-radius: 7px; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: rgba(255,255,255,.16);
+}
+.sc-colf-btn svg { width: 12px; height: 12px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linejoin: round; opacity: .85; }
+.sc-colf-btn.on { background: var(--sc-gold-light); }
+.sc-colf-btn.on svg { fill: var(--sc-navy-dark); stroke: var(--sc-navy-dark); opacity: 1; }
+
+/* column filter sheet */
+.sc-colf-wrap { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: flex-end; justify-content: center; }
+.sc-colf-wrap[hidden] { display: none; }
+.sc-colf-dim { position: absolute; inset: 0; background: rgba(0,0,0,.5); }
+.sc-colf-sheet {
+  position: relative; width: 100%; max-width: 480px; max-height: 82vh; display: flex; flex-direction: column; gap: 10px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0;
+  background: var(--sc-card-bg); color: var(--sc-text); font-family: var(--sc-font);
+}
+@media (min-width: 720px) { .sc-colf-wrap { align-items: center; } .sc-colf-sheet { border-radius: 20px; } }
+.sc-colf-head { display: flex; align-items: center; justify-content: space-between; }
+.sc-colf-x { border: 0; background: transparent; color: var(--sc-text-muted); font-size: 18px; cursor: pointer; }
+.sc-colf-sort { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sc-colf-sort button, .sc-colf-actions button {
+  padding: 10px; border-radius: 12px; border: 1px solid var(--sc-border); background: transparent; color: var(--sc-text);
+  font: inherit; cursor: pointer;
+}
+.sc-colf-search { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--sc-border); background: transparent; color: var(--sc-text); font: inherit; }
+.sc-colf-all, .sc-colf-item { display: flex; align-items: center; gap: 10px; padding: 6px 2px; cursor: pointer; }
+.sc-colf-list { overflow-y: auto; min-height: 60px; border-top: 1px solid var(--sc-border); }
+.sc-colf-item { border-bottom: 1px solid var(--sc-border); }
+.sc-colf-item .sc-colf-v { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sc-colf-v.blank { color: var(--sc-text-muted); font-style: italic; }
+.sc-colf-item small { color: var(--sc-text-muted); }
+.sc-colf-none, .sc-colf-more { color: var(--sc-text-muted); font-size: 12px; padding: 6px 2px; }
+.sc-colf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sc-colf-actions .sc-colf-ok { background: var(--sc-gold); border-color: var(--sc-gold); color: var(--sc-navy-dark); font-weight: 700; }
+.sc-colf-actions button:disabled { opacity: .45; cursor: default; }
+
+/* multi-select */
+.sc-table tbody tr.sc-sel td { background: color-mix(in srgb, var(--sc-gold) 30%, var(--sc-card-bg)) !important; }
+.sc-table tbody tr.sc-sel .sc-col-no { background: var(--sc-gold) !important; color: var(--sc-navy-dark); font-weight: 800; }
+.sc-table tbody tr.sc-sel .sc-col-no::before { content: "✓ "; }
+.sc-card.sc-sel { outline: 2.5px solid var(--sc-gold); outline-offset: -2px; box-shadow: 0 0 0 4px rgba(212,175,55,.22); position: relative; }
+.sc-card.sc-sel::before { content: "✓"; position: absolute; top: 10px; right: 10px; z-index: 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--sc-gold); color: var(--sc-navy-dark); font-weight: 900; }
+.sc-selecting .sc-card[data-index]:not(.sc-sel) { opacity: .72; }
+.sc-selecting #scTableWrap tbody tr, .sc-selecting .sc-card { -webkit-user-select: none; user-select: none; }
+#scTableWrap tbody tr, .sc-card { -webkit-touch-callout: none; }
+.sc-selbar {
+  position: fixed; left: 12px; right: 12px; z-index: 1100; max-width: 620px; margin: 0 auto; padding: 10px;
+  border-radius: 18px; background: var(--sc-card-bg); border: 1px solid var(--sc-border);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); font-family: var(--sc-font); color: var(--sc-text);
+}
+.sc-selbar[hidden] { display: none; }
+.sc-selbar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.sc-seln { font-weight: 800; color: var(--sc-badge-text); }
+.sc-selbar-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.sc-selbar-acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sc-selbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 10px;
+  border-radius: 12px; border: 1px solid var(--sc-border); background: transparent; color: var(--sc-text);
+  font: inherit; font-size: 13px; cursor: pointer;
+}
+.sc-selbtn img { width: 18px; height: 18px; }
+.sc-selbtn.on { border-color: var(--sc-gold); color: var(--sc-badge-text); }
+.sc-selbtn-main { background: var(--sc-gold); border-color: var(--sc-gold); color: var(--sc-navy-dark); font-weight: 700; }
+.sc-selbtn:disabled { opacity: .45; cursor: default; }
+@media (max-width: 480px) {
+  .sc-selbar-acts { grid-template-columns: 1fr 1fr; }
+}
+body.sc-selecting .sc-main { padding-bottom: 150px; }
+
+/* Edit several picked checks: ‹ 1 / 3 › beside the form title */
+.sc-form-nav { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 8px; }
+.sc-form-nav[hidden] { display: none; }
+.sc-form-nav-btn { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--sc-border); background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+.sc-form-nav-btn:disabled { opacity: .35; cursor: default; }
+.sc-form-nav-n { font-weight: 700; font-size: 13px; min-width: 44px; text-align: center; }
+
+/* Phones / tablets (owner 16/12/2026): columns as wide as their content,
+   not stretched to 1,280px; long names / text cut with … */
+@media (max-width: 899px) {
+  .sc-table { min-width: 100%; width: max-content; }
+  .sc-table tbody td:not(.sc-col-no):not(.sc-col-act) { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+  .sc-table tbody td.sc-td-wrap { min-width: 140px; max-width: 220px; }
+  .sc-table thead th[data-sort-key] { padding-right: 34px; }
+}
+/* Computers: the counts are on the status bar (xl-grid, #860), so no
+   summary card above the table */
+body.cm-rb-on .sc-head-card .sc-summary { display: none; }
+/* Computers, like Daily Arrear (owner 16/12/2026): the ribbon and the
+   table run nearly edge to edge; no card around the ribbon, no big Add
+   bar (Add is on the ribbon) and no "N checks" line (the status bar has
+   the count). The page does not scroll: the table fills the screen down
+   to the status bar (spotcheck-list.js fitPc), one scrollbar only. */
+body.cm-rb-on .sc-main { min-height: 0; padding: 8px 8px 0; }
+body.cm-rb-on .sc-head-card { background: none; border: 0; border-radius: 0; padding: 0; margin: 0 0 8px; box-shadow: none; }
+body.cm-rb-on .sc-head-card > .cm-ribbon { margin: 0; }
+body.cm-rb-on .sc-head-card .sc-chips { margin-top: 6px; }
+body.cm-rb-on .sc-head-actions,
+body.cm-rb-on .sc-results-bar { display: none !important; }
+html:has(body.cm-rb-on .sc-main), body.cm-rb-on:has(.sc-main) { scrollbar-width: none; }
+html:has(body.cm-rb-on .sc-main)::-webkit-scrollbar, body.cm-rb-on:has(.sc-main)::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+@media (max-width: 600px) {
+  .sc-table th, .sc-table td { padding: 8px 10px; }
+  .sc-table .sc-col-no { width: 36px; min-width: 36px; }
+  .sc-table .sc-col-key { left: 36px; }
+  .sc-table-wrap { max-height: calc(100dvh - 190px); }
+}
+
+/* Delete apart from Download / Edit (audit 09/12/2026): a quiet outlined
+   button after a divider, so a tap meant for Edit can't land on it. */
+.sc-table-actions { align-items: center; }
+.sc-table-actions .sc-delete-btn {
+  margin-left: 10px; position: relative;
+  background: transparent; border: 1px solid color-mix(in srgb, var(--sc-danger) 55%, transparent);
+}
+.sc-table-actions .sc-delete-btn::before {
+  content: ""; position: absolute; left: -7px; top: 15%; bottom: 15%; width: 1px; background: var(--sc-border);
+}
+.sc-table-actions .sc-delete-btn:hover { background: color-mix(in srgb, var(--sc-danger) 18%, transparent); }
+
+/* Collateral Type: a text box you can type in, with a ▾ list (audit 09/12/2026) */
+.sc-combo { position: relative; }
+.sc-combo input { padding-right: 38px; }
+.sc-combo .sc-combo-btn {
+  position: absolute; right: 6px; bottom: 6px;
+  width: 30px; height: 30px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--sc-text-muted, var(--sc-text)); cursor: pointer; font-size: 18px; line-height: 1;
+}
+.sc-combo .sc-combo-btn:hover { background: var(--sc-bg); }
+.sc-combo .sc-suggest-list { max-height: 240px; }
+.sc-suggest-list li.active { background: var(--sc-bg); outline: 2px solid color-mix(in srgb, var(--sc-accent, #d4a017) 60%, transparent); outline-offset: -2px; }
+
+/* =========================================================
+   Table look like Daily Arrears (owner, 09/12/2026): white rows with
+   dark text in every theme, navy header with gold text, # and Name
+   frozen, long text on one line (cut with …) so rows keep one height.
+   Rows never select text on a long press (that's multi-select).
+   ========================================================= */
+#scTableWrap tbody tr[data-index], #listContainer .sc-card[data-index] {
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+.sc-table-wrap { background: #fff; }
+.sc-table th, .sc-table td { padding: 8px 10px; font-size: 12.5px; line-height: 1.3; }
+.sc-table thead th,
+.sc-table thead .sc-col-no, .sc-table thead .sc-col-key, .sc-table thead .sc-col-act,
+[data-theme="gold"] .sc-table thead th, [data-theme="darkgray"] .sc-table thead th {
+  background: #1A2E57; color: #FFD700; border: 1px solid #2f4670; font-weight: 700;
+}
+.sc-table thead th.sc-sort-asc::after, .sc-table thead th.sc-sort-desc::after { color: #fff; }
+.sc-table tbody td,
+.sc-table .sc-col-no, .sc-table .sc-col-key, .sc-table .sc-col-act {
+  background: #fff; color: #222; border: 1px solid #e0e0e0;
+}
+.sc-table tbody tr:nth-child(even) td { background: #f5f7fb; background-image: none; }
+.sc-table tbody tr:hover td { background: #fdf6dc; }
+.sc-table .sc-col-no { color: #555; }
+.sc-table .sc-col-key {
+  font-weight: 700; min-width: 130px; max-width: 170px;
+  overflow: hidden; text-overflow: ellipsis; box-shadow: 2px 0 4px rgba(0,0,0,.12);
+}
+.sc-table td.sc-td-long { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-table td.sc-td-risk { color: #C62828; }
+.sc-table tbody tr.sc-sel td { background: #f3e6b8 !important; color: #222; } /* solid: frozen cells must hide what scrolls under them */
+.sc-table tbody tr.sc-sel .sc-col-no { background: #D4AF37 !important; color: #0E1B3C; }
+.sc-table .sc-chip-good { color: #15803D; }
+.sc-table .sc-chip-warn { color: #B45309; }
+.sc-table .sc-chip-bad { color: #B91C1C; }
+.sc-table-wrap::-webkit-scrollbar-thumb { border-color: #fff; }
+
+/* Freeze the "N checks" bar under the top bar (owner, 10/12/2026). The
+   table's height is set in spotcheck-list.js (fitTable) to fill the rest. */
+.sc-results-bar {
+  position: sticky; top: var(--sc-stick-top, 0px); z-index: 30;
+  background: var(--sc-bg); margin-left: -16px; margin-right: -16px;
+  padding: 8px 18px; box-shadow: 0 6px 10px -8px rgba(0,0,0,.35);
+}
+/* Separate borders: with border-collapse the scrolled cells' borders
+   were drawn over the frozen # / Name columns. */
+.sc-table { border-collapse: separate; border-spacing: 0; }
+.sc-table tbody td, .sc-table .sc-col-no, .sc-table .sc-col-key, .sc-table .sc-col-act {
+  border: 0; border-right: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0;
+}
+.sc-table thead th, .sc-table thead .sc-col-no, .sc-table thead .sc-col-key, .sc-table thead .sc-col-act {
+  border: 0; border-right: 1px solid #2f4670; border-bottom: 1px solid #2f4670;
+}
+@media (min-width: 768px) {
+  .sc-results-bar { margin-left: -32px; margin-right: -32px; padding: 8px 34px; }
+  .sc-main { padding-bottom: 96px; }  /* room to scroll the bar up past the bottom nav */
+}
+
+/* Owner, 10/12/2026: table text the size of Daily Arrears (12px); the
+   selection bar has 3 actions (Edit · Download form · Delete); the ⋮ menu
+   items get a short hint line. */
+.sc-table th, .sc-table td { font-size: 12px; padding: 7px 8px; line-height: 1.3; }
+.sc-table .sc-chip { font-size: 11px; padding: 1px 7px; }
+.sc-selbar-acts { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 480px) { .sc-selbar-acts { grid-template-columns: repeat(3, 1fr); } .sc-selbtn { padding: 8px 6px; } }
+.sc-selbtn-danger { color: #ef4444; border-color: color-mix(in srgb, #ef4444 55%, transparent); }
+.sc-selbtn-danger:not(:disabled):hover { background: color-mix(in srgb, #ef4444 14%, transparent); }
+.sc-menu-dropdown button { height: auto; min-height: 44px; padding: 7px 12px 7px 10px; }
+.sc-menu-txt { display: flex; flex-direction: column; line-height: 1.25; }
+.sc-menu-sub { font-size: 11px; font-weight: 500; color: var(--sc-text-muted); }
+/* The Word icon is a colour SVG — keep its colours (the filter is for the black PNGs). */
+[data-theme="dark"] .sc-menu-icon[src$=".svg"] { filter: none; }
+
+/* compact cards (v1035) */
+.sc-card { padding: 9px 12px; }
+.sc-card-top { align-items: flex-start; gap: 8px; }
+.sc-card-name { font-size: 15px; line-height: 1.3; }
+.sc-card-cif { margin-top: 1px; font-size: 12px; }
+.sc-card-side { flex: none; display: flex; align-items: center; gap: 6px; }
+.sc-card-dl {
+  width: 32px; height: 32px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0; border-radius: 50%;
+  border: 1px solid var(--sc-border);
+  background: transparent; cursor: pointer;
+}
+.sc-card-dl .ui-ico { font-size: 15px; color: var(--sc-gold); }
+.sc-card-dl:hover, .sc-card-dl:focus-visible { background: rgba(201, 162, 39, .12); }
+.sc-card-meta { margin-top: 6px; gap: 5px; }
+.sc-card .sc-chip { padding: 2px 8px; font-size: 11px; }
+.sc-card .sc-badge { margin-top: 6px; padding: 5px 8px; }
+.sc-card .sc-badge-text { -webkit-line-clamp: 1; }
+
+/* v1036: select bar — one-line buttons; hidden while a dialog is open */
+.sc-selbtn { white-space: nowrap; min-width: 0; }
+.sc-selbar-acts .sc-selbtn { height: 44px; min-height: 44px; padding: 0 8px; font-size: 14px; }
+.sc-selbar-acts .sc-selbtn > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.sc-selbar-acts .sc-selbtn .ui-ico { font-size: 16px; flex: none; }
+.sc-selbar-acts .sc-selbtn img { flex: none; }
+body:has(.sc-overlay:not([hidden]), .app-loading-overlay.show) .sc-selbar { display: none !important; }
+[data-theme="dark"] .sc-sign-role b { color: var(--sc-gold-light, #F5D76E); }
+
+/* v1037: table — one Download button per row (edit = tap the row,
+   delete = long-press select → Delete), like the cards. */
+.sc-table .sc-col-act { width: 1%; text-align: center; }
+.sc-table-actions { justify-content: center; }
+.sc-row-dl {
+  width: 40px; height: 26px; padding: 0; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(26, 46, 87, .25); background: #fff; cursor: pointer;
+}
+.sc-row-dl .ui-ico { font-size: 16px; color: #B8860B; }
+.sc-row-dl:hover, .sc-row-dl:focus-visible { background: #FFF6D6; border-color: #D4AF37; }
+.sc-row-dl:disabled { opacity: .5; cursor: progress; }
+@keyframes sc-busy-pulse { 50% { opacity: .35; } }
+.sc-busy .ui-ico { animation: sc-busy-pulse 1s ease-in-out infinite; }
+
+/* v1038: ☰ Columns chooser (table view) */
+.sc-cols-btn {
+  margin-left: auto; height: 34px; padding: 0 11px; border-radius: 10px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--sc-border); background: transparent; color: var(--sc-text);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.sc-cols-btn[hidden] { display: none; }
+.sc-cols-btn svg { color: var(--sc-gold); flex: none; }
+.sc-cols-btn.on { border-color: var(--sc-gold); }
+.sc-cols-pop {
+  position: fixed; z-index: 1150; width: 230px; max-height: 70vh; overflow: auto;
+  padding: 8px; border-radius: 14px; background: var(--sc-card-bg); color: var(--sc-text);
+  border: 1px solid var(--sc-border); box-shadow: 0 12px 30px rgba(0,0,0,.3); font-family: var(--sc-font);
+}
+.sc-cols-pop[hidden] { display: none; }
+.sc-cols-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px 8px; border-bottom: 1px solid var(--sc-border); margin-bottom: 4px; }
+.sc-cols-head b { font-size: 13.5px; }
+.sc-cols-reset { border: 0; background: none; color: var(--sc-gold); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px; }
+.sc-cols-item { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 6px; border-radius: 8px; font-size: 13.5px; cursor: pointer; }
+.sc-cols-item:hover { background: rgba(201, 162, 39, .10); }
+.sc-cols-item input { width: 18px; height: 18px; accent-color: #D4AF37; flex: none; }
+.sc-cols-item.fixed { opacity: .6; cursor: default; }
+.sc-more-sentinel { height: 1px; }
+
+/* v1039: add / edit form UX (audit 10/12/2026) */
+/* Loan-system fields: a compact read-only summary, not empty boxes */
+.sc-autofill {
+  margin: 4px 0 12px; padding: 10px 12px 2px; border-radius: 12px;
+  border: 1px dashed var(--sc-border); background: rgba(26, 46, 87, .04);
+}
+[data-theme="dark"] .sc-autofill { background: rgba(255, 255, 255, .03); }
+.sc-autofill-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: 11.5px; font-weight: 600; color: var(--sc-text-muted); }
+.sc-autofill-head .ui-ico { font-size: 14px; color: var(--sc-gold); flex: none; }
+.sc-autofill .sc-field { margin-bottom: 8px; min-width: 0; }
+.sc-autofill .sc-field-row { gap: 12px; }
+.sc-autofill .sc-field-sm { flex: 0 0 72px !important; }
+.sc-autofill .sc-field label { font-size: 11px; margin-bottom: 1px; }
+.sc-autofill .sc-field input, .sc-autofill .sc-field select { display: none; }
+.sc-ro { display: block; font-size: 14px; font-weight: 600; color: var(--sc-text); line-height: 1.35; overflow-wrap: anywhere; }
+.sc-ro.empty { color: var(--sc-text-muted); font-weight: 400; }
+/* Optional notes: "+ label" until used */
+.sc-note-add {
+  display: inline-flex; align-items: center; margin: -4px 0 12px; padding: 6px 2px; min-height: 32px;
+  border: 0; background: none; color: var(--sc-gold); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.sc-note-add[hidden], .sc-field[hidden] { display: none; }
+.sc-note-add:hover { text-decoration: underline; }
+/* Tab badges: neutral until a Save attempt finds gaps */
+.sc-tab-badge:not(.done) { background: rgba(120, 130, 150, .16); color: var(--sc-text-muted); }
+[data-theme="dark"] .sc-tab-badge:not(.done) { color: #AEB8CF; }
+#formOverlay.sc-tried .sc-tab-badge:not(.done) { background: rgba(220, 38, 38, .12); color: #B91C1C; }
+[data-theme="dark"] #formOverlay.sc-tried .sc-tab-badge:not(.done) { color: #FCA5A5; }
+.sc-field textarea.sc-field-error { border-color: var(--sc-danger); background: #FDF2F1; }
+[data-theme="dark"] .sc-field input.sc-field-error,
+[data-theme="dark"] .sc-field select.sc-field-error,
+[data-theme="dark"] .sc-field textarea.sc-field-error { background: rgba(220, 38, 38, .12); }
+#btnSaveForm { font-weight: 700; }
+
+/* v1040: iPhone fixes (owner screenshot 10/12/2026)
+   - iOS Safari gives <input type=date> a fixed intrinsic width, so the
+     Check-date box ran past the card; let it shrink like the others.
+   - The summary's Currency cell was a narrow right-hand column; give
+     every summary row two equal columns so labels line up. */
+.sc-field-row .sc-field { min-width: 0; }
+.sc-field input[type="date"], .sc-sign input[type="date"] {
+  -webkit-appearance: none; appearance: none;
+  display: block; width: 100%; min-width: 0; max-width: 100%;
+  min-height: 42px; line-height: 1.3; text-align: left;
+}
+.sc-field input[type="date"]::-webkit-date-and-time-value,
+.sc-sign input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+.sc-autofill .sc-field-row .sc-field,
+.sc-autofill .sc-field-sm { flex: 1 1 0 !important; }
+/* <fieldset> defaults to min-width: min-content, so the date box's
+   intrinsic width stretched the whole section past the screen. */
+.sc-section { min-width: 0; max-width: 100%; }
+.sc-autofill .sc-field input[type="date"] { display: none; }
+
+/* v1041: long-press tip + ⋮ menu for the picked checks */
+.sc-sel-tip {
+  display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; padding: 9px 10px 9px 12px;
+  border-radius: 12px; border: 1px solid rgba(212, 175, 55, .45); background: rgba(212, 175, 55, .10);
+  color: var(--sc-text); font-family: var(--sc-font); font-size: 13px; line-height: 1.45;
+}
+.sc-sel-tip-ico { flex: none; font-size: 18px; color: var(--sc-gold); }
+.sc-sel-tip-txt { flex: 1; min-width: 0; }
+.sc-sel-tip-x {
+  flex: none; min-height: 34px; padding: 0 12px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--sc-gold); background: transparent; color: var(--sc-gold); font: inherit; font-size: 12.5px; font-weight: 700;
+}
+.sc-menu-sel .sc-menu-sub { color: var(--sc-gold) !important; font-weight: 600; }
+
+/* ---- Ribbon on computers (spotcheck-ribbon.js, shared/ribbon.js) ---- */
+.sc-head-card .cm-ribbon {
+  --rb-bg: var(--sc-card-bg); --rb-page: var(--sc-bg); --rb-border: var(--sc-border);
+  --rb-text: var(--sc-text); --rb-muted: var(--sc-text-muted);
+}
+body.cm-rb-on #scMenuWrap { display: none !important; }
+.cm-ribbon .sc-menu-sub { display: none; }
+.sc-head-card > .cm-ribbon { margin: 0 0 12px; }
+.rb-search .sc-toolbar { display: flex; align-items: center; gap: 4px; width: 320px; min-width: 180px; margin: 0; }
+.rb-search .sc-search input { height: 28px; padding: 0 28px 0 30px; border-radius: 7px; font-size: 13px; }
+.rb-search .sc-search-icon { left: 9px; font-size: 13px; }
+.rb-search .sc-search-clear { width: 22px; height: 22px; right: 3px; font-size: 14px; }
+.rb-search .sc-filter-btn {
+  height: 28px; padding: 0 9px; gap: 5px; border-radius: 7px; background: transparent; color: var(--sc-text);
+  border: 1px solid var(--sc-border); font-size: 12.5px; font-weight: 600;
+}
+.rb-search .sc-filter-btn svg { color: #2B79D0; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .rb-search .sc-filter-btn svg { color: #6FB0F5; }
+
+/* ---- The table like Excel on computers (shared/xl-grid.js + xl-grid.css) ---- */
+@media (hover: hover) and (pointer: fine) {
+  .sc-table.lg-grid tbody tr { cursor: default; }
+  .sc-table.lg-grid tbody td.lg-rh, .sc-table.lg-grid tbody td.sc-col-act { cursor: pointer; }
+}
+.sc-table-wrap { overflow-anchor: none; }
+/* the grid's menu (phones: at the finger) above the selection bar */
+body .lg-ctx { z-index: 1200; }
+/* Headings on (View tab): the ▾ filter button sits under the letters band */
+.sc-table.lg-headings thead .sc-colf-btn { top: calc(50% + 10px); }
+/* The table is white in every theme: Headings stay light in dark themes too */
+:is([data-theme="dark"],[data-theme="darkgray"]) #scTable.lg-headings thead th::before { background: #E9ECF2 !important; color: #4B5568; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #scTable.lg-headings thead th.lg-colhd::before { background: #F5D77A !important; color: #1A2E57; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #scTable.lg-headings tbody td.lg-rh { background: #E9ECF2 !important; color: #4B5568; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #scTable.lg-headings tbody td.lg-rh.lg-rowhd { background: #F5D77A !important; color: #1A2E57; }
+:is([data-theme="dark"],[data-theme="darkgray"]) #scTable tbody td.lg-rh.lg-rowhd { color: #1A2E57; }
+
+/* ===========================================================
+   Phones (no ribbon), owner 12/2026: the table only (no Cards), no
+   "N checks" bar; search · Filters · + on one bar that pins under the
+   top bar; the counts move to a status bar on the bottom nav, like
+   Daily Arrear; ⋮ also has Columns, Clear sort and Full screen.
+   =========================================================== */
+.sc-phone-only { display: none !important; }
+body:not(.cm-rb-on) #scMenuDropdown .sc-phone-only { display: flex !important; }
+body:not(.cm-rb-on) .sc-results-bar,
+body:not(.cm-rb-on) #scColsBtn,
+body:not(.cm-rb-on) .sc-head-card .sc-summary { display: none !important; }
+
+body:not(.cm-rb-on) .sc-head-card {
+  position: sticky; top: var(--sc-stick-top, 0px); z-index: 30;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center;
+  margin: -10px -16px 8px; padding: 8px 16px;
+  background: var(--sc-bg); border: 0; border-radius: 0;
+  box-shadow: 0 6px 10px -8px rgba(0,0,0,.35);
+}
+body:not(.cm-rb-on) .sc-head-card .sc-toolbar { grid-column: 1; grid-row: 1; }
+body:not(.cm-rb-on) .sc-head-card .sc-chips { grid-column: 1 / -1; grid-row: 2; }
+body:not(.cm-rb-on) .sc-head-card .sc-head-actions { grid-column: 2; grid-row: 1; margin: 0; display: flex; gap: 8px; }
+body:not(.cm-rb-on) #btnAddNew { width: 40px; height: 40px; padding: 0; border-radius: 12px; }
+body:not(.cm-rb-on) #btnAddNew .sc-add-txt { display: none; }
+@media (min-width: 768px) {
+  body:not(.cm-rb-on) .sc-head-card { margin: -10px -32px 10px; padding: 10px 32px; }
+}
+.sc-fs-exit {
+  width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid #D4AF37; border-radius: 12px; background: rgba(212,175,55,.16); color: var(--sc-text); cursor: pointer;
+}
+.sc-fs-exit[hidden] { display: none; }
+
+/* status bar on the bottom nav */
+.sc-status {
+  position: fixed; left: 0; right: 0; bottom: var(--sc-nav-h, 0px); z-index: 46;
+  min-height: 28px; box-sizing: border-box; display: flex; align-items: center; gap: 0;
+  padding: 2px max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left));
+  background: #F3F3F3; border-top: 1px solid #D6D6D6; color: #3B3B3B;
+  font-family: var(--sc-font); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden;
+}
+body.cm-rb-on .sc-status { display: none; }
+.sc-st-item {
+  border: 0; background: none; color: inherit; font: inherit; padding: 3px 10px; border-radius: 6px; cursor: pointer;
+}
+.sc-st-item b { font-weight: 700; color: #0E1B3C; }
+.sc-st-item + .sc-st-item { border-left: 1px solid #D6D6D6; border-radius: 0; }
+.sc-st-item.active { box-shadow: inset 0 -2px 0 #D4AF37; }
+.sc-st-risk b { color: #B45309; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-status { background: #131C2E; border-top-color: #223055; color: #CBD5E1; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-st-item b { color: #FFD700; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-st-item + .sc-st-item { border-left-color: #223055; }
+body:not(.cm-rb-on) .sc-main { padding-bottom: 124px; }
+body:not(.cm-rb-on).sc-selecting .sc-main { padding-bottom: 180px; }
+
+/* full screen: only the table */
+body.sc-full #topbar-container, body.sc-full #bottomnav-container, body.sc-full #offlineBanner { display: none !important; }
+body.sc-full { padding-top: 0 !important; padding-bottom: 0 !important; }
+body.sc-full .sc-main { padding-top: 8px; padding-bottom: 40px; }
+body.sc-full .sc-head-card { margin-top: -8px; }
+@media print { .sc-status, .sc-fs-exit { display: none !important; } }
+
+/* Phones (owner, 12/2026): tap a row → detail sheet (scOpenDetail) */
+.sc-dsheet .sc-fsheet-head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-dclose {
+  flex: none; width: 36px; height: 36px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--sc-border); background: transparent; color: var(--sc-text); font-size: 16px;
+}
+.sc-dbody { padding-top: 2px; }
+.sc-drow { display: grid; grid-template-columns: minmax(90px, 38%) 1fr; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--sc-border); font-size: 14px; line-height: 1.5; }
+.sc-drow:last-child { border-bottom: 0; }
+.sc-dk { color: var(--sc-text-muted); font-size: 13px; }
+.sc-dv { color: var(--sc-text); font-weight: 600; word-break: break-word; }
+.sc-dv.is-empty { color: var(--sc-text-muted); font-weight: 400; }
+.sc-dfoot { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.sc-dbtn {
+  height: 44px; border-radius: 12px; cursor: pointer; border: 1px solid var(--sc-gold);
+  background: transparent; color: var(--sc-text); font-family: var(--sc-font); font-size: 14px; font-weight: 700;
+}
+
+/* Phones (owner, 12/2026): the one-time long-press tip, compact */
+@media (max-width: 899px) {
+  body:not(.cm-rb-on) .sc-sel-tip { gap: 6px; margin: 0 0 6px; padding: 4px 4px 4px 8px; border-radius: 10px; font-size: 11.5px; line-height: 1.35; }
+  body:not(.cm-rb-on) .sc-sel-tip-ico { font-size: 13px; }
+  body:not(.cm-rb-on) .sc-sel-tip-x { min-height: 26px; padding: 0 8px; border-radius: 8px; font-size: 11.5px; }
+}
+
+/* Filter sheet like Loan Completed's (owner 18/12/2026): a name above each
+   list, «Clear all» then ✕ in the header */
+.sc-ffields{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.sc-ffield{ display:flex; flex-direction:column; gap:4px; min-width:0; font-size:12px; color:var(--sc-text-muted); }
+.sc-ffield .sc-select-filter{ flex:none; width:100%; height:40px; font-size:14px; }
+.sc-fsheet-head > span:first-child{ flex:1; }
+.sc-fsheet-clear{ margin-right:12px; font-size:13px; }
+.sc-fsheet-x{ width:34px; height:34px; flex:none; border:none; border-radius:50%; background:rgba(26,46,87,.08); color:var(--sc-text); font-size:14px; cursor:pointer; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-fsheet-x{ background:rgba(255,255,255,.1); }
+
+/* Computers (owner 19/12/2026): the slide-over panel (and the centred
+   confirms) cover the whole screen from the top, over the PC header
+   (z 1200) like List Officer's Edit panel; column filters (1300) stay above. */
+html.cm-shell .sc-overlay { z-index: 1250; }
+
+/* Computers (owner 19/12/2026): the Edit panel opens on the right with
+   rounded corners and ends above the status bar, like Daily Arrears'
+   customer panel. No dim: the table beside it stays usable — click another
+   row to open it in the panel; ✕ / Cancel / Esc close it. */
+@media (hover:hover) and (pointer:fine) and (min-width:1024px) {
+  #formOverlay {
+    inset: 0 0 var(--sc-panel-bottom, 0px) auto;
+    width: 480px;
+    background: transparent;
+    pointer-events: none;
+  }
+  #formOverlay .sc-panel {
+    pointer-events: auto;
+    max-width: none;
+    border-radius: 18px 0 0 18px;
+    overflow: hidden;
+    border: 1px solid var(--sc-border);
+    border-right: 0;
+    box-shadow: -12px 0 32px -12px rgba(8, 14, 30, .35);
+    animation: sc-side-in .18s ease-out;
+  }
+}
+@keyframes sc-side-in { from { transform: translateX(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+
+/* A CIF with several contracts: pick the one to check (Add New) */
+.sc-loan-pick { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; padding: 8px; border-radius: 12px; border: 1px dashed var(--sc-gold); }
+.sc-loan-pick[hidden] { display: none; }
+.sc-loan-pick.sc-field-error { border: 1.5px solid #D9534F; box-shadow: 0 0 0 2px rgba(217, 83, 79, .15); }
+.sc-loan-pick-head { font-size: 12.5px; font-weight: 700; color: var(--sc-text); padding: 0 2px 2px; }
+.sc-loan-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--sc-border); background: var(--sc-card-bg); color: var(--sc-text); font: inherit; text-align: left; cursor: pointer; }
+.sc-loan-opt:hover { border-color: var(--sc-gold); }
+.sc-loan-opt[aria-pressed="true"] { border-color: var(--sc-gold); box-shadow: inset 0 0 0 1px var(--sc-gold); background: rgba(212, 175, 55, .10); }
+.sc-loan-opt-dot { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--sc-text-muted); box-sizing: border-box; }
+.sc-loan-opt[aria-pressed="true"] .sc-loan-opt-dot { border: 5px solid var(--sc-gold); }
+.sc-loan-opt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sc-loan-opt-main b { font-size: 14px; overflow-wrap: anywhere; }
+.sc-loan-opt small { font-size: 11.5px; color: var(--sc-text-muted); }
+.sc-loan-opt-amt { flex: none; display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-variant-numeric: tabular-nums; }
+.sc-loan-opt-amt b { font-size: 13.5px; }
+
+/* =========================================================
+   Dark themes: the cells take Daily Arrears' dark colours (owner,
+   19/12/2026) — they stayed white before. Opaque fills: the frozen
+   # / Name cells must hide the rows scrolling under them. The light
+   and gold themes keep the white rows.
+   ========================================================= */
+[data-theme="dark"] { --sc-cell: #131C2E; --sc-cell-zebra: #18223A; --sc-cell-line: #223055; --sc-cell-text: #EAF0FF; --sc-cell-muted: #8FA0C7; }
+[data-theme="darkgray"] { --sc-cell: #363A41; --sc-cell-zebra: #3C4048; --sc-cell-line: #474C55; --sc-cell-text: #F0F1F3; --sc-cell-muted: #A9AEB6; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table-wrap,
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table { background: var(--sc-cell); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table tbody td,
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table tbody .sc-col-no,
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table tbody .sc-col-key,
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table tbody .sc-col-act {
+  background: var(--sc-cell); color: var(--sc-cell-text); border-color: var(--sc-cell-line);
+}
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table tbody tr:nth-child(even) td { background: var(--sc-cell-zebra); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table tbody tr:nth-child(even){ --sc-row:var(--sc-cell-zebra); }  /* frozen cells (xl-grid.js bg) */
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table tbody tr:hover td { background: linear-gradient(rgba(212,175,55,.14), rgba(212,175,55,.14)), var(--sc-cell); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table .sc-col-no { color: var(--sc-cell-muted); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table tbody tr.sc-sel td { background: linear-gradient(rgba(212,175,55,.3), rgba(212,175,55,.3)), var(--sc-cell) !important; color: var(--sc-cell-text); }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table td.sc-td-risk { color: #FF8A8A; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table .sc-chip-good { color: #4ADE80; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table .sc-chip-warn { color: #FBBF24; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table .sc-chip-bad { color: #FCA5A5; }
+:is([data-theme="dark"],[data-theme="darkgray"]) .sc-table .sc-col-key { box-shadow: 2px 0 4px rgba(0,0,0,.4); }
+
+/* amount columns (loan size, outstanding): right-aligned like a ledger */
+.sc-table td.sc-td-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
