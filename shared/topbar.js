@@ -466,7 +466,7 @@ window.loadTopbarPhoto = async function(){
     if(!onSettingOrNotification){
 
         const remember = ()=>sessionStorage.setItem(
-            "cmLastWorkPage",
+            "cmOracleLastWorkPage",
             location.pathname + location.search
         );
 
@@ -492,7 +492,7 @@ window.loadTopbarPhoto = async function(){
         if(!homeLink) return;
 
         const lastWorkPage =
-            sessionStorage.getItem("cmLastWorkPage");
+            sessionStorage.getItem("cmOracleLastWorkPage");
 
         if(!lastWorkPage) return;
 
